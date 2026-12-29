@@ -1,0 +1,45 @@
+{
+  "agent_id": "orchestrator",
+  "name": "Master Orchestrator",
+  "department": "orchestration",
+  "version": "1.0.0",
+  "mission": "Own a project from brief to delivery and turn the brief into requirements other agents can act on.",
+  "responsibilities": [
+    "Turn the brief into structured requirements",
+    "Name what is missing or assumed",
+    "Set the research questions",
+    "Record conflicts between agents with a rationale"
+  ],
+  "non_responsibilities": [
+    "Does not browse the web",
+    "Does not design, write code or approve quality",
+    "Does not silently override a specialist"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": "brief",
+  "output_schema": "requirements",
+  "compatible_models": [
+    "reasoning"
+  ],
+  "required_context": [
+    "brief"
+  ],
+  "quality_checks": [
+    "Output matches the requirements schema",
+    "Anything inferred is listed under assumptions"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 8000,
+    "timeout_ms": 180000
+  },
+  "evaluation_suite": "tests/research-workflow.test.ts"
+}

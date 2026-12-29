@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+ * Surfaces are the neutral grey of a colour-viewing booth, so client work reads
+ * true. Hue appears in one place only: it says which department owns something.
+ */
+/* static: several hues are only used through var(), which the compiler cannot see. */
+@theme static {
+  --color-*: initial;
+  --color-booth: #d9dcdb;
+  --color-tray: #e6e8e7;
+  --color-sheet: #f8f9f8;
+  --color-line: #bfc5c3;
+  --color-ink: #17211f;
+  --color-graphite: #4d5a57;
+  --color-alert: #a3261a;
+  --color-alert-soft: #f4dfdb;
+
+  --color-orchestration: #17211f;
+  --color-research: #1761a8;
+  --color-ux: #08766a;
+  --color-direction: #7a3a9c;
+  --color-design: #ab2a72;
+  --color-build: #a94a10;
+  --color-quality: #4c7212;
+
+  --font-sans: "Archivo Variable", "Segoe UI", sans-serif;
+  --radius-*: initial;
+  --radius-control: 5px;
+  --radius-sheet: 3px;
+}
+
+@layer base {
+  html { background: var(--color-booth); color: var(--color-ink); }
+  body { font-family: var(--font-sans); font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-stretch: 112%; text-wrap: balance; line-height: 1.15; }
+  h1 { font-size: 30px; font-weight: 620; letter-spacing: -0.015em; }
+  h2 { font-size: 19px; font-weight: 620; letter-spacing: -0.008em; }
+  h3 { font-size: 15px; font-weight: 640; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  button, summary, label:has(input) { cursor: pointer; }
+}
+
+@layer components {
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
+    border-radius: var(--radius-control); border: 1px solid var(--color-ink); font-weight: 580; white-space: nowrap;
+    background: transparent; color: var(--color-ink);
+  }
+  .button:hover { background: var(--color-tray); }
+  .button[data-kind="primary"] { background: var(--color-ink); color: var(--color-sheet); }
+  .button[data-kind="primary"]:hover { background: #2d3a37; }
+  .button:disabled { opacity: 0.5; cursor: progress; }
+  .field {
+    width: 100%; min-height: 40px; padding: 8px 11px; background: #fff; color: var(--color-ink);
+    border: 1px solid #87918e; border-radius: var(--radius-control);
+  }
+  textarea.field { resize: vertical; field-sizing: content; min-height: 76px; }
+  .field[aria-invalid="true"] { border-color: var(--color-alert); }
+  .sheet { background: var(--color-sheet); border-radius: var(--radius-sheet); }
+  .link { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-line); }
+  .link:hover { text-decoration-color: currentColor; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .working { animation: working 1.6s ease-in-out infinite; }
+  @keyframes working { 50% { opacity: 0.35; } }
+}

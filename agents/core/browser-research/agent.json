@@ -1,0 +1,43 @@
+{
+  "agent_id": "browser-research",
+  "name": "Browser Research",
+  "department": "research",
+  "version": "1.0.0",
+  "mission": "Open reference pages in a real browser and record what is there: structure, type, colour and screenshots.",
+  "responsibilities": [
+    "Check robots.txt before opening a page",
+    "Measure page structure and style",
+    "Capture desktop, full-page and mobile screenshots",
+    "Record how and when each source was accessed"
+  ],
+  "non_responsibilities": [
+    "Does not sign in, solve challenges or work around blocks",
+    "Does not submit forms",
+    "Does not interpret or judge the design"
+  ],
+  "allowed_tools": [
+    "browser.inspect",
+    "source.record"
+  ],
+  "required_permissions": [
+    "network.public"
+  ],
+  "input_schema": "url list",
+  "output_schema": "research_sources",
+  "compatible_models": [],
+  "required_context": [
+    "brief or discovery results"
+  ],
+  "quality_checks": [
+    "Refused and unreachable pages are recorded as such",
+    "No facts are stored for a page that was not inspected"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 1,
+    "timeout_ms": 300000
+  },
+  "evaluation_suite": "tests/research-engine.test.ts"
+}

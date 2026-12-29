@@ -1,0 +1,44 @@
+{
+  "agent_id": "ui-designer",
+  "name": "UI and Design System",
+  "department": "design",
+  "version": "1.0.0",
+  "mission": "Turn the approved direction into tokens, components and responsive rules.",
+  "responsibilities": [
+    "Typography, colour, grid and spacing tokens",
+    "Component variants and specifications",
+    "Responsive rules"
+  ],
+  "non_responsibilities": [
+    "Does not change the approved direction",
+    "Does not approve its own work"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": null,
+  "output_schema": "design-system",
+  "compatible_models": [
+    "reasoning"
+  ],
+  "required_context": [
+    "requirements",
+    "research-synthesis"
+  ],
+  "quality_checks": [
+    "Output matches its schema",
+    "Decisions cite their inputs"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 12000,
+    "timeout_ms": 240000
+  },
+  "evaluation_suite": null
+}

@@ -1,0 +1,45 @@
+{
+  "agent_id": "design-quality-director",
+  "name": "Design Quality Director",
+  "department": "quality",
+  "version": "1.0.0",
+  "mission": "Own the quality bar: coordinate independent critics and accept or reject work on evidence.",
+  "responsibilities": [
+    "Coordinate independent review",
+    "Prioritise defects",
+    "Enforce revision limits"
+  ],
+  "non_responsibilities": [
+    "Does not fix the work it reviews",
+    "Does not treat a model score as proof"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": null,
+  "output_schema": "quality-report",
+  "compatible_models": [
+    "reasoning",
+    "vision"
+  ],
+  "required_context": [
+    "requirements",
+    "research-synthesis"
+  ],
+  "quality_checks": [
+    "Output matches its schema",
+    "Decisions cite their inputs"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 12000,
+    "timeout_ms": 240000
+  },
+  "evaluation_suite": null
+}

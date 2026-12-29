@@ -1,0 +1,45 @@
+{
+  "agent_id": "frontend-builder",
+  "name": "Frontend Builder",
+  "department": "build",
+  "version": "1.0.0",
+  "mission": "Implement approved specifications as working, responsive pages in an isolated workspace.",
+  "responsibilities": [
+    "Build components and pages from approved tokens",
+    "Run type checks and builds",
+    "Fix defects from quality review"
+  ],
+  "non_responsibilities": [
+    "Does not edit anything outside its assigned workspace",
+    "Does not deploy",
+    "Does not approve its own work"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": null,
+  "output_schema": "source-bundle",
+  "compatible_models": [
+    "coding"
+  ],
+  "required_context": [
+    "requirements",
+    "research-synthesis"
+  ],
+  "quality_checks": [
+    "Output matches its schema",
+    "Decisions cite their inputs"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 12000,
+    "timeout_ms": 240000
+  },
+  "evaluation_suite": null
+}

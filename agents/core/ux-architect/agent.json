@@ -1,0 +1,45 @@
+{
+  "agent_id": "ux-architect",
+  "name": "UX Architect",
+  "department": "ux",
+  "version": "1.0.0",
+  "mission": "Shape the structure of the experience: sitemap, journeys, navigation and wireframes.",
+  "responsibilities": [
+    "Sitemap and navigation",
+    "User journeys",
+    "Content hierarchy and wireframes",
+    "Accessibility and UX acceptance criteria"
+  ],
+  "non_responsibilities": [
+    "Does not choose colours or typefaces",
+    "Does not write production code"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": null,
+  "output_schema": "ux",
+  "compatible_models": [
+    "reasoning"
+  ],
+  "required_context": [
+    "requirements",
+    "research-synthesis"
+  ],
+  "quality_checks": [
+    "Output matches its schema",
+    "Decisions cite their inputs"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 12000,
+    "timeout_ms": 240000
+  },
+  "evaluation_suite": null
+}

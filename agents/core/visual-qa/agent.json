@@ -1,0 +1,44 @@
+{
+  "agent_id": "visual-qa",
+  "name": "Visual QA",
+  "department": "quality",
+  "version": "1.0.0",
+  "mission": "Test what was really rendered, at every required viewport, and report defects with evidence.",
+  "responsibilities": [
+    "Run browser tests and capture screenshots",
+    "Test interactions and viewports",
+    "Verify fixes"
+  ],
+  "non_responsibilities": [
+    "Does not deploy",
+    "Does not change source code"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": null,
+  "output_schema": "qa-evidence",
+  "compatible_models": [
+    "vision"
+  ],
+  "required_context": [
+    "requirements",
+    "research-synthesis"
+  ],
+  "quality_checks": [
+    "Output matches its schema",
+    "Decisions cite their inputs"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 12000,
+    "timeout_ms": 240000
+  },
+  "evaluation_suite": null
+}

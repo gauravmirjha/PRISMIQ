@@ -1,0 +1,15 @@
+{
+  "name": "@prismiq/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@prismiq/agent-core": "workspace:*",
+    "@prismiq/database": "workspace:*",
+    "@prismiq/model-providers": "workspace:*",
+    "@prismiq/research-engine": "workspace:*",
+    "@prismiq/schemas": "workspace:*",
+    "@prismiq/workflow-engine": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

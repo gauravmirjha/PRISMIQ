@@ -1,0 +1,30 @@
+{
+  "name": "@prismiq/studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -H localhost -p 3100",
+    "build": "next build",
+    "start": "next start -H localhost -p 3100",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@prismiq/agent-core": "workspace:*",
+    "@prismiq/database": "workspace:*",
+    "@prismiq/model-providers": "workspace:*",
+    "@prismiq/schemas": "workspace:*",
+    "@prismiq/workflow-engine": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "4.3.5"
+  }
+}
