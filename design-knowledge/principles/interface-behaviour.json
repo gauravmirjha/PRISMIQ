@@ -1,0 +1,21 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/vercel-labs/web-interface-guidelines",
+    "owner": "Vercel Labs",
+    "commit": "434b7f91364665f2f733b310ec54809bf8f37937",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": ["README.md"],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    { "slug": "view-state-in-the-address", "version": 1, "category": "ux", "title": "Put the state of a view in its address", "content": "If someone filters a list, opens a tab or turns to page four, the address should change with it. Then a refresh, a shared link and the Back button all return to the same view. Decide during planning which choices belong in the address and which are throwaway, such as an open tooltip. Going back should also restore the scroll position.", "whenToUse": "Planning lists, dashboards, search results, tabs and anything people may share or return to", "tags": ["navigation", "state", "sharing"] },
+    { "slug": "loading-signs-late-and-steady", "version": 1, "category": "component", "title": "Show loading signs late, then hold them briefly", "content": "A spinner that flashes for a tenth of a second looks like a fault. Wait roughly 150 to 300 ms before showing one, so quick replies show nothing at all. Once it is visible, keep it for about 300 to 500 ms so it does not blink. Leave the button's own label in place beside it, so people still know what they started.", "whenToUse": "Buttons, panels and lists that wait for a server", "tags": ["loading", "feedback", "timing"] },
+    { "slug": "submit-button-stays-available", "version": 1, "category": "ux", "title": "Do not grey out submit until the form is perfect", "content": "A disabled submit button does not say what is missing. Leave it active, and when it is pressed mark each problem beside its field and move focus to the first one. Disable it only while the request is being sent, to stop duplicates. In the same spirit, let people type any character and explain what is wrong, instead of silently ignoring keys, and never block paste.", "whenToUse": "Sign-up, checkout, contact and settings forms", "tags": ["forms", "validation", "errors"] },
+    { "slug": "sticky-bars-hide-focus", "version": 1, "category": "accessibility", "title": "Allow for sticky bars when focus or a link lands", "content": "A fixed header, cookie notice or bottom bar can sit on top of the field or link a keyboard user has just reached, and on top of a heading opened from a contents link. Give headings and focusable items a scroll margin at least as tall as the bar, then tab through the page in both directions to check. WCAG 2.2 AA fails a page where the focused item is completely covered.", "whenToUse": "Any page with a sticky header, footer, banner or chat button", "tags": ["focus", "sticky", "keyboard", "wcag"] },
+    { "slug": "states-gain-contrast", "version": 1, "category": "color", "title": "Hover, press and focus should gain contrast, not lose it", "content": "Fading a control on hover makes it look disabled at the moment someone aims at it. Move each active state further from its background than the resting state: darker on light surfaces, lighter on dark ones. On a coloured surface, take borders, shadows and quieter text from the same hue, because plain grey looks dirty there.", "whenToUse": "Defining colours for buttons, links, rows and cards", "tags": ["states", "contrast", "hover"] },
+    { "slug": "theme-browser-owned-parts", "version": 1, "category": "component", "title": "Theme the parts the browser draws", "content": "A dark design can still arrive with a white scroll bar, a pale phone address bar and an unreadable drop-down list on Windows. Declare the page's colour scheme, set the browser theme colour to match the page background, and give native select boxes both a text and a background colour. Check on Windows as well as a Mac, with scroll bars always visible.", "whenToUse": "Dark themes and strongly coloured pages", "tags": ["dark mode", "scroll bars", "native controls"] }
+  ]
+}

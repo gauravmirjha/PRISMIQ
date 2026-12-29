@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/evaspace/pop-collage",
+    "owner": "Morgan Pierrefeu",
+    "commit": "af2c082a03a01ed260e3ed0c31d3f420ff25a6ca",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "SKILL.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "cut-figures-need-a-base", "version": 1, "category": "layout", "title": "Cut out figures and give each one something to stand on", "content": "Rows of rectangular vintage photographs look like a slide show. Cut the figure out, leave a thin paper edge, print it in dots, and let its base disappear behind the next section's edge. A whole figure can sit on a burst or a block instead. Watch for floating bodies and cuts that end in mid-air. When a photograph has a hard side, run it off the edge of the page. Check on a phone that no figure covers words.", "whenToUse": "Collage, pop and archive-photo styles", "tags": ["collage", "cutout", "halftone"]},
+    {"slug": "plates-for-text-on-pattern", "version": 1, "category": "layout", "title": "Put text on solid plates when the background is loud", "content": "Dots, rays and stripes make even one short line hard to read. Set headings, paragraphs, forms and charts on opaque panels with a thick border and a hard shadow, and allow only the giant title to touch the pattern. Alternate loud flat fields with quiet paper-coloured sections. Give each screen one very large thing. If two items compete at that size, the page turns to noise.", "whenToUse": "Maximalist, comic and pop styles", "tags": ["maximalism", "pattern", "legibility"]}
+  ]
+}

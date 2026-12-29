@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/addyosmani/web-quality-skills",
+    "owner": "Addy Osmani",
+    "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": ["skills/core-web-vitals/SKILL.md", "skills/core-web-vitals/references/CLS.md", "skills/core-web-vitals/references/INP.md", "skills/core-web-vitals/references/LCP.md", "skills/performance/SKILL.md", "skills/accessibility/SKILL.md", "skills/accessibility/references/A11Y-PATTERNS.md"],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    { "slug": "main-picture-found-first", "version": 1, "category": "performance", "title": "Make the opening picture easy for the browser to find", "content": "The largest item in the first view should appear within 2.5 seconds for at least 75% of visits. A hero set as a stylesheet background, or fetched by script, is discovered late. Use a real image in the first HTML, give it high priority and never lazy-load it. If the opening depends on video or 3D, plan a still picture or strong headline that arrives first. Lazy-load only what sits below the first view.", "whenToUse": "Designing heroes and any page that opens with large media", "tags": ["lcp", "hero", "images"] },
+    { "slug": "fallback-font-matches-shape", "version": 1, "category": "performance", "title": "Match the stand-in font so text does not jump", "content": "Showing a system font first avoids blank text, but lines re-wrap when the brand font arrives if the two differ in width or height. Adjust the stand-in's size, ascent and descent to the brand font, using measurements of that exact pair; numbers copied from another pair are wrong. Check the longest headline before and after the swap. The more unusual the display face, the more this matters.", "whenToUse": "Choosing web fonts, above all wide, condensed or tall display faces", "tags": ["fonts", "cls", "loading"] },
+    { "slug": "answer-first-then-work", "version": 1, "category": "performance", "title": "Show a response before doing the heavy work", "content": "People judge speed by the first visible change after a tap. Aim for that within 200 ms for at least 75% of visits. Design an immediate state for each heavy action, such as a pressed button, a selected filter or a placeholder, and let it paint before the calculation starts. Making the calculation faster does not help if it still runs before the screen can update.", "whenToUse": "Filters, configurators, editors and pages with a lot of script", "tags": ["inp", "feedback", "responsiveness"] },
+    { "slug": "late-content-needs-a-place", "version": 1, "category": "performance", "title": "Give late content a place before it arrives", "content": "Consent bars, promotions, adverts, embeds and validation summaries often push the page down as someone is about to tap. Reserve a slot of realistic height, or lay the message over the page. A slot that collapses when empty causes the same jump. The item that visibly moves is often not the cause, so look at what was inserted above it. Aim for a layout shift score of 0.1 or less.", "whenToUse": "Pages with banners, adverts, embeds or messages added after load", "tags": ["cls", "banners", "stability"] },
+    { "slug": "embeds-wait-behind-a-still", "version": 1, "category": "performance", "title": "Put a still picture in front of heavy embeds", "content": "Video players, maps and chat widgets can bring more script than the rest of the page. Show a designed still with a real button and load the embed when someone asks for it. The still can carry the page's own style, which the embed cannot. Give it the same proportions as the embed, and show that loading has begun, because the first press now has to wait.", "whenToUse": "Pages with videos, maps, chat, booking or social embeds", "tags": ["third party", "video", "embeds"] }
+  ]
+}

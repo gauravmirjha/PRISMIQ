@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "documentation",
+    "owner": "OpenAI, Anthropic, Perplexity and Google",
+    "license_status": "reviewed",
+    "retrieved_at": "2026-12-29",
+    "license": "Facts only",
+    "source_urls": [
+      "https://developers.openai.com/api/docs/bots",
+      "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+      "https://docs.perplexity.ai/guides/bots",
+      "https://developers.google.com/crawling/docs/google-extended"
+    ],
+    "method": "Official pages read on the date shown. Only facts were taken, stated in our own words."
+  },
+  "items": [
+    {"slug": "found-is-not-trained-on", "version": 1, "category": "seo", "title": "Being found and being trained on are separate choices", "content": "OpenAI uses OAI-SearchBot for ChatGPT search and GPTBot for training. Anthropic uses Claude-SearchBot and ClaudeBot in the same way. Blocking Google-Extended does not affect Google Search. A client can refuse training and still be found, so ask them, and never block every AI crawler by reflex.", "whenToUse": "Writing robots.txt or advising a client who is worried about AI", "tags": ["robots.txt", "chatgpt", "claude", "perplexity"]},
+    {"slug": "robots-is-a-request", "version": 1, "category": "seo", "title": "robots.txt does not stop a person's own request", "content": "When someone asks an assistant to open a page, OpenAI and Perplexity say robots.txt may not apply to that visit. Changes to search crawler rules can also take about a day to work. Protect private pages with a sign-in, not with robots.txt.", "whenToUse": "Handling private, paid or draft pages", "tags": ["robots.txt", "privacy"]}
+  ]
+}

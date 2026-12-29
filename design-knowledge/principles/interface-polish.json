@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/jakubkrehel/make-interfaces-feel-better",
+    "owner": "Jakub Krehel",
+    "commit": "9aa32c09fcc396e1bbcab01ab43eb25a7434f12d",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": ["skills/make-interfaces-feel-better/SKILL.md", "skills/make-interfaces-feel-better/animations.md", "skills/make-interfaces-feel-better/feedback.md", "skills/make-interfaces-feel-better/icons.md", "skills/make-interfaces-feel-better/interactions.md", "skills/make-interfaces-feel-better/performance.md", "skills/make-interfaces-feel-better/surfaces.md", "skills/make-interfaces-feel-better/typography.md"],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    { "slug": "nested-corners-share-a-centre", "version": 1, "category": "component", "title": "Work out nested corners from the gap between them", "content": "When a rounded item sits close inside a rounded container, the same radius on both makes the corner look pinched. Make the outer radius the inner radius plus the gap: a 12 px image with 8 px around it needs a 20 px card. Past about 24 px of padding the two shapes no longer read as a pair, so choose each radius freely.", "whenToUse": "Cards with inset images, segmented controls, inputs with buttons inside", "tags": ["radius", "cards", "detail"] },
+    { "slug": "changing-labels-keep-their-space", "version": 1, "category": "component", "title": "Hold a control's size while its label changes", "content": "When Save becomes Saving, the button changes width and Cancel moves just as someone reaches for it. Size the button for its longest label in every language and swap the text inside that space. Do the same for icons that turn into a tick. Show the success sign only after the action has worked, not when the button is pressed.", "whenToUse": "Save, copy, follow and any button with a pending or done state", "tags": ["buttons", "stability", "feedback"] },
+    { "slug": "shorten-text-by-what-differs", "version": 1, "category": "typography", "title": "Shorten text without hiding what tells items apart", "content": "Cutting the end off a name fails when the endings are what differ, as with report-final-v2 and report-final-v3. Look at real names first. If the ending matters, wrap the line or cut the middle. Let the text column shrink and keep the action beside it at full size. Offer the full value in a way that does not depend on hover.", "whenToUse": "File lists, tables, tabs and cards with names people typed", "tags": ["truncation", "lists", "long text"] },
+    { "slug": "equal-digits-are-half-the-fix", "version": 1, "category": "typography", "title": "Equal-width digits do not stop every number jumping", "content": "Figures of equal width stop a timer trembling, but going from 9:59 to 10:00 still adds a character and moves everything beside it. Reserve room for the widest value you expect, including separators and currency signs, and align to the end. Check that the chosen typeface has equal-width figures at all. In running prose, keep the normal figures.", "whenToUse": "Timers, prices, counters, scores and number columns", "tags": ["numbers", "tabular", "stability"] },
+    { "slug": "row-actions-without-hover", "version": 1, "category": "ux", "title": "Actions shown on hover need another way in", "content": "Hiding edit and delete until a row is hovered leaves touch and keyboard users without them. Show the actions by default. Hide them only when the main pointer can hover, and bring them back when anything in the row has focus. Keep their space reserved so the title does not move, and never hide an action that is essential to the task.", "whenToUse": "Tables, message lists, file lists and cards with secondary actions", "tags": ["hover", "touch", "keyboard"] }
+  ]
+}

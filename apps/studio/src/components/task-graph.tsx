@@ -4,7 +4,7 @@ import { TASK_LABEL } from "@/lib/labels";
 const W = 212, H = 82, GAP_X = 52, GAP_Y = 16;
 
 /** The run as a dependency graph: columns are order, colour is the department. */
-export function TaskGraph({ tasks }: { tasks: TaskView[] }) {
+export function TaskGraph({ tasks, label }: { tasks: TaskView[]; label: string }) {
   const byKey = new Map(tasks.map((t) => [t.key, t]));
   const ranks = new Map<string, number>();
   const rank = (t: TaskView): number => {
@@ -29,7 +29,7 @@ export function TaskGraph({ tasks }: { tasks: TaskView[] }) {
   const width = columns.length * (W + GAP_X) - GAP_X;
   const height = Math.max(...columns.map((c) => c.length)) * (H + GAP_Y) - GAP_Y;
   return (
-    <div className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8" tabIndex={0} role="region" aria-label="Tasks in this run">
+    <div className="-mx-5 overflow-x-auto px-5 sm:-mx-8 sm:px-8" tabIndex={0} role="region" aria-label={label}>
       <ol className="relative" style={{ width, height }}>
         <svg aria-hidden width={width} height={height} className="absolute inset-0">
           {tasks.flatMap((t) => t.depends_on.map((k) => {

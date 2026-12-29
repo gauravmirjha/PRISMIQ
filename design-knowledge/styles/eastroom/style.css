@@ -1,0 +1,8 @@
+:root{--wall:#dcd3cd;--ink:#3a2d33;--plum:#6b3a4d}
+body{background:var(--wall);color:var(--ink);font:440 1.2rem/1.55 "Familjen Grotesk Variable",sans-serif}
+.room{position:relative;height:100svh;min-height:600px;overflow:clip}canvas{position:absolute;inset:0;width:100%;height:100%}
+header{position:relative;z-index:2;display:flex;justify-content:space-between;padding:24px clamp(22px,5vw,80px);font-weight:560;font-size:1.25rem}header a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.words{position:absolute;left:clamp(22px,5vw,80px);bottom:clamp(40px,9svh,100px);display:grid;gap:26px;justify-items:start;width:min(38rem,44vw)}h1{font-size:clamp(3rem,6.3vw,7rem);line-height:.95;letter-spacing:-.045em;font-weight:480;text-wrap:balance}.words p{max-width:25rem;font-size:1.3rem;line-height:1.45}
+.soft{background:var(--plum);color:#fff;text-decoration:none;font-weight:560;padding:18px 30px;border-radius:4px 26px 4px 26px}
+.first{background:var(--plum);color:#f6ece8;padding:clamp(90px,12vw,200px) clamp(22px,5vw,80px);display:grid;grid-template-columns:1fr 1.1fr;gap:6vw}h2{font-size:clamp(2.6rem,5.4vw,6rem);line-height:.95;letter-spacing:-.045em;font-weight:480}.first div{display:grid;gap:24px;font-size:clamp(1.35rem,2vw,1.9rem);line-height:1.4}
+@media (max-aspect-ratio:1/1){.words{width:auto;right:22px;bottom:34px;gap:18px}.first{grid-template-columns:minmax(0,1fr)}}

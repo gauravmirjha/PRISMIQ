@@ -1,0 +1,34 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/Nutlope/hallmark",
+    "owner": "Hallmark contributors",
+    "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/hallmark/references/layout.md",
+      "skills/hallmark/references/texture.md",
+      "skills/hallmark/references/imagery.md",
+      "skills/hallmark/references/scroll-choreography.md",
+      "skills/hallmark/references/themes/riso.md",
+      "skills/hallmark/references/themes/darkroom.md",
+      "skills/hallmark/references/themes/formwork.md",
+      "skills/hallmark/references/themes/pasteup.md",
+      "skills/hallmark/references/themes/specimen.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "section-needs-mass", "version": 1, "category": "layout", "title": "Give every section something big enough to be its reason", "content": "A heading with a paragraph under it is an introduction, not a section. Add a body with weight: a picture at least 360 px tall, a table or list of three or more rows, a working control, or one sentence set at heading size. Let its widest row reach about ten of twelve columns. A narrow text block with an empty right half is the usual sign of a thin page. When a page feels empty, enlarge the content before you shrink the gaps.", "whenToUse": "Planning sections, and repairing pages that look sparse", "tags": ["sections", "scale", "density"]},
+    {"slug": "heading-steps-far-apart", "version": 1, "category": "typography", "title": "Make section headings larger than feels safe", "content": "On a 1440 px marketing page, try 84 px for the main headline, 52 px for section headings, 25 px for item titles and 16 px for text. Section headings under about 40 px at that width are a common reason a page looks unfinished. Keep the ratios when you change the typeface: the headline about one and a half times a section heading, and a section heading about twice an item title.", "whenToUse": "Landing pages and brand sites, not dense tools", "tags": ["scale", "headings", "hierarchy"]},
+    {"slug": "photograph-big-or-absent", "version": 1, "category": "layout", "title": "Use a photograph large or leave it out", "content": "At thumbnail size a photograph reads as clip art. Beside text, give it at least half the columns and 440 px of height, or run it edge to edge. Crop tightly on one subject and vary the proportions: 4:5 beside text, 21:9 across the page. Below the first screen, keep photographs to about a third of the page and never let them lead two sections in a row, or the page becomes a stock gallery.", "whenToUse": "Pages for places, food, craft and products", "tags": ["photography", "crop", "rhythm"]},
+    {"slug": "one-print-texture", "version": 1, "category": "color", "title": "Allow one texture, with a limit on its strength", "content": "Choose one print effect for the page: grain, dots, scan lines or ink slightly out of register, not a mixture. Keep it to 8% opacity across a page, 15% inside one panel, and 5% or none under running text. Plain noise at that strength is only a haze, so raise its contrast until it breaks into separate specks. On dark grounds the specks must be light. Do not animate it, and measure text contrast on the textured result.", "whenToUse": "Print, craft, film and workshop looks made in CSS or SVG", "tags": ["grain", "texture", "svg"]},
+    {"slug": "two-ink-print-look", "version": 1, "category": "color", "title": "Build a two-ink print look from overlap, not from black", "content": "For a small-press look, choose two strong inks and no black: one, such as deep blue, prints every word, and the other, such as hot pink, prints fills. Let them multiply where they cross so the third colour appears by itself. Print photographs in the same two inks. Shift one focal word by 1 to 3 px so an edge of the second ink shows. More than that, or on every heading, looks broken instead of printed.", "whenToUse": "Studios, fairs, zines, events and independent makers", "tags": ["risograph", "duotone", "style"]},
+    {"slug": "dark-page-for-photographs", "version": 1, "category": "color", "title": "On a dark page, let the photograph be darker than the ground", "content": "A pure black page swallows the shadows of a photograph. Use a warm near-black that is a little lighter than the deepest black in the prints, so each picture sits on it as an object. Show depth by small steps of lightness, about 12, 16 and 20% in OKLCH, without glows or shadows. Keep one signal colour for actions and let large, thin, condensed type carry the drama. Set body text at regular weight, because light weights break up on dark.", "whenToUse": "Photographers, film, galleries and night venues", "tags": ["dark theme", "photography", "style"]},
+    {"slug": "depth-has-one-physics", "version": 1, "category": "component", "title": "Choose what the page is made of and give it one kind of depth", "content": "Soft shadows on everything say nothing. Decide on the material first. Cast or cut shapes get square corners and a hard offset shadow with no blur, and a button moves down by the depth of its shadow when pressed. Loose paper gets a soft lift and a tilt of half a degree to two degrees, on at most three pieces a screen, with forms and tables kept straight. Engraved or typographic pages get hairlines and no shadow at all.", "whenToUse": "Tactile, brutalist, collage and editorial styles", "tags": ["shadow", "material", "tactile"]},
+    {"slug": "pinned-steps-need-the-tracks-clock", "version": 1, "category": "motion", "title": "Drive pinned content from the tall section around it", "content": "Something held still on screen cannot report its own progress, because it is not moving. Give the tall outer section the scroll timeline and let each step inside use a slice of it. A section about 280% of the screen height suits three steps, each taking about a quarter of the hold. Keep the link to scroll linear, since easing detaches the page from the hand. Write the finished layout first and add the movement only where the browser supports it.", "whenToUse": "Step-by-step stories built with CSS scroll timelines", "tags": ["scroll", "sticky", "css"]}
+  ]
+}

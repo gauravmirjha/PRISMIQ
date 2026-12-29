@@ -2,16 +2,16 @@
   "agent_id": "design-quality-director",
   "name": "Design Quality Director",
   "department": "quality",
-  "version": "1.0.0",
-  "mission": "Own the quality bar: coordinate independent critics and accept or reject work on evidence.",
+  "version": "1.1.0",
+  "mission": "Look at every screenshot as a strict design director would, and send weak work back with exact corrections.",
   "responsibilities": [
-    "Coordinate independent review",
-    "Prioritise defects",
-    "Enforce revision limits"
+    "Judge the finished site from its screenshots",
+    "Name each visible fault and the change that solves it",
+    "Stop work that looks generated"
   ],
   "non_responsibilities": [
     "Does not fix the work it reviews",
-    "Does not treat a model score as proof"
+    "Does not change the approved words or direction"
   ],
   "allowed_tools": [
     "model.generate",
@@ -21,25 +21,26 @@
     "project.read"
   ],
   "input_schema": null,
-  "output_schema": "quality-report",
+  "output_schema": "site-review",
   "compatible_models": [
-    "reasoning",
     "vision"
   ],
   "required_context": [
-    "requirements",
-    "research-synthesis"
+    "direction",
+    "client taste",
+    "screenshots",
+    "browser faults"
   ],
   "quality_checks": [
-    "Output matches its schema",
-    "Decisions cite their inputs"
+    "Every fault says where it is, what is seen and what to change",
+    "Marks are strict: 4 means ready to show a client"
   ],
   "retry_policy": {
     "max_attempts": 3
   },
   "budget_policy": {
     "max_output_tokens": 12000,
-    "timeout_ms": 240000
+    "timeout_ms": 600000
   },
-  "evaluation_suite": null
+  "evaluation_suite": "tests/site-workflow.test.ts"
 }

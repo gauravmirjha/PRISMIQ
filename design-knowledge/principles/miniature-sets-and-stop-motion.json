@@ -1,0 +1,23 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/fournarin/claymation",
+    "owner": "Narinthon Yangngam",
+    "commit": "f60bc83de263f8dfbe5bac4e944a6b4733a2544a",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/claymation/references/set-light-lens.md",
+      "skills/claymation/references/motion.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed. Third-party notices were read; bundled parts were not used."
+  },
+  "items": [
+    {"slug": "three-depth-layers", "version": 1, "category": "3d", "title": "Give a 3D scene a front, a middle and a back", "content": "A lone object on a plain floor looks like a product demo. Put a few large, blurred shapes low in the front corners, dress the ground around the subject, and set simpler shapes behind it. Make distant things paler, bluer and lower in contrast, which gives more depth than extra blur. Front pieces can be enlarged copies of props you already have, and blurred pieces need little detail.", "whenToUse": "Illustrative and cinematic 3D scenes", "tags": ["depth", "composition", "atmosphere"]},
+    {"slug": "long-lens-for-miniatures", "version": 1, "category": "3d", "title": "Use a long lens and frame a region, not a point", "content": "A narrow field of view, about 25 to 35 degrees, makes a scene read as a carefully photographed miniature. A wide one breaks that feeling. State which region must stay visible and move the camera back until it fits any screen. Give phones their own region around the heart of the scene, and often a slightly higher view. After the first render, inspect all four edges, because an empty strip of floor is the usual fault.", "whenToUse": "Dioramas, product scenes and 3D heroes on phones and desktops", "tags": ["camera", "framing", "mobile"]},
+    {"slug": "flames-are-not-lit-objects", "version": 1, "category": "3d", "title": "Build glowing things as light, with a separate lamp", "content": "Turning up the brightness of a flame material makes it wash out to pale pink or white once the picture is tone mapped. Colour the flame directly, yellow at the root and orange at the tip, leave it out of the scene's lighting and tone mapping, and place a small warm lamp a little above and in front of it to light its surroundings. Draw a beam as an open cone that fades along its length. A solid cone looks like a wedge.", "whenToUse": "Candles, lamps, signs, windows and light beams", "tags": ["light", "glow", "tone mapping"]},
+    {"slug": "handmade-motion-in-held-frames", "version": 1, "category": "motion", "title": "For a handmade feel, hold poses at twelve frames a second", "content": "Smooth floating movement makes clay, paper and puppets look digital. Update poses about twelve times a second and hold a strong pose for three to six of those frames. Crouch before a jump, squash on landing, then settle. Do not blend between the frames. For a clean loop, every cycle must divide evenly into its length: in four seconds use periods of four, two or one. Give reduced motion one good still.", "whenToUse": "Clay, paper, puppet and collage illustration", "tags": ["stop motion", "loop", "animation"]}
+  ]
+}

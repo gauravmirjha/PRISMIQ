@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "kind": "documentation",
+    "owner": "Aggarwal and others, KDD 2024",
+    "license_status": "reviewed",
+    "retrieved_at": "2026-12-29",
+    "license": "Facts only",
+    "source_urls": [
+      "https://arxiv.org/abs/2311.09735"
+    ],
+    "method": "Research paper read on the date shown. Findings stated in our own words, with their limits."
+  },
+  "items": [
+    {"slug": "evidence-gets-cited", "version": 1, "category": "content", "title": "Back claims with sources, figures and named voices", "content": "In one study of generated answers, adding sources, quotations and statistics made a page up to about 40% more visible, while repeating keywords scored below doing nothing. The test used a simulated engine and an older model, so treat it as a direction, not a promise. Use only real figures and real people.", "whenToUse": "Writing pages meant to be cited by AI assistants", "tags": ["ai search", "citations", "evidence"]}
+  ]
+}

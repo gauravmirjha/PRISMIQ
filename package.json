@@ -19,7 +19,12 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "tsx tests/e2e/studio.ts",
+    "e2e:design": "tsx tests/e2e/design.ts",
     "shoot": "tsx scripts/shoot-design.ts",
+    "make-site": "tsx scripts/make-site.ts",
+    "styles": "tsx scripts/build-styles.ts",
+    "import-site": "tsx scripts/import-site.ts",
+    "seo": "tsx scripts/check-site.ts",
     "inspect": "tsx scripts/inspect.ts"
   },
   "pnpm": {
@@ -41,14 +46,19 @@
     "@prismiq/research-engine": "workspace:*",
     "@prismiq/schemas": "workspace:*",
     "@prismiq/workflow-engine": "workspace:*",
+    "@prismiq/site-kit": "workspace:*",
     "@types/node": "26.6.12",
     "embedded-postgres": "17.12.0-beta.19",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "playwright": "1.66.1",
     "postgres": "^4.4.0",
+    "sharp": "0.35.6",
+    "@types/three": "0.188.0",
+    "three": "0.188.0",
     "tsx": "4.23.16",
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
   }
 }

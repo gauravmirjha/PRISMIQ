@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/meodai/skill.color-expert",
+    "owner": "David Aerne (meodai)",
+    "commit": "5bf7c7704d56bccc6aeea38c36bcf449abe56a6c",
+    "license": "CC-BY-4.0",
+    "license_status": "reviewed",
+    "files_read": ["SKILL.md", "README.md", "THIRD_PARTY_NOTICES.md"],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed. Adapted from SKILL.md by David Aerne, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), with changes. The third-party material in references/ was not used."
+  },
+  "items": [
+    { "slug": "chart-fills-share-a-border", "version": 1, "category": "color", "title": "Separate chart colours with a border, not with each other", "content": "At most three colours can all keep a 3:1 contrast with one another, counting the background, so a chart with five series cannot rely on contrast between its fills. Outline the shapes in one colour and check each fill against that outline instead. Then add labels or patterns, so nobody has to match a shade to a legend.", "whenToUse": "Charts, maps and diagrams with several categories", "tags": ["charts", "contrast", "categories"] },
+    { "slug": "sequential-scales-step-evenly", "version": 1, "category": "color", "title": "Data colour scales should step evenly to the eye", "content": "A rainbow scale invents edges where the data has none, because some neighbouring hues look much further apart than others. For low-to-high data, move steadily from light to dark so that equal steps in value look equal. View the scale in grey: it should still be an even ramp with no bands. Use two hues meeting at a neutral only when the middle value means something, such as zero.", "whenToUse": "Heatmaps, choropleth maps and intensity scales", "tags": ["data", "heatmap", "scale"] },
+    { "slug": "palette-by-character", "version": 1, "category": "color", "title": "Choose a palette's character before its hues", "content": "How vivid and how light a palette is usually sets the mood more than which hues it holds; muted colours tend to read as calm in blue or in red. Decide first between pale, muted, deep, vivid and dark, then pick hues within that character. Fixed intervals on a colour wheel do not promise harmony or legibility. Vary lightness within the character so text and shapes stay readable.", "whenToUse": "Turning brand mood words into a palette, or comparing creative directions", "tags": ["mood", "palette", "chroma"] },
+    { "slug": "gradient-path-is-a-choice", "version": 1, "category": "color", "title": "Choose the path a gradient takes between two colours", "content": "Two strong opposite colours often turn grey halfway, because the straight line between them crosses neutral. Blending in OKLab keeps the change in lightness smooth but can still pass through grey. Blending in OKLCH goes round the hue circle and stays vivid, but brings in hues you did not choose. If neither suits, set the middle colour yourself. Always judge the midpoint, not the ends.", "whenToUse": "Gradients, colour mixing and hover tints between distant hues", "tags": ["gradient", "oklch", "oklab"] },
+    { "slug": "tokens-keep-the-reason", "version": 1, "category": "component", "title": "Record how a colour is chosen, not only its value", "content": "A list of fixed values breaks when the palette changes, because nobody remembers why each was picked. Keep raw colours apart from roles such as surface, text and warning, and have components use only the roles. Where you can, write the rule: text is the most readable colour on this surface, hover is the accent mixed with a little ink. A new theme can then be worked out again and checked for contrast.", "whenToUse": "Setting up design tokens, themes and white-label products", "tags": ["tokens", "theming", "design system"] }
+  ]
+}

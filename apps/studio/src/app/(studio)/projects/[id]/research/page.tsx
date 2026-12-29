@@ -1,19 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { RESEARCH_RUN } from "@prismiq/agent-core";
 import { missingEssentials } from "@prismiq/schemas";
 import Link from "next/link";
-import { AutoRefresh } from "@/components/auto-refresh";
 import { Report, RequirementsView } from "@/components/report";
-import { Decision, RunControls, StartResearch } from "@/components/run-controls";
+import { Decision, StartRun } from "@/components/run-controls";
+import { RunActivity, RunOverview } from "@/components/run-overview";
 import { SourceCard } from "@/components/source-card";
-import { TaskGraph } from "@/components/task-graph";
 import { getProject, latestBrief, latestRun, query } from "@/lib/data";
-import { RUN_LABEL, when } from "@/lib/labels";
 
 export default async function ResearchPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { project, brief, latest } = await query(async (tx) => {
     const project = await getProject(tx, id);
-    return { project, brief: await latestBrief(tx, project.id), latest: await latestRun(tx, project.id) };
+    return { project, brief: await latestBrief(tx, project.id), latest: await latestRun(tx, project.id, RESEARCH_RUN) };
   });
   const missing = missingEssentials(brief.content);
   const start = !project.can_edit ? null : missing.length ? (
@@ -21,7 +20,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ id: s
       Research needs more from the brief: {missing.join(", ").toLowerCase()}. <Link className="link text-ink" href={`/projects/${id}`}>Finish the brief</Link>
     </p>
   ) : (
-    <StartResearch projectId={project.id} requestKey={randomUUID()} again={Boolean(latest)} />
+    <StartRun kind="research" projectId={project.id} requestKey={randomUUID()} again={Boolean(latest)} />
   );
   if (!latest) {
     return (
@@ -31,25 +30,14 @@ export default async function ResearchPage({ params }: { params: Promise<{ id: s
       </div>
     );
   }
-  const { run, tasks, sources, events, usage, requirements, synthesis } = latest;
-  const live = ["active", "waiting_for_approval", "blocked"].includes(run.status);
-  const problems = tasks.filter((t) => t.problem && ["blocked", "failed", "retrying"].includes(t.status));
+  const { tasks, sources, requirements, synthesis, run } = latest;
   const gate = tasks.find((t) => t.status === "waiting_for_approval");
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
-      {run.status === "active" && <AutoRefresh />}
-      <div className="flex flex-wrap items-start justify-between gap-5">
-        <div>
-          <h2 role="status">{RUN_LABEL[run.status]}</h2>
-          <p className="text-graphite">Started {when(run.created_at)} from brief version {run.brief_version}{brief.version > run.brief_version && `. The brief is now version ${brief.version}`}</p>
-        </div>
-        {project.can_edit && (live || run.status === "failed") && <RunControls runId={run.id} live={live} canResume={problems.some((t) => t.status !== "retrying")} />}
-        {!live && start}
-      </div>
-      {problems.map((t) => (
-        <p key={t.id} className="rounded-control bg-alert-soft px-4 py-3 text-alert"><span className="font-[600]">{t.title}.</span> {t.problem}.</p>
-      ))}
-      <TaskGraph tasks={tasks} />
+      <RunOverview view={latest} canEdit={project.can_edit} briefVersion={brief.version} start={start} />
+      {run.status === "succeeded" && synthesis && (
+        <p><Link className="button" data-kind="primary" href={`/projects/${id}/design`}>Go to design</Link></p>
+      )}
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
           {gate && project.can_edit && <Decision key={gate.id} taskId={gate.id} title={gate.title} />}
@@ -62,23 +50,7 @@ export default async function ResearchPage({ params }: { params: Promise<{ id: s
             </section>
           )}
         </div>
-        <aside className="grid gap-6">
-          <section>
-            <h2 className="mb-2">Usage</h2>
-            <p>{usage.tokens.toLocaleString("en-GB")} of {run.token_budget.toLocaleString("en-GB")} tokens</p>
-            <p className="text-graphite">
-              {usage.calls === 0 ? "No model calls yet" : usage.unpriced ? "Cost unknown: no price is set for this model" : `$${(usage.cost ?? 0).toFixed(4)} over ${usage.calls} calls`}
-            </p>
-          </section>
-          <section>
-            <h2 className="mb-2">Activity</h2>
-            <ol className="grid gap-2.5 text-[14px]">
-              {events.map((e) => (
-                <li key={e.id}><span className="block break-words">{e.message}</span><time className="text-[13px] text-graphite" dateTime={e.created_at.toISOString()}>{when(e.created_at)}</time></li>
-              ))}
-            </ol>
-          </section>
-        </aside>
+        <RunActivity view={latest} />
       </div>
     </div>
   );

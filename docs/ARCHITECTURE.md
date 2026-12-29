@@ -22,7 +22,70 @@ finishes the task. The studio only reads that state, so a refresh or restart los
 - **Leases** mean a worker that dies, times out or is cancelled cannot save a late result.
 - **Agent versions** are immutable. Changing a definition without a new version stops startup.
 - **Citations** must name a source that was inspected, or the report is rejected and retried.
+- **Directions** must differ in at least five visible ways, never share a composition or display
+  typeface, keep text at a contrast of 4.5, and use the page plan's name for the main action.
+- **A choice** of direction is saved in the same transaction as the approval, or not at all.
+- **Broken rules** go back to the agent once with the reasons, before the attempt counts as failed.
+- **Words and sites** may not contain a number the client did not give. Missing facts stay in
+  [brackets] and are listed for a person.
 - **Unknown cost** is stored as unknown, never as zero.
+
+## Design knowledge
+
+Lessons live in `knowledge_items`. Shared ones come from `design-knowledge/` and need either an
+exact commit and an open licence, or to be the studio's own method. They are restated, never
+copied, and removing a file withdraws them. Lessons drawn from a project stay in its workspace
+and are used only after a person approves them. Agents get up to 20, four for each topic, with
+the studio's own rules and lessons ranked higher.
+
+Directions are data, and the studio draws them.
+
+## Design preferences
+
+The Design section shows working templates, not mood words. A person likes or rules out each one
+and says how much depth and movement they want. The choices are saved on the project and copied into
+each run, so a finished design always says what it was asked for. Directions that ignore them go back
+to the agent. A template shows the level and the technique. Agents may not reuse its subject. When depth is left open, at least one direction must be
+flat and at least one must have depth, so 3D is a choice and never the default.
+
+
+## Generated sites
+
+The Frontend Builder is the one agent whose output becomes markup. It returns parts; code checks
+them for scripts, outside addresses and invented numbers, then adds the head, fonts and a content
+security policy that allows only the script it was given. The pages are opened at five sizes in a
+browser with no network. Faults go back once, and the repair is kept only if it is no worse.
+
+Repairs are exact replacements, not a second copy of the site, so a correction cannot quietly change
+something else. An edit whose text is missing or occurs twice is refused.
+
+The Design Quality Director then looks at the screenshots beside the studio's own templates. It did not
+build the site and cannot change it. Weak work goes back twice at most, then a person decides.
+
+**3D, physics and movement** come from `packages/site-kit`: three.js for scenes, cannon-es for solid
+physics, planck for flat physics. A page script may import the kit and those three, and nothing else on
+this computer. Physics runs in fixed steps, so it behaves the same on a slow and a fast screen. Only a
+page that uses a scene carries its code. GSAP is left out because its licence does not clearly allow
+use inside a tool that makes websites.
+
+**Pictures** come from Wikimedia Commons and the Cleveland Museum of Art, and only when marked public
+domain or CC0. The agent looks at each one before choosing, and the studio lists the credits.
+
+The studio serves these pages with `sandbox`, which gives each its own origin, so a page's script
+cannot read the studio's cookies or act for the person viewing it, in the preview or in its own tab.
+
+## Search and AI answers
+
+The rules in `design-knowledge/search` come from the crawler owners' own documentation, with
+addresses and the date they were read. Search crawlers and training crawlers are kept apart, so
+declining training never hides a site from search. robots.txt, the sitemap and each page's head
+are written by code from the plan, not by a model.
+
+## The Claude Code provider
+
+With `CLAUDE_CODE=1`, prompts go to the `claude` program signed in on this computer. It runs with
+no tools, no settings and an empty folder, and gets a short list of environment variables rather
+than the studio's secrets. A sign-in problem or a usage limit pauses the run, which can be resumed.
 
 ## Research safety
 

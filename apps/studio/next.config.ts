@@ -27,11 +27,21 @@ const config: NextConfig = {
   typedRoutes: false,
   headers: async () => [
     {
-      source: "/:path*",
+      // Generated pages send their own, stricter rules: see app/sites.
+      source: "/((?!sites/|styles/).*)",
       headers: [
         { key: "Content-Security-Policy", value: csp },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    },
+    {
+      // The style templates bring their own rules in the page. The sandbox keeps them apart from the studio.
+      source: "/styles/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: "sandbox allow-scripts; frame-ancestors 'self'" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "no-referrer" },
       ],
     },
   ],

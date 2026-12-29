@@ -1,6 +1,6 @@
 import path from "node:path";
 import { connect, migrate, storageFromEnv, SupabaseStorage, type Sql } from "@prismiq/database";
-import { loadAgentDefinitions, syncAgentRegistry } from "@prismiq/agent-core";
+import { loadAgentDefinitions, loadSharedKnowledge, syncAgentRegistry, syncSharedKnowledge } from "@prismiq/agent-core";
 import { need, ROOT } from "./env";
 
 /** Applies migrations, gives the studio role its login, and publishes agents. */
@@ -12,6 +12,8 @@ export async function prepareDatabase(): Promise<void> {
     await ensureStudioLogin(sql);
     const published = await syncAgentRegistry(sql, await loadAgentDefinitions(path.join(ROOT, "agents")));
     console.log(published.length ? `Published ${published.join(", ")}` : "Agent registry is up to date");
+    const lessons = await syncSharedKnowledge(sql, await loadSharedKnowledge(path.join(ROOT, "design-knowledge")));
+    console.log(lessons ? `Updated ${lessons} shared design lessons` : "Shared design lessons are up to date");
     const storage = storageFromEnv();
     if (storage instanceof SupabaseStorage) await storage.ensureBucket();
   } finally {

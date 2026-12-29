@@ -12,8 +12,10 @@ export default async function StudioLayout({ children }: { children: ReactNode }
       <header className="bg-sheet">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-7 px-5 sm:px-8">
           <Link href="/" className="py-3 text-lg font-[720] [font-stretch:125%]">PRISMIQ</Link>
-          <nav aria-label="Main" className="order-last flex w-full gap-6 sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-last flex w-full gap-x-5 sm:order-none sm:gap-x-6 sm:w-auto">
             <NavLink href="/" exact>Projects</NavLink>
+            <NavLink href="/library">Library</NavLink>
+            <NavLink href="/guide">Guide</NavLink>
             <NavLink href="/agents">Agents</NavLink>
             <NavLink href="/settings">Settings</NavLink>
           </nav>

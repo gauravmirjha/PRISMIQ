@@ -1,0 +1,45 @@
+{
+  "agent_id": "design-intelligence",
+  "name": "Design Intelligence",
+  "department": "research",
+  "version": "1.0.0",
+  "mission": "Turn approved research into general design lessons the studio can reuse, each traceable to its sources.",
+  "responsibilities": [
+    "Extract lessons that hold beyond one project",
+    "Record when a lesson applies and how sure it is",
+    "Propose items for a person to approve"
+  ],
+  "non_responsibilities": [
+    "Does not approve its own proposals",
+    "Does not record anything private about a client",
+    "Does not copy wording, layouts or assets"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": "research-synthesis",
+  "output_schema": "knowledge-set",
+  "compatible_models": [
+    "reasoning"
+  ],
+  "required_context": [
+    "research-synthesis",
+    "research_sources"
+  ],
+  "quality_checks": [
+    "Every item cites an inspected source",
+    "No item names the client or project"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 8000,
+    "timeout_ms": 240000
+  },
+  "evaluation_suite": "tests/design-workflow.test.ts"
+}

@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { pageFactsSchema, type AccessStatus, type PageFacts } from "@prismiq/schemas";
-import { chromium, type Browser, type Page } from "playwright";
+import { CRAWLERS, pageFactsSchema, type AccessStatus, type PageFacts, type PageSeo, type SiteCheck } from "@prismiq/schemas";
+import { chromium, type Browser, type Page, type Response } from "playwright";
 import { checkUrl, guardedGet, resolvePublic, startGuardProxy, UnsafeAddressError, type NetworkPolicy } from "./network";
 import { robotsAllows } from "./robots";
 
@@ -67,35 +67,39 @@ export class ResearchBrowser {
     return this.browser.isConnected();
   }
 
-  /** Null when allowed, otherwise the outcome to record. Unreadable rules count as a no. */
-  private async robotsProblem(url: URL): Promise<Pick<Inspection, "status" | "note"> | null> {
+  /** The site's rules, and the outcome to record when they keep us out. Unreadable rules count as a no. */
+  private async robots(url: URL): Promise<{ body: string | null; problem: Pick<Inspection, "status" | "note"> | null }> {
     let res;
     try {
       res = await guardedGet(new URL("/robots.txt", url).href, { userAgent: this.userAgent, policy: this.policy });
     } catch (e) {
-      if (e instanceof UnsafeAddressError) return { status: "refused_unsafe", note: e.message };
-      return { status: "unreachable", note: `Could not read robots.txt: ${message(e)}` };
+      const unsafe = e instanceof UnsafeAddressError;
+      return { body: null, problem: unsafe ? { status: "refused_unsafe", note: e.message } : { status: "unreachable", note: `Could not read robots.txt: ${message(e)}` } };
     }
-    if (res.status >= 500) return { status: "unreachable", note: `robots.txt answered with HTTP ${res.status}` };
-    if (res.status >= 400) return null; // No rules published.
-    return robotsAllows(res.body, RESEARCH_AGENT, url.pathname + url.search)
-      ? null
-      : { status: "robots_disallowed", note: "The site's robots.txt asks automated visitors not to read this page" };
+    if (res.status >= 500) return { body: null, problem: { status: "unreachable", note: `robots.txt answered with HTTP ${res.status}` } };
+    if (res.status >= 400) return { body: null, problem: null }; // No rules published.
+    return {
+      body: res.body,
+      problem: robotsAllows(res.body, RESEARCH_AGENT, url.pathname + url.search)
+        ? null
+        : { status: "robots_disallowed", note: "The site's robots.txt asks automated visitors not to read this page" },
+    };
   }
 
-  async inspect(rawUrl: string, signal: AbortSignal): Promise<Inspection> {
-    const result = (status: AccessStatus, note: string, finalUrl: string | null = null): Inspection => ({
-      requestedUrl: rawUrl, finalUrl, status, note, retrievedAt: new Date(), facts: null, screenshots: [],
-    });
+  /** Opens one page under every safety rule and hands it over, or says why it could not. */
+  private async visit<T>(
+    rawUrl: string, signal: AbortSignal, scripts: boolean, read: (page: Page, response: Response | null) => Promise<T>,
+  ): Promise<{ value: T } | { status: AccessStatus; note: string; finalUrl: string | null }> {
+    const failed = (status: AccessStatus, note: string, finalUrl: string | null = null) => ({ status, note, finalUrl });
     let url: URL;
     try {
       url = checkUrl(rawUrl);
       await resolvePublic(url.hostname, Number(url.port || (url.protocol === "https:" ? 443 : 80)), this.policy);
     } catch (e) {
-      return result(e instanceof UnsafeAddressError ? "refused_unsafe" : "unreachable", message(e));
+      return failed(e instanceof UnsafeAddressError ? "refused_unsafe" : "unreachable", message(e));
     }
-    const denied = await this.robotsProblem(url);
-    if (denied) return result(denied.status, denied.note);
+    const denied = (await this.robots(url)).problem;
+    if (denied) return failed(denied.status, denied.note);
 
     signal.throwIfAborted();
     const context = await this.browser.newContext({
@@ -104,6 +108,7 @@ export class ResearchBrowser {
       acceptDownloads: false,
       serviceWorkers: "block",
       permissions: [],
+      javaScriptEnabled: scripts,
     });
     const abort = () => void context.close().catch(() => {});
     signal.addEventListener("abort", abort, { once: true });
@@ -116,35 +121,22 @@ export class ResearchBrowser {
         response = await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: 30_000 });
       } catch (e) {
         signal.throwIfAborted();
-        return result("unreachable", message(e));
+        return failed("unreachable", message(e));
       }
       const headers = response?.headers() ?? {};
       const code = response?.status() ?? 0;
-      if (headers["x-prismiq-refused"]) return result("refused_unsafe", "The page redirected to an address that is not public");
+      if (headers["x-prismiq-refused"]) return failed("refused_unsafe", "The page redirected to an address that is not public");
       if ([401, 402, 403, 407, 429, 451].includes(code) || headers["cf-mitigated"]) {
-        return result("access_restricted", `The site does not allow this visit (HTTP ${code})`, page.url());
+        return failed("access_restricted", `The site does not allow this visit (HTTP ${code})`, page.url());
       }
-      if (code >= 400) return result("unreachable", `The site answered with HTTP ${code}`, page.url());
+      if (code >= 400) return failed("unreachable", `The site answered with HTTP ${code}`, page.url());
       const landed = new URL(page.url());
       if (landed.origin !== url.origin) {
-        const problem = await this.robotsProblem(landed);
-        if (problem) return result(problem.status, problem.note, landed.href);
+        const { problem } = await this.robots(landed);
+        if (problem) return failed(problem.status, problem.note, landed.href);
       }
-
       await page.waitForLoadState("networkidle", { timeout: 6_000 }).catch(() => {});
-      await scrollThrough(page);
-      const facts = (await page.evaluate(this.script)) as Omit<PageFacts, "horizontalOverflowOnMobile">;
-      const shots: Screenshot[] = [await capture(page, "desktop", 900)];
-      shots.push(await capture(page, "full-page", Math.min(facts.pageHeight, MAX_CAPTURE_HEIGHT)));
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.waitForTimeout(400);
-      const overflow = await page.evaluate("document.documentElement.scrollWidth > innerWidth + 1");
-      shots.push(await capture(page, "mobile", 844));
-      return {
-        requestedUrl: rawUrl, finalUrl: page.url(), status: "inspected", retrievedAt: new Date(), screenshots: shots,
-        note: facts.pageHeight > MAX_CAPTURE_HEIGHT ? `The full-page image stops at ${MAX_CAPTURE_HEIGHT} pixels` : "",
-        facts: pageFactsSchema.parse({ ...facts, horizontalOverflowOnMobile: overflow }),
-      };
+      return { value: await read(page, response) };
     } catch (e) {
       signal.throwIfAborted();
       throw e;
@@ -153,7 +145,94 @@ export class ResearchBrowser {
       await context.close().catch(() => {});
     }
   }
+
+  async inspect(rawUrl: string, signal: AbortSignal): Promise<Inspection> {
+    const visited = await this.visit(rawUrl, signal, true, async (page) => {
+      await scrollThrough(page);
+      const facts = (await page.evaluate(this.script)) as Omit<PageFacts, "horizontalOverflowOnMobile">;
+      const screenshots: Screenshot[] = [await capture(page, "desktop", 900)];
+      screenshots.push(await capture(page, "full-page", Math.min(facts.pageHeight, MAX_CAPTURE_HEIGHT)));
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(400);
+      const overflow = await page.evaluate("document.documentElement.scrollWidth > innerWidth + 1");
+      screenshots.push(await capture(page, "mobile", 844));
+      return {
+        finalUrl: page.url(), screenshots,
+        note: facts.pageHeight > MAX_CAPTURE_HEIGHT ? `The full-page image stops at ${MAX_CAPTURE_HEIGHT} pixels` : "",
+        facts: pageFactsSchema.parse({ ...facts, horizontalOverflowOnMobile: overflow }),
+      };
+    });
+    const base = { requestedUrl: rawUrl, retrievedAt: new Date() };
+    return "value" in visited
+      ? { ...base, status: "inspected", ...visited.value }
+      : { ...base, ...visited, facts: null, screenshots: [] };
+  }
+
+  /** Reads how findable a site is: the given page and a few it links to, with and without scripts. */
+  async checkSite(rawUrl: string, signal: AbortSignal, maxPages = 6): Promise<SiteCheck> {
+    const check: SiteCheck = {
+      url: rawUrl, checkedAt: new Date().toISOString(), problem: "", pages: [], skipped: [], crawlers: [], hasRobots: false, sitemap: null, hasLlmsTxt: false,
+    };
+    const seen = new Set<string>();
+    let queue = [rawUrl];
+    let home: URL | null = null;
+    for (let target; check.pages.length < maxPages && (target = queue.shift()); ) {
+      if (seen.has(target)) continue;
+      seen.add(target);
+      const full = await this.visit(target, signal, true, async (page, response) => ({
+        ...((await page.evaluate(READ_SEO)) as SeoReading), url: page.url(), header: response?.headers()["x-robots-tag"] ?? "",
+      }));
+      if (!("value" in full)) {
+        if (!home) return { ...check, problem: full.note };
+        check.skipped.push({ url: target, reason: full.note });
+        continue;
+      }
+      const { links, header, ...page } = full.value;
+      if (home && (new URL(page.url).origin !== home.origin || check.pages.some((p) => p.url === page.url))) continue;
+      const plain = await this.visit(target, signal, false, async (p) => ((await p.evaluate(READ_SEO)) as SeoReading).words);
+      check.pages.push({ ...page, robots: [page.robots, header].filter(Boolean).join(", "), wordsWithoutScripts: "value" in plain ? plain.value : null });
+      if (!home) {
+        home = new URL(page.url);
+        seen.add(home.href);
+        queue = links;
+      }
+    }
+    check.skipped.push(...queue.filter((u) => !seen.has(u)).slice(0, 40).map((url) => ({ url, reason: "Not opened: this check reads a few pages" })));
+    if (home) await this.readSiteFiles(home, check);
+    return check;
+  }
+
+  private async readSiteFiles(home: URL, check: SiteCheck): Promise<void> {
+    const get = (at: string) => guardedGet(at, { userAgent: this.userAgent, policy: this.policy, maxBytes: 3_000_000 }).catch(() => null);
+    const rules = (await this.robots(home)).body;
+    check.hasRobots = rules !== null;
+    check.crawlers = CRAWLERS.map(({ agent }) => ({ agent, allowed: rules === null || robotsAllows(rules, agent, home.pathname) }));
+    const listed = /^\s*sitemap\s*:\s*(\S+)/im.exec(rules ?? "")?.[1];
+    const sitemap = await get(listed && URL.canParse(listed) ? listed : new URL("/sitemap.xml", home).href);
+    if (sitemap?.status === 200 && /<(urlset|sitemapindex)[\s>]/.test(sitemap.body)) check.sitemap = (sitemap.body.match(/<loc>/g) ?? []).length;
+    const llms = await get(new URL("/llms.txt", home).href);
+    check.hasLlmsTxt = llms?.status === 200 && llms.body.trim() !== "" && !/^\s*</.test(llms.body);
+  }
 }
+
+type SeoReading = Omit<PageSeo, "wordsWithoutScripts" | "url"> & { links: string[] };
+const READ_SEO = `(() => {
+  const one = (s, a) => (document.querySelector(s)?.getAttribute(a) ?? "").trim();
+  const types = new Set(); let broken = 0;
+  const walk = (n) => { if (Array.isArray(n)) n.forEach(walk); else if (n && typeof n === "object") { [n["@type"]].flat().filter((t) => typeof t === "string").forEach((t) => types.add(t.slice(0, 60))); Object.values(n).forEach(walk); } };
+  for (const s of document.querySelectorAll('script[type="application/ld+json"]')) { try { walk(JSON.parse(s.textContent)); } catch { broken++; } }
+  const images = [...document.images];
+  const links = [...document.querySelectorAll("nav a[href], header a[href], main a[href], a[href]")].map((a) => a.href.split("#")[0])
+    .filter((h) => h.startsWith(location.origin + "/") && !/\\.(pdf|jpe?g|png|webp|svg|zip|xml|txt|mp4)$/i.test(h) && h !== location.href.split("#")[0]);
+  return {
+    title: document.title.trim().slice(0, 500), description: one('meta[name="description" i]', "content").slice(0, 1000), canonical: one('link[rel="canonical" i]', "href").slice(0, 500),
+    robots: one('meta[name="robots" i]', "content").slice(0, 200), language: document.documentElement.lang.trim().slice(0, 20),
+    h1: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim().replace(/\\s+/g, " ").slice(0, 200)).filter(Boolean).slice(0, 5),
+    words: (document.body?.innerText.match(/\\S+/g) ?? []).length, images: images.length, imagesMissingAlt: images.filter((i) => !i.hasAttribute("alt")).length,
+    structuredData: [...types].slice(0, 30), brokenStructuredData: broken, hasViewport: Boolean(document.querySelector('meta[name="viewport" i]')),
+    links: [...new Set(links)].slice(0, 60),
+  };
+})()`;
 
 /** Lets lazy images load, within a fixed limit, then returns to the top. */
 async function scrollThrough(page: Page): Promise<void> {

@@ -1,0 +1,50 @@
+@import "@fontsource-variable/fraunces/index.css";
+@import "@fontsource-variable/newsreader/index.css";
+@import "@fontsource-variable/literata/index.css";
+@import "@fontsource-variable/playfair-display/index.css";
+@import "@fontsource-variable/instrument-sans/index.css";
+@import "@fontsource-variable/hanken-grotesk/index.css";
+@import "@fontsource-variable/public-sans/index.css";
+@import "@fontsource-variable/inter-tight/index.css";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource-variable/syne/index.css";
+@import "@fontsource-variable/big-shoulders/index.css";
+@import "@fontsource-variable/anybody/index.css";
+@import "@fontsource-variable/familjen-grotesk/index.css";
+@import "@fontsource-variable/funnel-display/index.css";
+@import "@fontsource-variable/gabarito/index.css";
+@import "@fontsource-variable/geologica/index.css";
+@import "@fontsource-variable/hubot-sans/index.css";
+@import "@fontsource-variable/radio-canada-big/index.css";
+
+/* A direction drawn only from its tokens. Sizes follow the frame, so phones get a real layout. */
+.specimen { container-type: inline-size; background: var(--canvas); color: var(--s-ink); font: 400 var(--base) / 1.55 var(--text); overflow: hidden; }
+.specimen * { border-color: var(--s-line); }
+.sp-open { padding: calc(var(--section) * 0.55) clamp(20px, 5cqw, 72px); display: grid; gap: calc(var(--unit) * 5); }
+.sp-h { font-family: var(--display); font-weight: var(--weight); letter-spacing: var(--tracking); line-height: var(--leading); font-size: clamp(34px, var(--h-fluid), var(--h)); font-stretch: normal; text-wrap: balance; margin: 0; overflow-wrap: break-word; }
+.sp-h[data-size="full"] { font-size: clamp(42px, calc(var(--h-fluid) * 1.45), calc(var(--h) * 1.45)); }
+.sp-h[data-size="mid"] { font-size: clamp(31px, calc(var(--h-fluid) * 0.74), calc(var(--h) * 0.74)); }
+.sp-p { max-width: 48ch; }
+.sp-soft { color: var(--s-soft); }
+.sp-act { display: inline-block; justify-self: start; padding: calc(var(--unit) * 1.8) calc(var(--unit) * 3.6); background: var(--s-accent); color: var(--s-accent-ink); border-radius: var(--radius); border: var(--border) solid var(--s-ink); box-shadow: var(--shadow); font-weight: 600; }
+.sp-pic { display: grid; align-content: end; min-height: 220px; padding: 16px; color: var(--s-ink); background: color-mix(in oklab, var(--s-line) 55%, var(--s-surface)); border: max(1px, var(--border)) solid var(--s-line); border-radius: var(--radius); font-size: 14px; line-height: 1.4; box-shadow: var(--shadow); }
+.sp-items { display: grid; gap: calc(var(--unit) * 3); margin: 0; }
+.sp-items dt { font-family: var(--display); font-weight: var(--weight); font-size: calc(var(--base) * var(--ratio)); line-height: 1.15; }
+.sp-row { display: grid; gap: 4px 24px; padding: calc(var(--unit) * 2) 0; border-top: max(1px, var(--border)) solid var(--s-line); }
+.sp-stack { display: grid; gap: calc(var(--unit) * 4); align-content: center; }
+.sp-poster { background: var(--s-accent); color: var(--s-accent-ink); min-height: 420px; align-content: end; }
+.sp-poster .sp-act { background: var(--s-accent-ink); color: var(--s-accent); border-color: var(--s-accent-ink); }
+.sp-stage { text-align: center; justify-items: center; }
+.sp-stage .sp-act { justify-self: center; }
+@container (min-width: 720px) {
+  .sp-split { grid-template-columns: 1.05fr 1fr; align-items: stretch; }
+  .sp-split .sp-pic { min-height: 400px; }
+  .sp-cols { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .sp-foot { display: flex; align-items: end; justify-content: space-between; gap: 40px; }
+  .sp-editorial { grid-template-columns: 2.1fr 1fr; column-gap: 6cqw; }
+  .sp-index { grid-template-columns: 1fr 1.5fr; column-gap: 6cqw; }
+  .sp-row { grid-template-columns: 1fr 1.2fr; align-items: baseline; }
+  .sp-around { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 28px; align-items: center; width: 100%; }
+  .sp-around .sp-pic { min-height: 340px; }
+}

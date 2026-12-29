@@ -49,4 +49,7 @@ export async function syncAgentRegistry(sql: Sql, definitions: AgentDefinition[]
 }
 
 /** Agents that have a working handler today. The rest are defined but not built. */
-export const RUNNABLE_AGENTS: ReadonlySet<string> = new Set(["orchestrator", "research", "browser-research"]);
+export const RUNNABLE_AGENTS: ReadonlySet<string> = new Set([
+  "orchestrator", "research", "browser-research", "design-intelligence", "ux-architect", "creative-director",
+  "content-strategist", "seo-specialist", "frontend-builder",
+]);

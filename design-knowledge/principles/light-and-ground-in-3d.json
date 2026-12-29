@@ -1,0 +1,24 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/Moh4696/open-3d-skills",
+    "owner": "exploraX",
+    "commit": "abb53d2322de84e18c644c4fb43bbddd2cb6ca7e",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/threejs-scene/references/lighting.md",
+      "skills/threejs-scene/references/geometry.md",
+      "skills/threejs-scene/references/shaders.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "time-of-day-is-one-setting", "version": 1, "category": "3d", "title": "Change sky, sun, haze and exposure as one setting", "content": "A golden hour made by turning only the sun orange looks false. Store the sky, sun, sky bounce, ground bounce, haze, reflections and exposure together as one named mood, and blend between whole moods. Make the haze the colour of the horizon, so distant shapes dissolve into the sky. For night, raise the exposure and let windows and lamps do the work; raising all the lights gives a grey day.", "whenToUse": "Outdoor scenes, architecture and day-to-night stories", "tags": ["lighting", "fog", "exposure"]},
+    {"slug": "painted-sun-and-working-sun", "version": 1, "category": "3d", "title": "Let the visible sun and the light come from different heights", "content": "A sun drawn 5 degrees above the horizon looks right in the sky, but light from that angle scrapes across walls and leaves them dark. Keep the painted sun low and lift the actual light to about 9 degrees. Fill shaded faces with a cool colour from above and a warm or green one from below. A plain white fill flattens everything. Judge it on the front of the subject, not on the sky.", "whenToUse": "Sunset and dawn scenes with buildings or products", "tags": ["sun", "shadow", "fill light"]},
+    {"slug": "fit-shadows-to-the-view", "version": 1, "category": "3d", "title": "Fit the shadow area to what the camera sees", "content": "One shadow map stretched over a whole world gives soft, blocky edges. Centre its area on the camera's target and size it to the view. When the camera moves, shift that area in whole shadow pixels, or the edges crawl. If plants or cloth are moved by a shader, apply the same movement to the shadow, or a swaying tree keeps a still one. Turn shadows off on lamps that are dimmed to zero.", "whenToUse": "Scenes with a moving camera and one main light", "tags": ["shadows", "camera", "shader"]},
+    {"slug": "meet-the-ground", "version": 1, "category": "3d", "title": "Check where every object touches the ground", "content": "Poor contact gives a scene away before poor materials do. Sink posts and trunks a few centimetres into the ground, give buildings a base, and darken the crease where surfaces meet. Look from a low camera, where gaps show. Spend detail on the entrance, the outline against the sky and anything within about ten metres of a viewpoint. Far walls can be flat boxes with a painted window grid.", "whenToUse": "Architectural, product and landscape scenes", "tags": ["contact", "detail", "realism"]}
+  ]
+}

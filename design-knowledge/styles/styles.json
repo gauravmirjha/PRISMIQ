@@ -1,0 +1,6 @@
+{
+  "snowline": { "display": "Newsreader", "text": "Newsreader" }, "eastroom": { "display": "Familjen Grotesk", "text": "Familjen Grotesk" },
+  "signal": { "display": "Syne", "text": "Syne" }, "moths": { "display": "Bricolage Grotesque", "text": "Bricolage Grotesque" },
+  "ferry": { "display": "Gabarito", "text": "Gabarito" }, "pith": { "display": "Anybody", "text": "Anybody", "wait": 3800 },
+  "overprint": { "display": "Big Shoulders", "text": "Big Shoulders" }, "machine": { "display": "Radio Canada Big", "text": "Radio Canada Big", "wait": 3500 }, "instrument": { "display": "Geologica", "text": "Geologica" }
+}

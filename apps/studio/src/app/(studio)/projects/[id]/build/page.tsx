@@ -1,0 +1,77 @@
+import { randomUUID } from "node:crypto";
+import { BUILD_RUN, SEO_RUN } from "@prismiq/agent-core";
+import Link from "next/link";
+import { Decision, StartRun } from "@/components/run-controls";
+import { RunActivity, RunOverview } from "@/components/run-overview";
+import { finishedRun, getProject, latestBrief, latestRun, query } from "@/lib/data";
+
+export default async function BuildPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string; size?: string }> }) {
+  const { id } = await params;
+  const { page, size } = await searchParams;
+  const { project, brief, seo, latest } = await query(async (tx) => {
+    const project = await getProject(tx, id);
+    return { project, brief: await latestBrief(tx, project.id), seo: await finishedRun(tx, project.id, SEO_RUN, "seo"), latest: await latestRun(tx, project.id, BUILD_RUN) };
+  });
+  const start = !project.can_edit ? null : seo ? (
+    <StartRun kind="build" projectId={project.id} requestKey={randomUUID()} again={Boolean(latest)} />
+  ) : (
+    <p className="max-w-[56ch] text-graphite">The site is built from the approved words. <Link className="link text-ink" href={`/projects/${id}/seo`}>Go to content and SEO</Link></p>
+  );
+  if (!latest) {
+    return (
+      <div className="grid gap-5">
+        <p className="max-w-[60ch]">The Frontend Builder turns the chosen direction and the approved words into a complete site, opens every page at five sizes, and repairs what fails. A second agent that did not build it then judges the screenshots and sends weak work back.</p>
+        {start}
+      </div>
+    );
+  }
+  const { site, siteId, tasks, review } = latest;
+  const gate = tasks.find((t) => t.status === "waiting_for_approval");
+  const shown = site?.pages.find((p) => p.pageId === page) ?? site?.pages[0];
+  const phone = size === "phone";
+  const link = (p: string, s: boolean) => `/projects/${id}/build?${new URLSearchParams({ page: p, ...(s && { size: "phone" }) })}`;
+  const tab = "flex min-h-10 items-center border-b-2 border-transparent text-graphite hover:text-ink aria-[current]:border-ink aria-[current]:font-[600] aria-[current]:text-ink";
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
+      <RunOverview view={latest} canEdit={project.can_edit} briefVersion={brief.version} start={start} />
+      {site && shown && (
+        <>
+          <p className="max-w-[70ch] text-[17px]">{site.idea}</p>
+          <section className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+              <nav aria-label="Pages of the site" className="flex flex-wrap gap-x-5">{site.pages.map((p) => <Link key={p.pageId} href={link(p.pageId, phone)} aria-current={p === shown ? "page" : undefined} className={tab}>{p.name}</Link>)}</nav>
+              <div className="flex flex-wrap items-center gap-x-5">
+                <Link href={link(shown.pageId, false)} aria-current={phone ? undefined : "true"} className={tab}>Computer</Link>
+                <Link href={link(shown.pageId, true)} aria-current={phone ? "true" : undefined} className={tab}>Phone</Link>
+                <a className="button" href={`/sites/${siteId}/${shown.path}`} target="_blank" rel="noreferrer">Open the site</a>
+              </div>
+            </div>
+            <iframe key={`${siteId}-${shown.path}-${phone}`} title={`${shown.name}, preview`} src={`/sites/${siteId}/${shown.path}`} sandbox="allow-scripts" className={`h-[820px] max-w-full border border-line bg-white ${phone ? "mx-auto w-[390px]" : "w-full"}`} />
+          </section>
+          {gate && project.can_edit && <Decision key={gate.id} taskId={gate.id} title={gate.title} />}
+          {review && (
+            <section className="sheet grid gap-6 p-5 sm:p-8 md:grid-cols-[1.2fr_1fr]">
+              <div className="grid content-start gap-3">
+                <h2>What the reviewing agent saw</h2>
+                <p className="max-w-[62ch] text-[16px]">{review.first_impression}</p>
+                {review.faults.length > 0 && <details><summary className="font-[580]">Changes it asked for ({review.faults.length})</summary><ul className="mt-3 grid list-disc gap-2 pl-5">{review.faults.map((f) => <li key={f.where + f.seen}><b className="font-[620]">{f.where}:</b> {f.seen} {f.fix}</li>)}</ul></details>}
+              </div>
+              <dl className="grid content-start gap-1.5">{Object.entries(review.marks).map(([name, mark]) => <div key={name} className="flex justify-between border-b border-line py-1.5"><dt className="first-letter:uppercase">{name}</dt><dd>{mark} of 5</dd></div>)}</dl>
+            </section>
+          )}
+          <section className="sheet grid gap-8 p-5 sm:p-8 md:grid-cols-2">
+            <div>
+              <h2 className="mb-2">{site.defects.length ? `Faults still open (${site.defects.length})` : "No faults found"}</h2>
+              {site.defects.length > 0 && <ul className="grid list-disc gap-1.5 pl-5">{site.defects.map((d) => <li key={d} className="break-words">{d}</li>)}</ul>}
+              <p className="mt-3 text-[14px] text-graphite">Checked: {site.checks.join("; ")}. A person still has the last word on how it looks.</p>
+            </div>
+            <div><h2 className="mb-2">Left for you</h2><ul className="grid list-disc gap-1.5 pl-5">{site.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+              {Boolean(site.pictures?.length) && <><h2 className="mt-6 mb-2">Pictures used</h2><ul className="grid list-disc gap-1.5 pl-5">{site.pictures!.map((p) => <li key={p.id}><a className="link" href={p.credit.page} target="_blank" rel="noreferrer">{p.credit.title}</a>{p.credit.author && `, ${p.credit.author}`}. {p.credit.license}</li>)}</ul></>}
+            </div>
+          </section>
+        </>
+      )}
+      <RunActivity view={latest} columns />
+    </div>
+  );
+}

@@ -2,7 +2,7 @@
   "agent_id": "creative-director",
   "name": "Creative Director",
   "department": "direction",
-  "version": "1.0.0",
+  "version": "1.3.0",
   "mission": "Propose distinct, reasoned creative directions and protect the originality of the chosen one.",
   "responsibilities": [
     "Interpret the brand",
@@ -21,24 +21,32 @@
     "project.read"
   ],
   "input_schema": null,
-  "output_schema": "concepts",
+  "output_schema": "concept-set",
   "compatible_models": [
     "reasoning"
   ],
   "required_context": [
     "requirements",
-    "research-synthesis"
+    "research-synthesis",
+    "ux",
+    "approved knowledge",
+    "recent directions",
+    "client taste"
   ],
   "quality_checks": [
-    "Output matches its schema",
-    "Decisions cite their inputs"
+    "Any two directions differ in at least five visible ways",
+    "All text pairs reach a contrast of 4.5",
+    "Each direction cites an inspected source",
+    "Every button uses the page plan's main action",
+    "The recommended direction has the highest marks",
+    "The directions follow the styles, depth, movement and pictures the client chose"
   ],
   "retry_policy": {
     "max_attempts": 3
   },
   "budget_policy": {
-    "max_output_tokens": 12000,
-    "timeout_ms": 240000
+    "max_output_tokens": 16000,
+    "timeout_ms": 300000
   },
-  "evaluation_suite": null
+  "evaluation_suite": "tests/design-workflow.test.ts"
 }

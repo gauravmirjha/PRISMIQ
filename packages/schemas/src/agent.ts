@@ -5,6 +5,7 @@ export const DEPARTMENTS = [
   "research",
   "ux",
   "direction",
+  "content",
   "design",
   "build",
   "quality",
@@ -18,6 +19,8 @@ export const TOOL_IDS = [
   "browser.inspect",
   "artifact.write",
   "source.record",
+  "site.render",
+  "pictures.find",
 ] as const;
 export type ToolId = (typeof TOOL_IDS)[number];
 

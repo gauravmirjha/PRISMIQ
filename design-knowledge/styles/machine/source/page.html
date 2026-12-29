@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ractrotech: websites, web apps and SaaS, built by developers</title>
+<meta name="description" content="A software studio that designs, builds and launches websites, web apps and SaaS. Most MVPs cost $15,000 to $40,000. You talk straight to the developers.">
+<meta name="theme-color" content="#B7D8C6">
+<!--CSP-->
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#prices">Skip the machine and see prices</a>
+<header class="top" id="top">
+  <a class="logo" href="#start" aria-label="Ractrotech, start of the page"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="7" fill="#F6F6F0"/><circle cx="17" cy="17" r="11.5" fill="#8B9693"/><circle cx="17" cy="17" r="9" fill="#DE2F16"/></svg><span>Ractrotech</span></a>
+  <nav aria-label="Main"><a href="#prices">Prices</a><a href="#course">Free course</a><a href="#answers">Questions</a></nav>
+  <a class="press small" href="#idea">Tell us your idea</a>
+</header>
+<main>
+<section class="ride" id="start" aria-label="What happens behind a button">
+  <div class="stage"><canvas id="machine" aria-hidden="true"></canvas><button type="button" id="big" hidden><span class="sr">Press the button and follow the ball through the machine</span></button></div>
+  <a class="past" href="#prices">Skip to the prices</a>
+  <div class="stops">
+    <div class="stop hero" data-in="0" data-out=".055" data-tone="mint"><!--P0--><div class="say">
+      <h1>We build everything behind the button</h1>
+      <p class="lead">Ractrotech is a software studio. We design, build and launch websites, web apps and SaaS products, and you talk straight to the developers doing it.</p>
+      <p class="acts"><a class="press" href="#idea">Tell us your idea</a><a class="link" href="#prices">See what it costs</a></p>
+      <p class="hint">Press the big one. Or scroll.</p>
+    </div></div>
+    <div class="stop" data-in=".155" data-out=".288" data-tone="sun"><!--P1--><div class="say">
+      <h2>The screen</h2>
+      <p class="lead">What people see and press. We begin with bare outlines, because moving a box is cheaper than moving code. Then we design it properly.</p>
+      <p class="note"><b>You see it first.</b> In week 1 you get the outlines, while everything is still easy to change.</p>
+    </div></div>
+    <div class="stop" data-in=".342" data-out=".442" data-tone="green"><!--P2--><div class="say">
+      <h2>The rules</h2>
+      <p class="lead">Who may come in, and what they may do. What happens when two people want the same Saturday slot. Nobody notices this part until it is wrong.</p>
+      <p class="note"><b>Done badly:</b> one customer opens another customer’s account.</p>
+    </div></div>
+    <div class="stop right" data-in=".495" data-out=".607" data-tone="cream"><!--P3--><div class="say">
+      <h2>The records</h2>
+      <p class="lead">Every person, order and date gets its own drawer. Arranged well, the right one opens at once, however many there are.</p>
+      <p class="note"><b>Done badly:</b> the product slows down just as people start to use it. We build on PostgreSQL, through Supabase.</p>
+    </div></div>
+    <div class="stop right" data-in=".685" data-out=".782" data-tone="mint"><!--P4--><div class="say">
+      <h2>The till</h2>
+      <p class="lead">Cards, subscriptions, receipts and refunds. We connect Stripe, which is built to look after card details, so you don’t have to.</p>
+      <p class="note"><b>You may not need one.</b> Leaving it out makes the job smaller, and we will tell you so.</p>
+    </div></div>
+    <div class="stop right" data-in=".842" data-out=".893" data-tone="sun"><!--P5--><div class="say">
+      <h2>The answer</h2>
+      <p class="lead">The bell rings, and whoever pressed sees “Booked”. To them it feels like nothing happened. That is the job.</p>
+    </div></div>
+    <div class="stop last" data-in=".952" data-out="2" data-tone="wall"><!--P6--><div class="say">
+      <h2>That was one button</h2>
+      <p class="lead">Most products have dozens. So before we quote, we work out with you which ones you really need.</p>
+      <p class="acts"><a class="link" href="#prices">What that costs</a></p>
+    </div></div>
+  </div>
+</section>
+
+<section class="prices" id="prices">
+  <div class="wrap">
+    <div class="open"><h2>What it costs, and how long it takes</h2>
+      <p class="lead">These are typical prices, in US dollars. Yours is a fixed quote, in writing, after a free call.</p></div>
+    <ul class="rows">
+      <li style="--a:4;--b:8"><h3>A first version</h3><p class="cost">$15,000 <i>to</i> $40,000</p><p class="what">An MVP: sign-in, the few things people come to do, a basic admin view, and putting it live.</p><div class="rail"><span></span><b>4 to 8 weeks</b></div></li>
+      <li style="--a:8;--b:16"><h3>A full SaaS product</h3><p class="cost">$30,000 <i>to</i> $60,000 <i>or more</i></p><p class="what">Accounts, roles, subscription billing, dashboards and customer portals.</p><div class="rail"><span></span><b>8 to 16 weeks</b></div></li>
+      <li style="--a:4;--b:6"><h3>A simple web tool</h3><p class="cost ask">Quoted after a call</p><p class="what">For the job that lives in a spreadsheet only one person understands.</p><div class="rail"><span></span><b>4 to 6 weeks</b></div></li>
+      <li style="--a:8;--b:20"><h3>A complex platform</h3><p class="cost ask">Quoted after a call</p><p class="what">Several kinds of user, several other services to connect, and a lot of rules.</p><div class="rail"><span></span><b>8 to 20 weeks</b></div></li>
+    </ul>
+    <p class="foot">Three things move the price: how many different jobs it must do, how many other services it connects to, and how much has to be designed from nothing.</p>
+  </div>
+</section>
+
+<section class="course" id="course">
+  <div class="wrap">
+    <div class="tell">
+      <h2>You can check how clearly we explain things</h2>
+      <p class="lead">We also run Learn DSA, a free programming course: 26 chapters, 77 lessons, code in six languages. It works like this board.</p>
+      <p>Every peg sends a ball left or right, and nobody can say which. Drop one and you learn nothing. Drop a hundred and a shape appears, every time.</p>
+      <p class="acts"><button type="button" class="press" id="drop">Drop a hundred</button><button type="button" class="link" id="one">Just one</button></p>
+      <p class="count" id="count" role="status">The dashed line is where the maths says they should land.</p>
+      <p><a class="link" href="https://www.ractrotech.com/dsa">Open the free course</a></p>
+    </div>
+    <div class="board"><canvas id="board" role="img" aria-label="A board of pegs. Balls fall through it and collect in eleven slots, most of them in the middle."></canvas></div>
+  </div>
+</section>
+
+<section class="answers" id="answers">
+  <div class="wrap">
+    <h2>Straight answers</h2>
+    <div class="qs">
+      <details name="q" open><summary>I’m not technical. Is that a problem?</summary><p>No. Describe it the way you would to a friend. You get plain-language updates: what works now, what comes next, and what we need you to decide.</p></details>
+      <details name="q"><summary>Will you sign an NDA?</summary><p>Yes, before we talk about the idea. Say so in your first message and leave the details out until it is signed.</p></details>
+      <details name="q"><summary>Can you move my old WordPress site?</summary><p>Yes, and older React apps too. We go through what you have, agree what should carry over, and build the new version around that in Next.js.</p></details>
+      <details name="q"><summary>Who will I be talking to?</summary><p>The developers building it. There is no salesperson in between, so when you ask why something works the way it does, you ask someone who works on it.</p></details>
+      <details name="q"><summary>What happens after launch?</summary><p>If you want us to stay, we look after it: fixes, new features, and keeping an eye on speed.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="idea" id="idea">
+  <div class="wrap">
+    <div class="tell">
+      <h2>Tell us your idea</h2>
+      <p class="lead">This form was built the way we build everything. Turn the weeks and watch.</p>
+      <fieldset class="weeks"><legend class="sr">See this form as it looked each week</legend>
+        <label><input type="radio" name="week" value="1"><span>Week 1</span></label><label><input type="radio" name="week" value="2"><span>Week 2</span></label><label><input type="radio" name="week" value="3"><span>Week 3</span></label><label><input type="radio" name="week" value="4" checked><span>Week 4</span></label>
+      </fieldset>
+      <p class="now" id="now" role="status">Finished and live. This is the one to fill in.</p>
+      <p class="mail">Prefer email? <a class="link" href="mailto:hello@ractrotech.com">hello@ractrotech.com</a><br>Monday to Friday, 9am to 6pm IST (UTC+5:30)</p>
+    </div>
+    <form class="panel" id="form" data-week="4" novalidate>
+      <i class="s a"></i><i class="s b"></i><i class="s c"></i><i class="s d"></i>
+      <label for="what">What do you want to build?</label>
+      <p class="tip" id="tip">Who is it for, and what should they be able to do?</p>
+      <textarea id="what" name="what" rows="5" aria-describedby="tip what-e"></textarea><p class="err" id="what-e"></p>
+      <div class="pair"><div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" aria-describedby="name-e"><p class="err" id="name-e"></p></div>
+      <div><label for="mail">Your email</label><input id="mail" name="mail" type="email" autocomplete="email" aria-describedby="mail-e"><p class="err" id="mail-e"></p></div></div>
+      <div class="send"><button type="submit" class="press">Tell us your idea</button><p>It goes straight to the developers. We reply within 1 business day. The estimate is free.</p></div>
+      <div class="done" id="done" role="status"></div>
+    </form>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">
+  <p class="big">Ractrotech</p>
+  <p>Websites, web apps and SaaS.<br>Built by the people you talk to.</p>
+  <p><a href="mailto:hello@ractrotech.com">hello@ractrotech.com</a><a href="https://www.linkedin.com/company/ractrotech/">LinkedIn</a><a href="https://www.instagram.com/ractrotech/">Instagram</a></p>
+  <p><a href="https://www.ractrotech.com/dsa">Learn DSA</a><a href="https://www.ractrotech.com/terms">Terms</a><a href="https://www.ractrotech.com/privacy">Privacy</a></p>
+</div></footer>
+<script>/*JS*/</script>
+</body></html>

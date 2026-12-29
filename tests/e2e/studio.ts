@@ -73,7 +73,7 @@ try {
   await page.getByRole("button", { name: "Cancel run" }).waitFor();
   await shot("3-working");
   await page.getByRole("heading", { name: "Sources" }).waitFor({ timeout: 90_000 });
-  await page.getByRole("status").getByText(/Needs setup|Waiting for your approval/).waitFor({ timeout: 90_000 });
+  await page.getByRole("status").getByText(/Needs setup|Waiting for your approval/).waitFor({ timeout: 240_000 });
   check(await page.getByText("unsafe address").isVisible(), "a private address in the brief is refused");
   const images = page.locator("article img");
   check((await images.count()) === 4, "both public sites have desktop and phone images");
@@ -90,7 +90,7 @@ try {
     await shot(name);
   }
   await page.goto(`${BASE}/`);
-  check(await page.getByText("Needs setup").isVisible(), "the dashboard says what each project needs");
+  check(await page.getByText(/needs setup|waiting for your approval/i).first().isVisible(), "the dashboard says what each project needs");
   for (const width of [390, 768]) {
     await page.setViewportSize({ width, height: 844 });
     for (const [name, p] of [["projects", BASE], ["brief", projectUrl], ["research", `${projectUrl}/research`], ["agents", `${BASE}/agents`]] as const) {

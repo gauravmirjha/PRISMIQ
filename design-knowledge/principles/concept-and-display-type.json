@@ -1,0 +1,28 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/juliobsz/skills",
+    "owner": "Julio (juliobsz)",
+    "commit": "f8ffba28b94a5ca20c5c75821af1c5fce5557a27",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "awwwards/references/concepts.md",
+      "awwwards/references/layout.md",
+      "awwwards/references/typography.md",
+      "awwwards/references/art-direction.md",
+      "awwwards/references/motion.md",
+      "awwwards/references/webgl.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "idea-makes-four-decisions", "version": 1, "category": "principle", "title": "An idea must decide at least four things", "content": "Dark and minimal is a style. A concept is a set of rules borrowed from a real world, and it settles the layout, the movement, the type and the interaction by itself. A contact sheet gives strips and frames, a film advance, edge lettering and a magnifier. Write three ideas from different sources: the name, the material of the trade, the place, the way of working or one strict formal rule. Drop any that yields fewer than four decisions, or that ends with the first screen.", "whenToUse": "Creative direction before any design work", "tags": ["concept", "art direction", "ideas"]},
+    {"slug": "one-verb-for-movement", "version": 1, "category": "motion", "title": "Pick one verb and derive every movement from it", "content": "Choose a verb that fits the idea, such as slide and lock, settle like paper, or snap into place. Hovers, entrances and page changes then share one family of easing and related durations. This makes a site feel directed where a set of borrowed effects does not. Give each role one treatment and reuse it: two or three across the site is usual. Main actions should answer in the verb; legal and social links can simply change colour.", "whenToUse": "Setting a motion language for a brand site", "tags": ["easing", "hover", "consistency"]},
+    {"slug": "hang-text-from-few-lines", "version": 1, "category": "layout", "title": "Hang everything from two or three vertical lines", "content": "Asymmetry looks deliberate when starting edges repeat. On a twelve-column grid choose two or three lines, for example columns 1, 5 and 9, and start every text block on one of them on every page. Widths can then vary freely. Set three or four sizes of section padding, from tight to very airy, and assign them on purpose. If one padding value is used everywhere, the page has no pace.", "whenToUse": "Editorial, portfolio and brand layouts", "tags": ["grid", "asymmetry", "spacing"]},
+    {"slug": "display-type-needs-hand-setting", "version": 1, "category": "typography", "title": "Correct three things when type gets very large", "content": "Letters set above about 100 px carry visible space on their left, so the headline looks indented beside smaller text. Pull it out by roughly 0.06 of its size and check by eye. Tighten the lines to 0.85 to 0.95 for capitals, but give letters with tails nearer 1. If lines are revealed from behind a mask, leave room below, or tails are cut off. Size the type to its container, not the window, when it must fill a column.", "whenToUse": "Poster headlines and large names", "tags": ["display", "optical alignment", "line height"]},
+    {"slug": "canvas-follows-real-images", "version": 1, "category": "performance", "title": "Draw image effects over real images on one shared canvas", "content": "For shader effects on several pictures, keep each image element in the page with its text alternative, and draw all of them on a single canvas that follows their positions. Search, screen readers and the version without WebGL then still work, and the browser does not run out of graphics contexts. Skip pictures that are off screen and cap the pixel ratio at 2. Remote images also need permission to be read by the canvas, or they stay blank.", "whenToUse": "Hover, reveal and scroll distortion on photographs", "tags": ["webgl", "images", "fallback"]}
+  ]
+}

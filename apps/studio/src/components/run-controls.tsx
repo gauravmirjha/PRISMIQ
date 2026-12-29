@@ -1,19 +1,40 @@
 "use client";
 
-import { controlRunAction, decideAction, startResearchAction } from "@/lib/actions";
+import type { ReactNode } from "react";
+import { controlRunAction, decideAction, startBuildAction, startResearchAction, startSeoAction, startSiteCheckAction } from "@/lib/actions";
 import { ActionForm, Field } from "./form";
 
-export function StartResearch({ projectId, requestKey, again }: { projectId: string; requestKey: string; again: boolean }) {
+const START = {
+  research: { action: startResearchAction, first: "Start research", again: "Research again", busy: "Starting research" },
+  seo: { action: startSeoAction, first: "Write content and search plan", again: "Write it again", busy: "Starting" },
+  build: { action: startBuildAction, first: "Build the site", again: "Build again", busy: "Starting the build" },
+};
+
+export function StartRun({ kind, projectId, requestKey, again }: { kind: keyof typeof START; projectId: string; requestKey: string; again: boolean }) {
+  const words = START[kind];
   return (
     <ActionForm
-      action={startResearchAction.bind(null, projectId)}
+      action={words.action.bind(null, projectId)}
       className="grid justify-items-start gap-3"
       foot={(pending) => (
         <button className="button" data-kind="primary" disabled={pending}>
-          {pending ? "Starting research" : again ? "Research again" : "Start research"}
+          {pending ? words.busy : again ? words.again : words.first}
         </button>
       )}
     >
+      <input type="hidden" name="key" value={requestKey} />
+    </ActionForm>
+  );
+}
+
+export function StartSiteCheck({ projectId, requestKey, url }: { projectId: string; requestKey: string; url: string }) {
+  return (
+    <ActionForm
+      action={startSiteCheckAction.bind(null, projectId)}
+      className="grid max-w-[560px] gap-3"
+      foot={(pending) => <button className="button justify-self-start" disabled={pending}>{pending ? "Starting the check" : "Check site"}</button>}
+    >
+      <Field name="url" label="Site address" defaultValue={url} placeholder="https://example.com" />
       <input type="hidden" name="key" value={requestKey} />
     </ActionForm>
   );
@@ -36,21 +57,24 @@ export function RunControls({ runId, canResume, live }: { runId: string; canResu
   );
 }
 
-export function Decision({ taskId, title }: { taskId: string; title: string }) {
+export function Decision({ taskId, title, approve = "Approve", change = "Request changes", hint = "Needed only when you request changes", children }: {
+  taskId: string; title: string; approve?: string; change?: string; hint?: string; children?: ReactNode;
+}) {
   return (
     <ActionForm
       action={decideAction}
       className="sheet grid gap-4 border-l-4 border-ink p-5"
       foot={(pending) => (
         <div className="flex flex-wrap gap-3">
-          <button className="button" data-kind="primary" name="decision" value="approved" disabled={pending}>Approve</button>
-          <button className="button" name="decision" value="changes_requested" disabled={pending}>Request changes</button>
+          <button className="button" data-kind="primary" name="decision" value="approved" disabled={pending}>{approve}</button>
+          <button className="button" name="decision" value="changes_requested" disabled={pending}>{change}</button>
         </div>
       )}
     >
       <h2>{title}</h2>
       <input type="hidden" name="taskId" value={taskId} />
-      <Field name="note" label="Note" hint="Needed only when you request changes" rows={2} />
+      {children}
+      <Field name="note" label="Note" hint={hint} rows={2} />
     </ActionForm>
   );
 }

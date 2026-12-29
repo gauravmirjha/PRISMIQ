@@ -1,0 +1,26 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/liabru/matter-js",
+    "owner": "Liam Brummitt and contributors",
+    "commit": "b8ee71cd7f9b49f53639ddaedd6254f1929bcbe5",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "README.md",
+      "src/core/Engine.js",
+      "src/core/Runner.js",
+      "src/core/Mouse.js",
+      "src/body/Body.js"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed. Lessons combine the engine's documented behaviour with general practice for DOM-driven physics; layout-first, wall and bounce values were cross-checked against flash-hero/GOATED-UI-SKILL (MIT, commit 8c51536e2525797f0e5a0743bf68cf03b3bfaf61)."
+  },
+  "items": [
+    {"slug": "physics-area-must-not-trap-scrolling", "version": 1, "category": "ux", "title": "Do not let a physics area trap the page", "content": "Matter.js's mouse helper listens for the wheel and for touch, and cancels the browser's own response. A full-width area of falling labels can then stop people from scrolling past it. Removing the wheel listener fixes only computers. On touch screens start a drag only when a finger lands on an object, or make the pile something to watch. Test by swiping up from the middle of it, and keep a plain margin on both sides.", "whenToUse": "Falling tags, draggable stickers and playful footers", "tags": ["matter.js", "touch", "scroll"]},
+    {"slug": "same-speed-on-every-screen", "version": 1, "category": "motion", "title": "Keep physics at one speed on every screen", "content": "Moving the simulation once per drawn frame makes it run twice as fast on a 120 Hz screen. Step it by a fixed slice of time, 1/60 of a second or less, and fit as many slices as the elapsed time needs. Matter.js warns above 16.7 ms. After a pause or a hidden tab, limit the catch-up or objects jump. Compare 60 and 120 Hz side by side, then slow the processor and look again.", "whenToUse": "Any physics or spring simulation in a browser", "tags": ["time step", "refresh rate", "physics"]},
+    {"slug": "thick-walls-and-shared-bounce", "version": 1, "category": "motion", "title": "Put thick walls outside the frame and set bounce in pairs", "content": "Fast objects can pass through a thin wall, because positions are tested only at each step. Place walls outside the visible area and make them thicker than the furthest an object can travel in one step; 50 px is a fair start. In Matter.js the bouncier of two touching objects sets the bounce, so one lively wall makes everything lively. Try 0.3 to 0.6 for tags. Rebuild the walls when the container changes size.", "whenToUse": "2D piles, drops and bouncing objects", "tags": ["collision", "restitution", "resize"]},
+    {"slug": "physics-starts-from-a-layout", "version": 1, "category": "accessibility", "title": "Start a physics scene from a finished layout", "content": "Set the words out first as ordinary, readable elements. When the section comes into view, measure those elements, give each a body of the same size and let the simulation move them. Without script or with reduced motion the layout simply stays. Let bodies fall asleep once they settle, which Matter.js leaves off by default, and stop the loop when nothing moves or the section is off screen. Use such a moment once on a site.", "whenToUse": "Skill tags, product names or stickers that fall and pile up", "tags": ["reduced motion", "sleeping", "fallback"]}
+  ]
+}

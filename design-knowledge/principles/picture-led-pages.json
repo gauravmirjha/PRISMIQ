@@ -1,0 +1,30 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/Leonxlnx/taste-skill",
+    "owner": "Leonxlnx",
+    "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/taste-skill/references/grounds.md",
+      "skills/taste-skill/references/picture-idea.md",
+      "skills/taste-skill/references/photos.md",
+      "skills/taste-skill/references/three.md",
+      "skills/taste-skill/references/effects-usage.md",
+      "tests/field/gestures.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "one-picture-idea", "version": 1, "category": "principle", "title": "Decide the page's one picture idea before its layout", "content": "Name the single thing that fills the first screen: a photograph, a surface with light on it, a map, a modelled object, the product's own screen, or the name drawn large. Then choose a layout that can carry it over at least 40% of that screen. A strong idea in a small box still reads as a template. Bring it back at the edges of the screen once more at most, and keep other pictures on the grid at a steady ratio.", "whenToUse": "Choosing a first screen and planning the images of a page", "tags": ["hero", "art direction", "imagery"]},
+    {"slug": "calm-side-for-words", "version": 1, "category": "layout", "title": "Compose the background with a quiet side for the words", "content": "A made background needs two parts: a side that reads from across the room, with real light, shadow and a clear shape, and a side that is plain enough to hold text. Plan both before drawing, including the strip behind the navigation. To check, hide the text and look at the area under each line. If it still has strong detail there, move the subject or the words. Do not cover the whole picture with a dark veil.", "whenToUse": "Hero backgrounds made from photographs, shaders or CSS", "tags": ["background", "contrast", "hero"]},
+    {"slug": "light-from-a-real-shape", "version": 1, "category": "color", "title": "Make light and shadow from something that could cast it", "content": "A soft gradient does not read as sunlight. Draw the thing that blocks the light, such as window bars or a branch, slant it to the angle of the sun, and blur it twice: slightly near the object and strongly far from it. Tint the lit parts warm and the shade cool. Add a little noise at the end, because long smooth gradients show visible bands.", "whenToUse": "Atmospheric backgrounds made in code", "tags": ["light", "shadow", "gradient"]},
+    {"slug": "picture-proves-the-heading", "version": 1, "category": "content", "title": "Write what the heading says and what the picture shows", "content": "For each photograph write one line: the heading says this, the picture shows that. Rooms from 95 euros needs the whole room with its bed and window, not a pillow. Matching a keyword is how a wireless product ends up beside a cable. If nothing fits, set the facts in type and list the photograph that must be taken. Never let a picture of somewhere else pass as the client's own place or work.", "whenToUse": "Choosing stock, archive or client photographs", "tags": ["photography", "captions", "honesty"]},
+    {"slug": "grade-photographs-as-one-set", "version": 1, "category": "color", "title": "Correct photographs together so they share one light", "content": "Pictures from several sources give a page away through mixed light: an orange interior beside a cold blue sky. Choose one band for the page, daylight or evening and warm or neutral, then correct white balance and brightness across the whole set. Calm the most colourful picture towards the others. White should stay white. If a frame is half warm and half cold, no correction will fix it, so swap it.", "whenToUse": "Pages that mix client, stock and archive photographs", "tags": ["grading", "photography", "consistency"]},
+    {"slug": "engineered-objects-suit-code", "version": 1, "category": "3d", "title": "Model engineered objects in code and photograph handmade ones", "content": "Bottles, tools, lamps and devices have exact profiles, so simple modelled geometry can look right. Bread, leather, cloth, plants and glazed pots depend on irregularity and usually look like computer graphics. Use photographs for those. Before accepting a render, put it beside a photograph of the real material. Plastic sheen, empty reflections and unbroken white behind it are the signs of failure. A toned ground, a floor and a contact shadow help most.", "whenToUse": "Deciding between 3D and photography for a product", "tags": ["product", "realism", "three.js"]},
+    {"slug": "recompose-long-names-on-phones", "version": 1, "category": "typography", "title": "Re-break a giant headline on phones before shrinking it again", "content": "The larger the desktop type, the more it has to give up on a phone. Across a sample of public sites, headings below 64 px kept about 70% of their size at 390 px wide, while those of 100 px and more kept about 40%. Treat that as a reason to test both ends, not as a formula. Try new line breaks or a new position first, then size. Check the longest name, a second language and enlarged text.", "whenToUse": "Pages with very large display type", "tags": ["mobile", "headline", "responsive"]}
+  ]
+}

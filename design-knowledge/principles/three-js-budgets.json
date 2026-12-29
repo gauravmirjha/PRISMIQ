@@ -1,0 +1,21 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/majidmanzarpour/threejs-game-skills",
+    "owner": "Majid Manzarpour",
+    "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/threejs-aaa-graphics-builder/references/technical-art.md",
+      "skills/threejs-gameplay-systems/references/physics-engine-selection.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "budget-the-worst-view", "version": 1, "category": "performance", "title": "Set limits for the heaviest view, then measure it", "content": "An average hides the moment that stutters. Find the busiest camera position and count there. Starting limits: about 300 draw calls and 750,000 triangles on a computer, 150 and 300,000 on a phone, one light casting shadows on a phone and no more than one extra full-screen effect. These figures come from browser games, so a marketing page that also loads text and pictures should stay well under them. Write down why when you exceed one.", "whenToUse": "Planning and testing any WebGL scene", "tags": ["draw calls", "mobile", "budget"]},
+    {"slug": "smallest-physics-that-works", "version": 1, "category": "3d", "title": "Use the smallest physics that gives the feeling", "content": "Most playful pages do not need an engine. A spring or a simple overlap test covers a card that swings or an object that avoids the pointer, and it is easier to direct. Use a 2D engine for flat piles. Use Rapier when solid 3D objects must stack, roll or hit each other, and load its code only when the scene is near. If each result must look the same every time, animate it instead of simulating it.", "whenToUse": "Deciding how to build an interactive physics idea", "tags": ["rapier", "matter.js", "choice"]}
+  ]
+}

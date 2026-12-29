@@ -1,14 +1,18 @@
 "use server";
 
-import { planResearch, planRevision, PlanError, RESEARCH_RUN } from "@prismiq/agent-core";
+import {
+  BUILD_RUN, DESIGN_RUN, planBuild, planDesign, planResearch, planRevision, planSeo, planSiteCheck, PlanError, RESEARCH_RUN, SEO_RUN, SITE_CHECK_RUN,
+} from "@prismiq/agent-core";
 import { json, serviceSql, type Tx } from "@prismiq/database";
-import { approvalDecisionSchema, briefSchema, missingEssentials } from "@prismiq/schemas";
-import { cancelRun, ConflictError, createRun, decideApproval, resumeRun } from "@prismiq/workflow-engine";
+import {
+  approvalDecisionSchema, briefSchema, designTasteSchema, httpUrlSchema, STYLE_IDS, missingEssentials, type ConceptSet, type Direction, type TaskSpecInput,
+} from "@prismiq/schemas";
+import { cancelRun, ConflictError, createRun, decideApproval, resumeRun, type TaskRow } from "@prismiq/workflow-engine";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser, signIn, signOut, signUp } from "./auth";
-import { getProject, latestBrief, query } from "./data";
+import { approvedResearch, finishedRun, getProject, latestBrief, query, savedTaste, type Project } from "./data";
 
 export interface FormState {
   error?: string;
@@ -99,18 +103,119 @@ export async function startResearchAction(projectId: string, _: FormState, form:
   const missing = missingEssentials(brief.content);
   if (!brief.id || missing.length) return { error: `The brief still needs: ${missing.join(", ").toLowerCase()}.` };
   try {
-    await createRun(serviceSql(), {
-      workspaceId: project.workspace_id, projectId: project.id, briefId: brief.id, userId: user.id, kind: RESEARCH_RUN,
-      idempotencyKey: key, tokenBudget: Number(process.env.RUN_TOKEN_BUDGET || 200_000),
-      costBudgetUsd: process.env.RUN_COST_BUDGET_USD ? Number(process.env.RUN_COST_BUDGET_USD) : null,
-      tasks: planResearch(brief.content, { searchConfigured: Boolean(process.env.BRAVE_SEARCH_API_KEY?.trim()) }),
-    });
+    const tasks = planResearch(brief.content, { searchConfigured: Boolean(process.env.BRAVE_SEARCH_API_KEY?.trim()) });
+    await startRun(project, { userId: user.id, briefId: brief.id, kind: RESEARCH_RUN, key, tasks });
   } catch (e) {
     return known(e);
   }
   revalidatePath(`/projects/${projectId}/research`);
   return {};
 }
+
+export async function startDesignAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const key = z.uuid().parse(form.get("key"));
+  const { project, research, taste } = await query(async (tx) => {
+    const project = await getProject(tx, projectId);
+    return { project, research: await approvedResearch(tx, project.id), taste: await savedTaste(tx, project.id) };
+  });
+  if (!project.can_edit) return { error: "You can view this project but not start its design." };
+  if (!research) return { error: "Finish and approve the research first. The directions are built on it." };
+  try {
+    const tasks = planDesign(research.brief, { researchRunId: research.id, taste });
+    await startRun(project, { userId: user.id, briefId: research.briefId, kind: DESIGN_RUN, key, tasks });
+  } catch (e) {
+    return known(e);
+  }
+  revalidatePath(`/projects/${projectId}/design`);
+  return {};
+}
+
+/** Saves how the person wants their designs, and starts the design when they ask for both. */
+export async function saveTasteAction(projectId: string, state: FormState, form: FormData): Promise<FormState> {
+  await requireUser();
+  const said = (opinion: string) => STYLE_IDS.filter((id) => form.get(`style-${id}`) === opinion);
+  const parsed = designTasteSchema.safeParse({
+    like: said("like"), avoid: said("avoid"), depth: form.get("depth") ?? undefined, movement: form.get("movement") ?? undefined, pictures: form.get("pictures") ?? undefined, notes: form.get("notes") ?? "",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]!.message };
+  const saved = await query(async (tx) => {
+    const project = await getProject(tx, projectId);
+    if (!project.can_edit) return false;
+    await tx`update projects set design_taste = ${json(tx, parsed.data)} where id = ${project.id}`;
+    return true;
+  });
+  if (!saved) return { error: "You can view this project but not change it." };
+  if (form.get("intent") === "start") return startDesignAction(projectId, state, form);
+  revalidatePath(`/projects/${projectId}/design`);
+  return { saved: "Saved. The next design follows these choices" };
+}
+
+export async function startSiteCheckAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const key = z.uuid().parse(form.get("key"));
+  const typed = String(form.get("url") ?? "").trim();
+  const url = httpUrlSchema.safeParse(/^https?:/i.test(typed) ? typed : `https://${typed}`);
+  if (!typed || !url.success) return { error: "Enter the address of the site to check, such as https://example.com" };
+  const { project, brief } = await query(async (tx) => {
+    const project = await getProject(tx, projectId);
+    return { project, brief: await latestBrief(tx, project.id) };
+  });
+  if (!project.can_edit) return { error: "You can view this project but not start a check." };
+  if (!brief.id) return { error: "Save the brief once first. It can be mostly empty." };
+  try {
+    await startRun(project, { userId: user.id, briefId: brief.id, kind: SITE_CHECK_RUN, key, tasks: planSiteCheck(url.data) });
+  } catch (e) {
+    return known(e);
+  }
+  revalidatePath(`/projects/${projectId}/seo`);
+  return {};
+}
+
+export async function startSeoAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const key = z.uuid().parse(form.get("key"));
+  const { project, design } = await query(async (tx) => {
+    const project = await getProject(tx, projectId);
+    return { project, design: await finishedRun(tx, project.id, DESIGN_RUN, "ux") };
+  });
+  if (!project.can_edit) return { error: "You can view this project but not start this work." };
+  if (!design?.input.researchRunId) return { error: "Choose a design direction first. The words follow its page plan." };
+  try {
+    const tasks = planSeo(design.brief, { researchRunId: design.input.researchRunId, designRunId: design.id });
+    await startRun(project, { userId: user.id, briefId: design.briefId, kind: SEO_RUN, key, tasks });
+  } catch (e) {
+    return known(e);
+  }
+  revalidatePath(`/projects/${projectId}/seo`);
+  return {};
+}
+
+export async function startBuildAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const key = z.uuid().parse(form.get("key"));
+  const { project, seo } = await query(async (tx) => {
+    const project = await getProject(tx, projectId);
+    return { project, seo: await finishedRun(tx, project.id, SEO_RUN, "seo") };
+  });
+  if (!project.can_edit) return { error: "You can view this project but not build its site." };
+  if (!seo?.input.researchRunId || !seo.input.designRunId) return { error: "Approve the content and search plan first. The site is built from it." };
+  try {
+    const tasks = planBuild(seo.brief, { researchRunId: seo.input.researchRunId, designRunId: seo.input.designRunId, seoRunId: seo.id });
+    await startRun(project, { userId: user.id, briefId: seo.briefId, kind: BUILD_RUN, key, tasks });
+  } catch (e) {
+    return known(e);
+  }
+  revalidatePath(`/projects/${projectId}/build`);
+  return {};
+}
+
+const startRun = (project: Project, r: { userId: string; briefId: string; kind: string; key: string; tasks: TaskSpecInput[] }) =>
+  createRun(serviceSql(), {
+    workspaceId: project.workspace_id, projectId: project.id, briefId: r.briefId, userId: r.userId, kind: r.kind,
+    idempotencyKey: r.key, tokenBudget: Number(process.env.RUN_TOKEN_BUDGET || 200_000) * (r.kind === BUILD_RUN ? 5 : 1), // A whole site, two reviews and their corrections are far more to write.
+    costBudgetUsd: process.env.RUN_COST_BUDGET_USD ? Number(process.env.RUN_COST_BUDGET_USD) : null, tasks: r.tasks,
+  });
 
 /** Confirms, under row level security, that this person may act on the run. */
 async function editableRun(tx: Tx, where: { runId: string } | { taskId: string }) {
@@ -126,24 +231,46 @@ export async function controlRunAction(_: FormState, form: FormData): Promise<Fo
   if (!run) return { error: "You can view this run but not change it." };
   if (intent === "cancel") await cancelRun(serviceSql(), run.run_id);
   else if (!(await resumeRun(serviceSql(), run.run_id))) return { error: "Nothing is waiting to be resumed." };
-  revalidatePath(`/projects/${run.project_id}/research`);
+  revalidatePath(`/projects/${run.project_id}`, "layout");
   return {};
 }
 
 export async function decideAction(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const input = z
-    .object({ taskId: z.uuid(), decision: approvalDecisionSchema, note: z.string().trim().max(4000).default("") })
-    .parse({ taskId: form.get("taskId"), decision: form.get("decision"), note: form.get("note") ?? "" });
+    .object({ taskId: z.uuid(), decision: approvalDecisionSchema, note: z.string().trim().max(4000).default(""), choice: z.enum(["A", "B", "C"]).optional() })
+    .parse({ taskId: form.get("taskId"), decision: form.get("decision"), note: form.get("note") ?? "", choice: form.get("choice") ?? undefined });
   if (input.decision === "changes_requested" && !input.note) return { error: "Say what should change, so the next version can address it." };
   const run = await query((tx) => editableRun(tx, { taskId: input.taskId }));
   if (!run) return { error: "You can view this run but not approve it." };
   try {
-    await decideApproval(serviceSql(), { ...input, userId: user.id }, (task) => planRevision(task, input.note));
+    await decideApproval(serviceSql(), { ...input, userId: user.id }, (task) => planRevision(task, input.note), saveChoice(input.choice, input.note));
   } catch (e) {
     return known(e);
   }
-  revalidatePath(`/projects/${run.project_id}/research`);
+  revalidatePath(`/projects/${run.project_id}`, "layout");
+  return {};
+}
+
+/** Records the chosen direction together with the approval, or refuses both. */
+const saveChoice = (choice: string | undefined, note: string) => async (tx: Tx, task: TaskRow) => {
+  if (task.input.choose !== "concepts") return;
+  const [row] = await tx<{ content: ConceptSet }[]>`select content from artifacts where run_id = ${task.run_id} and kind = 'concepts'
+    order by created_at desc limit 1`;
+  const concept = row?.content.concepts.find((c) => c.key === choice);
+  if (!concept) throw new ConflictError("Pick one of the three directions first.");
+  const direction: Direction = { concept, chosenBy: "person", reason: note };
+  await tx`insert into artifacts (workspace_id, project_id, run_id, task_id, kind, content, produced_by)
+    values (${task.workspace_id}, ${task.project_id}, ${task.run_id}, ${task.id}, 'direction', ${json(tx, direction)}, 'person')`;
+};
+
+export async function reviewKnowledgeAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const { id, status } = z.object({ id: z.uuid(), status: z.enum(["approved", "rejected"]) }).parse(Object.fromEntries(form));
+  const rows = await query((tx) => tx`update knowledge_items set status = ${status}, reviewed_by = ${user.id}, reviewed_at = now()
+    where id = ${id} and workspace_id is not null and app.can_edit(workspace_id) returning id`);
+  if (!rows.length) return { error: "You can view this lesson but not review it." };
+  revalidatePath("/library");
   return {};
 }
 

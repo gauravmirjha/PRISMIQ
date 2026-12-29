@@ -2,44 +2,56 @@
   "agent_id": "frontend-builder",
   "name": "Frontend Builder",
   "department": "build",
-  "version": "1.0.0",
-  "mission": "Implement approved specifications as working, responsive pages in an isolated workspace.",
+  "version": "2.0.0",
+  "mission": "Build the approved direction as a complete, responsive website with real scenes, physics, pictures and type at full scale, then repair what tests and reviewers find.",
   "responsibilities": [
-    "Build components and pages from approved tokens",
-    "Run type checks and builds",
-    "Fix defects from quality review"
+    "Write the pages, styles and behaviour from approved tokens and words",
+    "Design the phone and the computer with equal care",
+    "Repair every fault the browser finds"
   ],
   "non_responsibilities": [
-    "Does not edit anything outside its assigned workspace",
-    "Does not deploy",
-    "Does not approve its own work"
+    "Does not change the approved words, facts or direction",
+    "Does not load anything from other sites",
+    "Does not deploy or approve its own work"
   ],
   "allowed_tools": [
     "model.generate",
+    "site.render",
+    "pictures.find",
     "artifact.write"
   ],
   "required_permissions": [
     "project.read"
   ],
   "input_schema": null,
-  "output_schema": "source-bundle",
+  "output_schema": "site-bundle",
   "compatible_models": [
     "coding"
   ],
   "required_context": [
-    "requirements",
-    "research-synthesis"
+    "direction",
+    "client taste",
+    "ux",
+    "content-plan",
+    "seo-plan",
+    "chosen pictures",
+    "kit guide",
+    "craft example",
+    "approved knowledge"
   ],
   "quality_checks": [
-    "Output matches its schema",
-    "Decisions cite their inputs"
+    "Every page in the plan is built",
+    "No number appears that is not in the approved words",
+    "No outside requests, sideways scrolling or script errors",
+    "Words can be read before scripts run",
+    "Every scene compiles against the kit"
   ],
   "retry_policy": {
     "max_attempts": 3
   },
   "budget_policy": {
-    "max_output_tokens": 12000,
-    "timeout_ms": 240000
+    "max_output_tokens": 120000,
+    "timeout_ms": 2400000
   },
-  "evaluation_suite": null
+  "evaluation_suite": "tests/site.test.ts"
 }

@@ -1,0 +1,22 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/nateherkai/scroll-craft",
+    "owner": "Nate Herk",
+    "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": ["SKILL.md", "references/taste.md", "references/uniqueness.md"],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    { "slug": "structure-before-style", "version": 1, "category": "layout", "title": "Decide what the page is before how it looks", "content": "A new palette on the same skeleton still reads as a template. Choose the organising logic of the page first: a story, an index, a working tool, a printed feature. Then style it.", "whenToUse": "Proposing distinct creative directions", "tags": ["structure", "originality"] },
+    { "slug": "one-memorable-moment", "version": 1, "category": "principle", "title": "Build towards one memorable moment", "content": "Give a page one moment people would describe to a friend. Keep the sections around it quieter so it stands out.", "whenToUse": "Landing pages and storytelling pages", "tags": ["storytelling", "focus"] },
+    { "slug": "vary-neighbouring-sections", "version": 1, "category": "layout", "title": "Neighbouring sections should not behave alike", "content": "Repeating one arrangement down the page makes it one section shown many times. Change composition, density or pace between neighbours.", "whenToUse": "Any page with more than three sections", "tags": ["rhythm", "variety"] },
+    { "slug": "pause-in-scroll", "version": 1, "category": "motion", "title": "Leave pauses in a scroll sequence", "content": "After each change driven by scrolling, leave a stretch where nothing moves so people can look at the result. Give reduced motion its own finished layout.", "whenToUse": "Scroll-driven storytelling", "tags": ["scroll", "pacing", "reduced motion"] },
+    { "slug": "compose-phones-separately", "version": 1, "category": "ux", "title": "Compose for phones separately", "content": "Shrinking a desktop scene leaves tiny detail and awkward crops. Decide the phone composition on its own, including headline size and image crop.", "whenToUse": "Any page with a strong desktop composition", "tags": ["responsive", "mobile"] },
+    { "slug": "type-rhythm", "version": 1, "category": "typography", "title": "Tighten large type and space headings from above", "content": "Reduce letter spacing as type grows. Put more space above a heading than below it so it belongs to what follows. Keep body text between 45 and 75 characters a line.", "whenToUse": "Every page", "tags": ["spacing", "readability"] },
+    { "slug": "one-accent-one-job", "version": 1, "category": "color", "title": "Give the accent colour one job", "content": "Use one accent with a clear role, such as the main action. Purple gradients and glows need a reason that comes from the brand.", "whenToUse": "Choosing a palette", "tags": ["accent", "palette"] }
+  ]
+}

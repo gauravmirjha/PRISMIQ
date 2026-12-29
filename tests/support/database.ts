@@ -43,3 +43,20 @@ export async function seedProject(sql: Sql, brief: Partial<Brief> = {}) {
     projectId: project!.id as string, briefId: b!.id as string,
   };
 }
+
+/** A finished, approved research run to design from. */
+export async function seedResearch(sql: Sql, seed: Awaited<ReturnType<typeof seedProject>>, content: { requirements: unknown; synthesis: unknown }) {
+  const { workspaceId: ws, projectId: p } = seed;
+  const [run] = await sql`insert into workflow_runs (workspace_id, project_id, brief_id, kind, status, idempotency_key, token_budget, created_by)
+    values (${ws}, ${p}, ${seed.briefId}, 'research', 'succeeded', 'seeded', 1000, ${seed.userId}) returning id`;
+  const [task] = await sql`insert into agent_tasks (workspace_id, project_id, run_id, key, title, kind, status, max_attempts, timeout_ms)
+    values (${ws}, ${p}, ${run!.id}, 'approve-research', 'Approve the research', 'approval', 'succeeded', 1, 1000) returning id`;
+  for (const [kind, value] of [["requirements", content.requirements], ["research-synthesis", content.synthesis]] as const) {
+    await sql`insert into artifacts (workspace_id, project_id, run_id, task_id, kind, content, produced_by)
+      values (${ws}, ${p}, ${run!.id}, ${task!.id}, ${kind}, ${json(sql, value)}, 'test')`;
+  }
+  await sql`insert into research_sources (workspace_id, project_id, run_id, task_id, ref, requested_url, title, publisher, origin, access_method, access_status, facts)
+    values (${ws}, ${p}, ${run!.id}, ${task!.id}, 'S1', 'https://studio.example/', 'A studio', 'studio.example', 'brief', 'test', 'inspected', '{}'),
+      (${ws}, ${p}, ${run!.id}, ${task!.id}, 'S2', 'https://closed.example/', '', 'closed.example', 'brief', 'test', 'access_restricted', null)`;
+  return run!.id as string;
+}

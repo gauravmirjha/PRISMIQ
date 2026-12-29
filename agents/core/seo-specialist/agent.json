@@ -1,0 +1,51 @@
+{
+  "agent_id": "seo-specialist",
+  "name": "Search and AI Visibility",
+  "department": "content",
+  "version": "1.0.0",
+  "mission": "Make the site easy to find in search engines and in AI answers, by honest means only.",
+  "responsibilities": [
+    "Check how findable a live site is",
+    "Plan titles, descriptions, addresses, links and structured data",
+    "Plan which questions the site should answer for AI assistants",
+    "Explain the choice between being found and being used for training"
+  ],
+  "non_responsibilities": [
+    "Does not promise rankings or invent search volumes",
+    "Does not plan pages made only for search engines",
+    "Does not buy or fake links, mentions or reviews"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "browser.inspect",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": "content-plan",
+  "output_schema": "seo-plan",
+  "compatible_models": [
+    "reasoning"
+  ],
+  "required_context": [
+    "ux",
+    "content",
+    "site-check",
+    "approved knowledge"
+  ],
+  "quality_checks": [
+    "Every page has a unique address, title and description",
+    "Every page can be reached by a link",
+    "No retired markup is planned",
+    "No number is stated that the client did not give"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 16000,
+    "timeout_ms": 360000
+  },
+  "evaluation_suite": "tests/seo.test.ts"
+}

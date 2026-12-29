@@ -1,0 +1,23 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/emiliodominguez/threejs-skills",
+    "owner": "Emilio Dominguez",
+    "commit": "03856a2a49c3b5ad33045117941e9681ce8800e8",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/threejs-physics/SKILL.md",
+      "skills/threejs-physics/references/vanilla.md",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed. Only the repository's own physics skill was used; its forked skills were excluded."
+  },
+  "items": [
+    {"slug": "real-units-for-weight", "version": 1, "category": "3d", "title": "Model in metres or everything will float", "content": "Physics engines assume real gravity, about 9.8 metres per second squared. A model built in centimetres is a hundred times too large to the engine, so a fall takes about ten times as long and looks like slow motion. Fix the scale of the model before tuning anything else. Do not raise gravity to hide it, since stacking and bounce then behave badly. A cup should be about 0.1 units tall and a door about 2.", "whenToUse": "Falling, thrown or stacked 3D objects", "tags": ["rapier", "scale", "gravity"]},
+    {"slug": "simple-collision-shapes", "version": 1, "category": "3d", "title": "Give moving objects simple hidden shapes", "content": "Do not collide against the detailed model. Use a box, ball, capsule or convex shell for anything that moves, and several of them for a hollow object such as a cup or a chair. Exact triangle shapes are for floors and walls that stay still. Build the hidden shape after final scaling, because it keeps its old size. Show the outlines while building: a gap makes objects hover, and an oversized shell makes them stop early.", "whenToUse": "3D physics with Rapier or a similar engine", "tags": ["collider", "performance", "debug"]},
+    {"slug": "push-the-body-not-the-picture", "version": 1, "category": "3d", "title": "Move objects through the physics, never by hand", "content": "If script sets the position of a visible object that physics controls, the next step puts it back, which shows as flicker or drift. Apply a push or set a speed on the body. Mark objects that follow the pointer or the scroll as moved by script, so that others react to them. Let one part of the code copy positions from the simulation to the picture. Use the costlier fast-object checking only on things that really pass through walls.", "whenToUse": "Dragging, throwing and scroll-driven 3D objects", "tags": ["rigid body", "drag", "rapier"]}
+  ]
+}

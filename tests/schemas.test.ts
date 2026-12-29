@@ -57,7 +57,7 @@ describe("task graph", () => {
 describe("agent definitions", () => {
   it("are valid, and no reviewer or researcher can do more than it should", async () => {
     const all = await loadAgentDefinitions(path.join(ROOT, "agents"));
-    expect(all).toHaveLength(9);
+    expect(all).toHaveLength(12);
     const tools = Object.fromEntries(all.map((a) => [a.agent_id, a.allowed_tools]));
     expect(tools["browser-research"]).toEqual(["browser.inspect", "source.record"]);
     expect(tools.research).not.toContain("browser.inspect");

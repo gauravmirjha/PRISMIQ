@@ -282,8 +282,10 @@ export async function cancelRun(sql: Sql, runId: string): Promise<void> {
 /** Records a person's decision. "Changes requested" may add follow-up tasks. */
 export async function decideApproval(
   sql: Sql,
-  input: { taskId: string; userId: string; decision: ApprovalDecision; note: string },
+  input: { taskId: string; userId: string; decision: ApprovalDecision; note: string; choice?: string },
   followUp?: (task: TaskRow) => TaskSpecInput[],
+  /** Saves what an approval decided, in the same transaction. */
+  onApproved?: (tx: Tx, task: TaskRow) => Promise<void>,
 ): Promise<void> {
   await sql.begin(async (tx) => {
     const [ref] = await tx`select run_id from agent_tasks where id = ${input.taskId}`;
@@ -305,8 +307,9 @@ export async function decideApproval(
             and d.task_id not in (select id from agent_tasks where parent_task_id = ${task.id})`;
       }
     }
+    if (input.decision === "approved") await onApproved?.(tx, task);
     await tx`update agent_tasks set status = 'succeeded', finished_at = now(),
-      output = ${json(tx, { decision: input.decision, note: input.note })} where id = ${task.id}`;
+      output = ${json(tx, { decision: input.decision, note: input.note, ...(input.choice && { choice: input.choice }) })} where id = ${task.id}`;
     await recordEvent(tx, {
       workspaceId: task.workspace_id, runId: task.run_id, taskId: task.id, type: `approval.${input.decision}`,
       message: `${task.title}: ${input.decision === "approved" ? "approved" : "changes requested"}`,

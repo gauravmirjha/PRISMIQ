@@ -4,9 +4,11 @@ import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { ModelCapability } from "@prismiq/schemas";
 import { APICallError, generateText, NoObjectGeneratedError, Output, type LanguageModel } from "ai";
 import type { z } from "zod";
+import { askClaudeCode } from "./claude-code";
+import { ModelError } from "./errors";
 import { ConfigurationError, costUsd, routeModel, type ModelRoute } from "./routing";
 
-function languageModel({ provider, model }: ModelRoute): LanguageModel {
+function languageModel({ provider, model }: ModelRoute & { provider: Exclude<ModelRoute["provider"], "claude-code"> }): LanguageModel {
   switch (provider) {
     case "anthropic":
       return createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY })(model);
@@ -34,19 +36,18 @@ export interface GenerationUsage extends ModelRoute {
   costUsd: number | null;
 }
 
-/** A model call that did not work, and whether trying again could help. */
-export class ModelError extends Error {
-  readonly retryable: boolean;
-  constructor(message: string, retryable: boolean, options?: ErrorOptions) {
-    super(message, options);
-    this.retryable = retryable;
-  }
+/** A picture for the model to look at, with words that say what it is. */
+export interface ModelImage {
+  label: string;
+  bytes: Uint8Array;
+  type: "image/jpeg" | "image/webp" | "image/png";
 }
 
 export interface GenerateOptions<T extends z.ZodType> {
   capability: ModelCapability;
   system: string;
   prompt: string;
+  images?: ModelImage[];
   schema: T;
   maxOutputTokens: number;
   abortSignal: AbortSignal;
@@ -61,12 +62,22 @@ export async function generateStructured<T extends z.ZodType>(o: GenerateOptions
     const tokens = { inputTokens: u?.inputTokens ?? 0, outputTokens: u?.outputTokens ?? 0 };
     return o.onUsage({ ...route, ...tokens, costUsd: costUsd(route, tokens) });
   };
+  if (route.provider === "claude-code") {
+    const answer = await askClaudeCode({ ...o, model: route.model });
+    await report(answer.usage);
+    const parsed = o.schema.safeParse(answer.value);
+    if (!parsed.success) throw new ModelError(`${route.model} returned an answer that did not match the required format`, true, { cause: parsed.error });
+    return parsed.data;
+  }
+  const { provider } = route;
   let result;
   try {
     result = await generateText({
-      model: languageModel(route),
+      model: languageModel({ provider, model: route.model }),
       instructions: o.system,
-      prompt: o.prompt,
+      prompt: o.images?.length
+        ? [{ role: "user", content: [{ type: "text", text: o.prompt }, ...o.images.flatMap((i) => [{ type: "text" as const, text: i.label }, { type: "image" as const, image: i.bytes, mediaType: i.type }])] }]
+        : o.prompt,
       output: Output.object({ schema: o.schema }),
       maxOutputTokens: o.maxOutputTokens,
       abortSignal: o.abortSignal,

@@ -28,8 +28,13 @@ export const ACCESS_LABEL: Record<string, string> = {
   refused_unsafe: "Not read: unsafe address",
 };
 export const DEPARTMENT_LABEL: Record<string, string> = {
-  orchestration: "Orchestration", research: "Research", ux: "User experience", direction: "Creative direction",
+  orchestration: "Orchestration", research: "Research", ux: "User experience", direction: "Creative direction", content: "Content and search",
   design: "Interface design", build: "Build", quality: "Quality",
+};
+/** Where a run is shown, and what it is called in a list. */
+export const RUN_KIND: Record<string, { page: string; name: string }> = {
+  research: { page: "research", name: "Research" }, design: { page: "design", name: "Design" }, seo: { page: "seo", name: "Content and SEO" },
+  "site-check": { page: "seo", name: "Site check" }, build: { page: "build", name: "Site" },
 };
 export const when = (d: Date) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);

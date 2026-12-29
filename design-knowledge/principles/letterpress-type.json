@@ -1,0 +1,20 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/chiakich/kappan",
+    "owner": "Chiaki.C",
+    "commit": "16c5677f7af6134ae97abe857de0785e56d56552",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "README.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed."
+  },
+  "items": [
+    {"slug": "ink-wear-by-type-size", "version": 1, "category": "typography", "title": "Tune worn-ink effects separately for each text size", "content": "The grain in an SVG filter keeps its own size when the letters grow. Speckle that looks like worn type in small text cuts whole pieces out of letters above about 60 px. For large type vary how dense the ink is, with broad soft patches, and leave the shapes whole. For small type keep displacement to a fraction of a pixel. Age should come from uneven ink, not from missing pieces. The typeface itself still has to be right.", "whenToUse": "Letterpress, stamp and vintage print looks", "tags": ["svg filter", "letterpress", "texture"]},
+    {"slug": "missing-filter-hides-text", "version": 1, "category": "typography", "title": "Make sure text survives if its filter does not load", "content": "If text points at an SVG filter that is missing, some browsers may not draw the text at all. The definition should sit in the same page. A base address tag or a shadow root can break the link. Safari may also keep the old picture when only the filter's content changes, so give the changed filter a new name. Test by deleting the filter: the words must still be there, or the effect should be applied only after a check.", "whenToUse": "Any SVG filter applied to headings or body text", "tags": ["svg filter", "fallback", "safari"]}
+  ]
+}

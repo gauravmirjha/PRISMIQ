@@ -2,7 +2,7 @@ import type { RunStatus, TaskStatus } from "@prismiq/schemas";
 import Link from "next/link";
 import { NewProject } from "@/components/new-project";
 import { query } from "@/lib/data";
-import { DEPARTMENT_LABEL, RUN_LABEL, TASK_LABEL, when } from "@/lib/labels";
+import { DEPARTMENT_LABEL, RUN_KIND, RUN_LABEL, TASK_LABEL, when } from "@/lib/labels";
 
 interface Row {
   id: string;
@@ -10,6 +10,7 @@ interface Row {
   updated_at: Date;
   has_brief: boolean;
   status: RunStatus | null;
+  kind: string | null;
   tasks: { title: string; status: TaskStatus; department: string | null }[];
   covers: { id: string; publisher: string }[];
 }
@@ -39,14 +40,15 @@ const NEEDS_YOU: (RunStatus | null)[] = ["waiting_for_approval", "blocked", "fai
 
 export default async function ProjectsPage() {
   const projects = await query((tx) => tx<Row[]>`
-    select p.id, p.name, greatest(p.updated_at, r.updated_at) as updated_at, r.status,
+    select p.id, p.name, greatest(p.updated_at, r.updated_at) as updated_at, r.status, r.kind,
       exists (select 1 from project_briefs b where b.project_id = p.id) as has_brief,
       coalesce((select jsonb_agg(jsonb_build_object('title', t.title, 'status', t.status, 'department', a.department) order by t.position)
         from agent_tasks t left join agents a on a.id = t.agent_id where t.run_id = r.id), '[]') as tasks,
       coalesce((select jsonb_agg(c) from (select x.id, s.publisher from research_sources s
         join reference_screenshots x on x.source_id = s.id and x.label = 'desktop'
-        where s.run_id = r.id order by s.origin, s.ref limit 3) c), '[]') as covers
-    from projects p left join lateral (select id, status, updated_at from workflow_runs w
+        where s.run_id = (select id from workflow_runs w where w.project_id = p.id and w.kind = 'research' order by created_at desc limit 1)
+        order by s.origin, s.ref limit 3) c), '[]') as covers
+    from projects p left join lateral (select id, status, kind, updated_at from workflow_runs w
       where w.project_id = p.id order by created_at desc limit 1) r on true
     order by 3 desc`);
   const waiting = projects.filter((p) => NEEDS_YOU.includes(p.status)).length;
@@ -65,10 +67,10 @@ export default async function ProjectsPage() {
               <div className="grid content-between gap-5">
                 <div>
                   <h2 className="text-[21px]">
-                    <Link href={p.status ? `/projects/${p.id}/research` : `/projects/${p.id}`} className="outline-none after:absolute after:inset-0">{p.name}</Link>
+                    <Link href={p.kind ? `/projects/${p.id}/${RUN_KIND[p.kind]?.page ?? p.kind}` : `/projects/${p.id}`} className="outline-none after:absolute after:inset-0">{p.name}</Link>
                   </h2>
                   <p className={["blocked", "failed"].includes(p.status ?? "") ? "text-alert" : p.status === "waiting_for_approval" ? "font-[600]" : "text-graphite"}>
-                    {p.status ? RUN_LABEL[p.status] : p.has_brief ? "Brief saved, research not started" : "Brief not started"}
+                    {p.status ? `${RUN_KIND[p.kind ?? ""]?.name ?? "Work"}: ${RUN_LABEL[p.status].toLowerCase()}` : p.has_brief ? "Brief saved, research not started" : "Brief not started"}
                   </p>
                   <p className="text-[13px] text-graphite">Last changed {when(p.updated_at)}</p>
                 </div>

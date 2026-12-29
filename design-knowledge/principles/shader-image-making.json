@@ -1,0 +1,24 @@
+{
+  "provenance": {
+    "kind": "repository",
+    "source_url": "https://github.com/gokayfem/shader-skills",
+    "owner": "gokayfem",
+    "commit": "6b5b79a60355a65126fede68501b22306bfc43be",
+    "license": "MIT",
+    "license_status": "reviewed",
+    "files_read": [
+      "LICENSE",
+      "skills/shader-art-coding/references/composition-and-debugging.md",
+      "skills/shader-art-coding/references/cinematic-shots.md",
+      "skills/shader-art-coding/references/noise-use-cases.md"
+    ],
+    "retrieved_at": "2026-12-29",
+    "method": "Read only. Principles restated in our own words; no text or code reproduced, nothing executed. Credits file present; library code and gallery were not used."
+  },
+  "items": [
+    {"slug": "shape-then-value-then-material", "version": 1, "category": "3d", "title": "Finish a shader picture in passes, outline first", "content": "Fine noise added early hides a weak picture. First show only the outlines and large masses. Next view it in grey: the focal point should still have the strongest contrast. Then check each material under plain light, and only then add haze, small detail and movement. Keep front, middle and back apart in lightness and saturation. If everything shares one brightness, the picture stays flat however rich the surface is.", "whenToUse": "Generated backgrounds, landscapes and abstract heroes", "tags": ["composition", "value", "noise"]},
+    {"slug": "before-during-after-frames", "version": 1, "category": "3d", "title": "Judge a 3D moment from three still frames", "content": "Save the frame before the event, the instant it happens and the frame that shows the result. View all three at thumbnail size with fixed exposure. If the action cannot be read there, fix placement or timing before touching materials. Then follow one contact point, such as a foot or a wheel, with the camera held still. Sliding against the ground means the movement is wrong, and a moving camera often hides it.", "whenToUse": "Scroll scenes, reveals and product animation in 3D", "tags": ["storyboard", "timing", "review"]},
+    {"slug": "show-the-broken-layer", "version": 1, "category": "3d", "title": "Look at the layers, not only the finished picture", "content": "When a shader looks wrong, guessing at the final image wastes time. Add a switch that displays one layer at a time: surface directions, object numbers, depth, density, main light, shadow. Check positions first, then shapes, then light, and switch the layers back on one by one. Keep the switch while building. It also shows which layer takes the most work and which adds nothing anyone can see.", "whenToUse": "Building and repairing custom shaders", "tags": ["debugging", "shader", "workflow"]},
+    {"slug": "noise-type-follows-material", "version": 1, "category": "3d", "title": "Match the kind of noise to the material", "content": "Clouds, rock and cells need different patterns. Smooth noise suits hills and uneven wear. Ridged noise suits mountain crests and veins. Rounded, billowing noise suits smoke and foam. Cell noise suits cracks, scales and stained glass. Bending the coordinates with a second noise gives marble and agate. More layers add finer detail, but they do not add erosion or structure, so get the large shape right first.", "whenToUse": "Procedural textures and shader backgrounds", "tags": ["noise", "texture", "procedural"]}
+  ]
+}

@@ -1,6 +1,6 @@
 import { MODEL_CAPABILITIES, type ModelCapability } from "@prismiq/schemas";
 
-export const PROVIDER_IDS = ["anthropic", "google", "openrouter", "ollama"] as const;
+export const PROVIDER_IDS = ["anthropic", "google", "openrouter", "ollama", "claude-code"] as const;
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 type Env = Record<string, string | undefined>;
 
@@ -31,6 +31,12 @@ export const PROVIDERS: Record<
   // Their catalogues change and vary by account, so a model must be named in MODEL_ROUTES.
   openrouter: { name: "OpenRouter", envVar: "OPENROUTER_API_KEY", defaults: {} },
   ollama: { name: "Ollama", envVar: "OLLAMA_BASE_URL", defaults: {} },
+  // The Claude Code program on this computer, with its own sign-in. Last, so a key always wins.
+  "claude-code": {
+    name: "Claude Code",
+    envVar: "CLAUDE_CODE",
+    defaults: { fast: "claude-haiku-5-5", reasoning: "claude-opus-5-6", vision: "claude-opus-5-6", coding: "claude-opus-5-6" },
+  },
 };
 
 export interface ModelRoute {
@@ -84,7 +90,7 @@ export function routeModel(capability: ModelCapability, env: Env = process.env):
     if (model && isConfigured(id, env)) return { provider: id, model };
   }
   throw new ConfigurationError(
-    `No model is set up for ${capability} work. Add a provider key to .env, restart, then resume the run`,
+    `No model is set up for ${capability} work. Add a provider key to .env, or set CLAUDE_CODE=1 to use the Claude Code program on this computer, restart, then resume the run`,
   );
 }
 

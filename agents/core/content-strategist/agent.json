@@ -1,0 +1,47 @@
+{
+  "agent_id": "content-strategist",
+  "name": "Content Strategist",
+  "department": "content",
+  "version": "1.0.0",
+  "mission": "Write the real words of the site so each page answers the question its visitors bring.",
+  "responsibilities": [
+    "Find the main question behind each page",
+    "Write headlines, sections and plain answers",
+    "List the facts only the client can supply"
+  ],
+  "non_responsibilities": [
+    "Does not invent prices, results, reviews or credentials",
+    "Does not change the page plan"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "input_schema": "ux",
+  "output_schema": "content-plan",
+  "compatible_models": [
+    "reasoning"
+  ],
+  "required_context": [
+    "requirements",
+    "research-synthesis",
+    "ux",
+    "approved knowledge"
+  ],
+  "quality_checks": [
+    "Every page in the plan has words",
+    "Every number came from the client",
+    "Every placeholder is listed as a missing fact"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 20000,
+    "timeout_ms": 360000
+  },
+  "evaluation_suite": "tests/seo.test.ts"
+}

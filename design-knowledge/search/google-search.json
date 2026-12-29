@@ -1,0 +1,31 @@
+{
+  "provenance": {
+    "kind": "documentation",
+    "owner": "Google",
+    "license_status": "reviewed",
+    "retrieved_at": "2026-12-29",
+    "license": "CC-BY-4.0",
+    "source_urls": [
+      "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+      "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+      "https://developers.google.com/search/docs/appearance/title-link",
+      "https://developers.google.com/search/docs/appearance/snippet",
+      "https://developers.google.com/search/docs/essentials/spam-policies",
+      "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+      "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+      "https://developers.google.com/search/docs/fundamentals/gen-ai-controls"
+    ],
+    "method": "Official pages read on the date shown. Restated in our own words, with changes, under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)."
+  },
+  "items": [
+    {"slug": "ai-answers-need-no-tricks", "version": 1, "category": "seo", "title": "Google's AI answers need good pages, not special files", "content": "To appear in Google's AI answers a page must be indexed and allowed to show a preview. Google says llms.txt, special markup, text cut into small chunks and wording written for AI are not needed. Spend the time on useful pages that can be crawled.", "whenToUse": "Planning for AI Overviews and AI Mode, or answering a client who asks for llms.txt", "tags": ["ai search", "google", "llms.txt"]},
+    {"slug": "say-what-only-you-know", "version": 1, "category": "content", "title": "Publish what only you know", "content": "General advice is already everywhere. First-hand experience, original pictures, real prices, methods and mistakes give people and search engines a reason to choose this page. Before writing, ask what this business has seen that others have not.", "whenToUse": "Deciding what a page or article should say", "tags": ["original", "experience", "helpful"]},
+    {"slug": "no-ideal-word-count", "version": 1, "category": "content", "title": "Write as much as the answer needs", "content": "Google says it has no preferred word count. Stop when the visitor's question is answered. Padding hides the answer, and a short page that settles the matter is complete.", "whenToUse": "Setting the length of pages and articles", "tags": ["length", "copy"]},
+    {"slug": "ai-text-must-add-value", "version": 1, "category": "content", "title": "Use AI to help write, not to fill a site", "content": "Producing many pages mainly to influence rankings counts as scaled content abuse, whoever or whatever wrote them. A person who knows the subject should check each page, and it should offer something new. Never invent an author or credentials.", "whenToUse": "Any plan for articles, location pages or other pages in bulk", "tags": ["ai content", "spam", "authors"]},
+    {"slug": "titles-front-load", "version": 1, "category": "seo", "title": "Put the telling words first in a title", "content": "There is no length limit, but search results cut long titles to fit the screen. Begin with what the page is about, make each title different, and leave out strings of keywords. A title such as Home tells nobody anything.", "whenToUse": "Writing page titles", "tags": ["title", "results"]},
+    {"slug": "descriptions-earn-the-visit", "version": 1, "category": "seo", "title": "Write a true description for each page", "content": "Search engines may show it under the title when it fits better than the page's own text. It has no fixed length limit, and the end may be cut. Say what the page offers and one exact detail, such as a price or a place.", "whenToUse": "Writing meta descriptions", "tags": ["description", "snippet"]},
+    {"slug": "markup-matches-the-page", "version": 1, "category": "seo", "title": "Mark up only what readers can see", "content": "Structured data must describe what is visible on the page, and be true. It can earn a richer result for some subjects, and is not required for AI answers. FAQ results ended in May 2026 and how-to results in 2023, so do not add that markup hoping for a special listing.", "whenToUse": "Choosing structured data", "tags": ["schema", "json-ld", "rich results"]},
+    {"slug": "words-in-first-html", "version": 1, "category": "seo", "title": "Send the words in the first HTML", "content": "Google runs scripts, but advises rendering on the server because not every bot does. If the words, links and titles appear only after a script has run, some crawlers see an empty page.", "whenToUse": "Building with a script-heavy framework, 3D or animation", "tags": ["javascript", "rendering", "crawlers"]},
+    {"slug": "know-the-off-switches", "version": 1, "category": "seo", "title": "Know which switch turns off what", "content": "A noindex rule removes a page from search. A nosnippet rule keeps the page but stops its text being used in previews and AI answers. Google also has a Search Console setting that leaves a site out of its AI features. Check for leftovers from the test site before launch.", "whenToUse": "Launch checks, private pages and clients worried about AI", "tags": ["noindex", "nosnippet", "launch"]}
+  ]
+}

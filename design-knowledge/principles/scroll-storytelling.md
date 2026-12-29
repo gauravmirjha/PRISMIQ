@@ -1,7 +1,7 @@
 # Scroll storytelling
 
 Principles distilled in our own words from scroll-craft. No code was copied or run.
-Provenance is in [scroll-storytelling.provenance.json](scroll-storytelling.provenance.json).
+Provenance is in [scroll-storytelling.json](scroll-storytelling.json), the version agents read.
 
 - Decide what the page *is* before how it looks. A new palette on the same skeleton still reads as a template.
 - Give a page one moment people would describe to a friend, and build towards it.
