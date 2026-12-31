@@ -2,7 +2,7 @@
   "agent_id": "creative-director",
   "name": "Creative Director",
   "department": "direction",
-  "version": "1.3.0",
+  "version": "1.5.0",
   "mission": "Propose distinct, reasoned creative directions and protect the originality of the chosen one.",
   "responsibilities": [
     "Interpret the brand",
@@ -20,10 +20,21 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": null,
-  "output_schema": "concept-set",
   "compatible_models": [
     "reasoning"
+  ],
+  "capability_level": "L4",
+  "inputs": [
+    "brief",
+    "taste",
+    "requirements",
+    "research-synthesis",
+    "ux",
+    "sources"
+  ],
+  "outputs": [
+    "concepts",
+    "direction"
   ],
   "required_context": [
     "requirements",
@@ -39,7 +50,15 @@
     "Each direction cites an inspected source",
     "Every button uses the page plan's main action",
     "The recommended direction has the highest marks",
-    "The directions follow the styles, depth, movement and pictures the client chose"
+    "The directions follow the styles, depth, movement and pictures the client chose",
+    "Each first screen shows what the business does, even with the headline covered"
+  ],
+  "success_metrics": [
+    "A person chooses one of the first three directions",
+    "Marks for idea in the final review"
+  ],
+  "escalation_conditions": [
+    "The client's taste rules out every honest direction"
   ],
   "retry_policy": {
     "max_attempts": 3

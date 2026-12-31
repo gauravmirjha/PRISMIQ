@@ -6,3 +6,5 @@ export * from "./design";
 export * from "./seo";
 export * from "./site";
 export * from "./style";
+export * from "./team";
+export * from "./ticket";

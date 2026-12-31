@@ -121,7 +121,7 @@ describe("brief to research report", () => {
     expect(await runStatus(runId)).toBe("succeeded");
     const made = await db.service`select kind, produced_by from artifacts order by created_at`;
     expect(made.map((a) => `${a.kind} ${a.produced_by}`)).toEqual([
-      "requirements orchestrator@1.0.0", "research-synthesis research@1.0.0", "research-synthesis research@1.0.0",
+      "requirements orchestrator@1.1.0", "research-synthesis research@1.1.0", "research-synthesis research@1.1.0",
     ]);
   });
 

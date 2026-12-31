@@ -2,7 +2,7 @@
   "agent_id": "research",
   "name": "Research and Intelligence",
   "department": "research",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mission": "Find, compare and synthesise design evidence, with every claim traceable to a source that was really inspected.",
   "responsibilities": [
     "Choose which search results are worth inspecting",
@@ -22,10 +22,18 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": "requirements + research_sources",
-  "output_schema": "research-synthesis",
   "compatible_models": [
     "reasoning"
+  ],
+  "capability_level": "L4",
+  "inputs": [
+    "brief",
+    "requirements",
+    "sources"
+  ],
+  "outputs": [
+    "discovery",
+    "research-synthesis"
   ],
   "required_context": [
     "requirements",
@@ -34,6 +42,14 @@
   "quality_checks": [
     "Every pattern and principle cites an inspected source",
     "Conflicts and uncertainties are stated"
+  ],
+  "success_metrics": [
+    "Claims without a source: none",
+    "Research accepted without a revision"
+  ],
+  "escalation_conditions": [
+    "No reference site could be read",
+    "Sources disagree on something the design depends on"
   ],
   "retry_policy": {
     "max_attempts": 3

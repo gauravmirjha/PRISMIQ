@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { json, type ObjectStorage, type Sql, type Tx } from "@prismiq/database";
 import { ConfigurationError, generateStructured, type ModelImage } from "@prismiq/model-providers";
 import { fetchPicture, findPictures, renderSite, type FoundPicture, type Inspection, type RenderReport, type ResearchBrowser, type SearchProvider, type SearchResult } from "@prismiq/research-engine";
-import type { AgentDefinition, KnowledgeSet, ModelCapability, SiteCheck, ToolId } from "@prismiq/schemas";
+import type { AgentDefinition, ArtifactKind, KnowledgeSet, ModelCapability, SiteCheck, ToolId } from "@prismiq/schemas";
 import { budgetProblem, recordEvent, recordUsage, type ClaimedTask } from "@prismiq/workflow-engine";
 import type { z } from "zod";
 
@@ -49,8 +49,12 @@ export class Toolbox {
     if (problem) throw new ConfigurationError(`${problem}. Raise the limit in .env, then start a new run`);
     return generateStructured({
       capability, prompt, schema, images, system: this.agent.system_instructions,
-      maxOutputTokens: this.agent.budget_policy.max_output_tokens, abortSignal: this.signal,
-      onUsage: (u) => recordUsage(this.services.sql, this.task, u),
+      maxOutputTokens: this.agent.budget_policy.max_output_tokens, effort: this.agent.budget_policy.effort, abortSignal: this.signal,
+      onUsage: async (u) => {
+        await recordUsage(this.services.sql, this.task, u);
+        // Work that was thrown away costs as much time as work that was kept, so it must never go unseen.
+        if (u.restarts) await this.note(`The model had to start its answer again (${u.restarts}). ${u.outputTokens} tokens written, with a limit of ${this.agent.budget_policy.max_output_tokens} for one answer`, u);
+      },
     });
   }
 
@@ -116,12 +120,19 @@ export class Toolbox {
     }));
   }
 
-  async saveArtifact(tx: Tx, kind: string, content: unknown): Promise<void> {
+  /** The agent and version that is speaking, as it is recorded everywhere. */
+  get signature(): string {
+    return `${this.task.agent_id}@${this.task.agent_version}`;
+  }
+
+  async saveArtifact(tx: Tx, kind: ArtifactKind, content: unknown): Promise<void> {
     this.assert("artifact.write");
+    // Versions published before contracts named their outputs have none to check.
+    if (this.agent.outputs && !this.agent.outputs.includes(kind)) throw new PermissionError(`${this.agent.name} may not hand over "${kind}"`);
     const t = this.task;
     await tx`insert into artifacts (workspace_id, project_id, run_id, task_id, kind, content, produced_by)
       values (${t.workspace_id}, ${t.project_id}, ${t.run_id}, ${t.id}, ${kind}, ${json(tx, content)},
-        ${`${t.agent_id}@${t.agent_version}`})`;
+        ${this.signature})`;
   }
 
   /** Adds lessons as candidates. Only a person can approve them. */

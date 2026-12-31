@@ -2,7 +2,7 @@
   "agent_id": "visual-qa",
   "name": "Visual QA",
   "department": "quality",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mission": "Test what was really rendered, at every required viewport, and report defects with evidence.",
   "responsibilities": [
     "Run browser tests and capture screenshots",
@@ -20,10 +20,16 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": null,
-  "output_schema": "qa-evidence",
   "compatible_models": [
     "vision"
+  ],
+  "capability_level": "L3",
+  "inputs": [
+    "site",
+    "tickets"
+  ],
+  "outputs": [
+    "tickets"
   ],
   "required_context": [
     "requirements",
@@ -32,6 +38,12 @@
   "quality_checks": [
     "Output matches its schema",
     "Decisions cite their inputs"
+  ],
+  "success_metrics": [
+    "Reported faults that cannot be reproduced: none"
+  ],
+  "escalation_conditions": [
+    "A critical fault blocks the main action"
   ],
   "retry_policy": {
     "max_attempts": 3

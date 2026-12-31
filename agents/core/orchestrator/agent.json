@@ -2,7 +2,7 @@
   "agent_id": "orchestrator",
   "name": "Master Orchestrator",
   "department": "orchestration",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mission": "Own a project from brief to delivery and turn the brief into requirements other agents can act on.",
   "responsibilities": [
     "Turn the brief into structured requirements",
@@ -22,10 +22,15 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": "brief",
-  "output_schema": "requirements",
   "compatible_models": [
     "reasoning"
+  ],
+  "capability_level": "L4",
+  "inputs": [
+    "brief"
+  ],
+  "outputs": [
+    "requirements"
   ],
   "required_context": [
     "brief"
@@ -33,6 +38,14 @@
   "quality_checks": [
     "Output matches the requirements schema",
     "Anything inferred is listed under assumptions"
+  ],
+  "success_metrics": [
+    "Requirements accepted without a revision",
+    "Every unknown is listed as an open question"
+  ],
+  "escalation_conditions": [
+    "The brief contradicts itself",
+    "The business or its audience cannot be told from the brief"
   ],
   "retry_policy": {
     "max_attempts": 3

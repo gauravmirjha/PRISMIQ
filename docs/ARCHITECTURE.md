@@ -51,8 +51,38 @@ flat and at least one must have depth, so 3D is a choice and never the default.
 
 ## Generated sites
 
-The Frontend Builder is the one agent whose output becomes markup. It returns parts; code checks
-them for scripts, outside addresses and invented numbers, then adds the head, fonts and a content
+A build is a team. Each master makes one part, and only the ones a project needs are called in:
+
+| Order | Master | Makes |
+| --- | --- | --- |
+| 1 | Picture Master | The free pictures, or the decision to have none |
+| 2 | Structure Master | Shared styles, header, footer, and the layout of every section |
+| 3 | One of eight Genre Masters | The opening. The chosen direction's medium decides who: type, photograph, prints, tool, light, 3D scene, physics or scroll journey |
+| 3 | Motion Master | A few movements for everything after the opening, at the same time as step 3 |
+| 4 | Design Quality Director | A judgement of the early draft: the opening with the section after it |
+| 5 | The same Genre Master | Exact repairs to the opening, for the tickets it received |
+| 6 | Frontend Builder | Everything between the parts |
+| 7 | Design Quality Director, then Frontend Builder | A judgement of the whole site and the repairs, twice at most |
+
+Code joins the parts (`packages/schemas/src/team.ts`), so no agent retypes another's work. A missing seam,
+such as a section or a movement with no element to act on, is found before the pages are opened. Nobody
+judges their own work, and nothing is built on an opening before someone else has seen it. To add a genre, add its medium to `MEDIA`, an example, and `agents/genres/genre-<medium>`.
+
+**Tickets** (`packages/schemas/src/ticket.ts`). Every fault a reviewer reports gets an id, a part, a severity
+(critical, high, medium, low), an owner and the screenshots it was seen in. A maker can only mark a ticket as
+repaired. The next review closes it or opens it again. A repair is sent the parts its tickets name, not the whole
+site, and is dropped when the browser finds more faults than before.
+
+**Contracts.** `agent.json` names what an agent needs (`inputs`) and the only artifacts it may save (`outputs`,
+enforced by the `Toolbox`), with its level, its success metrics and when it must stop and ask. `budget_policy.effort`
+sets how long the model may think; without it the model decides.
+
+**Handoffs** (`packages/agent-core/src/handoff.ts`) are put together from what a run already stores: who gave what to
+whom, the decisions, what is uncertain, open tickets and the promised checks. `pnpm make-site` saves them with times
+and tokens in `plan/run.json`.
+
+What these agents write becomes markup. Code checks
+it for scripts, outside addresses and invented numbers, then adds the head, fonts and a content
 security policy that allows only the script it was given. The pages are opened at five sizes in a
 browser with no network. Faults go back once, and the repair is kept only if it is no worse.
 

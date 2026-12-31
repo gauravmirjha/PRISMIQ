@@ -1,7 +1,7 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import type { ModelCapability } from "@prismiq/schemas";
+import type { Effort, ModelCapability } from "@prismiq/schemas";
 import { APICallError, generateText, NoObjectGeneratedError, Output, type LanguageModel } from "ai";
 import type { z } from "zod";
 import { askClaudeCode } from "./claude-code";
@@ -34,6 +34,9 @@ export interface GenerationUsage extends ModelRoute {
   inputTokens: number;
   outputTokens: number;
   costUsd: number | null;
+  /** Only Claude Code tells us these. */
+  thinkingTokens?: number;
+  restarts?: number;
 }
 
 /** A picture for the model to look at, with words that say what it is. */
@@ -50,6 +53,8 @@ export interface GenerateOptions<T extends z.ZodType> {
   images?: ModelImage[];
   schema: T;
   maxOutputTokens: number;
+  /** How long the model may think. Only Claude models know this setting; others ignore it. */
+  effort?: Effort;
   abortSignal: AbortSignal;
   /** Called for every response that used tokens, including unusable ones. */
   onUsage: (usage: GenerationUsage) => Promise<void>;
@@ -58,9 +63,9 @@ export interface GenerateOptions<T extends z.ZodType> {
 /** One structured generation. Retries belong to the workflow engine, not here. */
 export async function generateStructured<T extends z.ZodType>(o: GenerateOptions<T>): Promise<z.infer<T>> {
   const route = routeModel(o.capability);
-  const report = (u: { inputTokens?: number; outputTokens?: number } | undefined) => {
+  const report = (u: { inputTokens?: number; outputTokens?: number; thinkingTokens?: number; restarts?: number } | undefined) => {
     const tokens = { inputTokens: u?.inputTokens ?? 0, outputTokens: u?.outputTokens ?? 0 };
-    return o.onUsage({ ...route, ...tokens, costUsd: costUsd(route, tokens) });
+    return o.onUsage({ ...route, ...tokens, costUsd: costUsd(route, tokens), thinkingTokens: u?.thinkingTokens, restarts: u?.restarts });
   };
   if (route.provider === "claude-code") {
     const answer = await askClaudeCode({ ...o, model: route.model });
@@ -81,6 +86,7 @@ export async function generateStructured<T extends z.ZodType>(o: GenerateOptions
       output: Output.object({ schema: o.schema }),
       maxOutputTokens: o.maxOutputTokens,
       abortSignal: o.abortSignal,
+      ...(o.effort && provider === "anthropic" && { providerOptions: { anthropic: { effort: o.effort } } }),
       maxRetries: 0,
     });
   } catch (e) {

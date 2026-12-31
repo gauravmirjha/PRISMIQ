@@ -2,7 +2,7 @@
   "agent_id": "ux-architect",
   "name": "UX Architect",
   "department": "ux",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "mission": "Shape the structure of the experience: sitemap, journeys, navigation and wireframes.",
   "responsibilities": [
     "Sitemap and navigation",
@@ -21,10 +21,18 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": null,
-  "output_schema": "ux",
   "compatible_models": [
     "reasoning"
+  ],
+  "capability_level": "L4",
+  "inputs": [
+    "brief",
+    "taste",
+    "requirements",
+    "research-synthesis"
+  ],
+  "outputs": [
+    "ux"
   ],
   "required_context": [
     "requirements",
@@ -36,6 +44,13 @@
     "The home page opens with a heading and the main action",
     "Flows and navigation only use pages in the sitemap",
     "Acceptance checks can be answered yes or no"
+  ],
+  "success_metrics": [
+    "Page plan accepted without a revision",
+    "Every user need has a page"
+  ],
+  "escalation_conditions": [
+    "The requirements need a feature a static site cannot offer"
   ],
   "retry_policy": {
     "max_attempts": 3

@@ -194,14 +194,18 @@ export async function startSeoAction(projectId: string, _: FormState, form: Form
 export async function startBuildAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const key = z.uuid().parse(form.get("key"));
-  const { project, seo } = await query(async (tx) => {
+  const { project, seo, direction } = await query(async (tx) => {
     const project = await getProject(tx, projectId);
-    return { project, seo: await finishedRun(tx, project.id, SEO_RUN, "seo") };
+    const seo = await finishedRun(tx, project.id, SEO_RUN, "seo");
+    const [row] = await tx<{ content: Direction }[]>`select content from artifacts
+      where project_id = ${project.id} and run_id = ${seo?.input.designRunId ?? null} and kind = 'direction' order by created_at desc limit 1`;
+    return { project, seo, direction: row?.content };
   });
   if (!project.can_edit) return { error: "You can view this project but not build its site." };
   if (!seo?.input.researchRunId || !seo.input.designRunId) return { error: "Approve the content and search plan first. The site is built from it." };
+  if (!direction) return { error: "Choose a direction first. It decides which master makes the opening." };
   try {
-    const tasks = planBuild(seo.brief, { researchRunId: seo.input.researchRunId, designRunId: seo.input.designRunId, seoRunId: seo.id });
+    const tasks = planBuild(seo.brief, { researchRunId: seo.input.researchRunId, designRunId: seo.input.designRunId, seoRunId: seo.id, medium: direction.concept.medium ?? "type" });
     await startRun(project, { userId: user.id, briefId: seo.briefId, kind: BUILD_RUN, key, tasks });
   } catch (e) {
     return known(e);
@@ -213,7 +217,7 @@ export async function startBuildAction(projectId: string, _: FormState, form: Fo
 const startRun = (project: Project, r: { userId: string; briefId: string; kind: string; key: string; tasks: TaskSpecInput[] }) =>
   createRun(serviceSql(), {
     workspaceId: project.workspace_id, projectId: project.id, briefId: r.briefId, userId: r.userId, kind: r.kind,
-    idempotencyKey: r.key, tokenBudget: Number(process.env.RUN_TOKEN_BUDGET || 200_000) * (r.kind === BUILD_RUN ? 5 : 1), // A whole site, two reviews and their corrections are far more to write.
+    idempotencyKey: r.key, tokenBudget: Number(process.env.RUN_TOKEN_BUDGET || 200_000) * (r.kind === BUILD_RUN ? 7 : 1), // A whole site by several masters, two reviews and their corrections are far more to write.
     costBudgetUsd: process.env.RUN_COST_BUDGET_USD ? Number(process.env.RUN_COST_BUDGET_USD) : null, tasks: r.tasks,
   });
 

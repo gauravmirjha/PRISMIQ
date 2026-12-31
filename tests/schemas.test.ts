@@ -1,9 +1,11 @@
 import path from "node:path";
-import { loadAgentDefinitions, planResearch, RUNNABLE_AGENTS } from "@prismiq/agent-core";
+import { loadAgentDefinitions, planBuild, planResearch, RUNNABLE_AGENTS } from "@prismiq/agent-core";
 import { handlerFor } from "@prismiq/agent-core/worker";
 import { ConfigurationError, costUsd, routeModel } from "@prismiq/model-providers";
 import {
   assertAcyclic, briefSchema, deriveRunStatus, emptyBrief, missingEssentials, unsupportedCitations,
+  MEDIA,
+  type Medium,
 } from "@prismiq/schemas";
 import { describe, expect, it } from "vitest";
 import { ROOT } from "../scripts/env";
@@ -57,7 +59,18 @@ describe("task graph", () => {
 describe("agent definitions", () => {
   it("are valid, and no reviewer or researcher can do more than it should", async () => {
     const all = await loadAgentDefinitions(path.join(ROOT, "agents"));
-    expect(all).toHaveLength(12);
+    expect(all).toHaveLength(22);
+    // Every kind of design has a master who can do the work, and every planned task has someone to do it.
+    for (const medium of Object.keys(MEDIA) as Medium[]) {
+      for (const t of planBuild(emptyBrief(), { researchRunId: "r", designRunId: "d", seoRunId: "s", medium }).filter((t) => t.kind === "agent")) {
+        expect(all.map((a) => a.agent_id)).toContain(t.agentId);
+        expect(RUNNABLE_AGENTS.has(t.agentId!)).toBe(true);
+        expect(handlerFor(t.key)).toBeTypeOf("function");
+      }
+    }
+    // Nobody waits for something that nobody makes.
+    const made = new Set<string>(["brief", "taste", ...all.flatMap((a) => a.outputs)]);
+    for (const a of all) for (const kind of a.inputs) expect(made, `${a.agent_id} needs ${kind}`).toContain(kind);
     const tools = Object.fromEntries(all.map((a) => [a.agent_id, a.allowed_tools]));
     expect(tools["browser-research"]).toEqual(["browser.inspect", "source.record"]);
     expect(tools.research).not.toContain("browser.inspect");

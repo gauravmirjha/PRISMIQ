@@ -1,0 +1,68 @@
+{
+  "agent_id": "motion-master",
+  "name": "Motion Master",
+  "department": "design",
+  "version": "1.1.1",
+  "mission": "Design how the site answers a visitor after the opening: a few movements that explain, and nothing that decorates.",
+  "responsibilities": [
+    "Choose the few movements worth having",
+    "Write their script and styles",
+    "Tell the stitcher which markup each one needs"
+  ],
+  "non_responsibilities": [
+    "Does not touch the opening",
+    "Does not hide words, prices or forms behind an animation",
+    "Does not add fades for their own sake"
+  ],
+  "allowed_tools": [
+    "model.generate",
+    "artifact.write"
+  ],
+  "required_permissions": [
+    "project.read"
+  ],
+  "compatible_models": [
+    "coding"
+  ],
+  "capability_level": "L2",
+  "inputs": [
+    "ux",
+    "content",
+    "seo",
+    "direction",
+    "taste",
+    "brief",
+    "structure"
+  ],
+  "outputs": [
+    "motion"
+  ],
+  "required_context": [
+    "direction",
+    "client taste",
+    "structure",
+    "content-plan",
+    "approved knowledge"
+  ],
+  "quality_checks": [
+    "Every movement belongs to a section in the structure",
+    "There is a finished reduced-motion version",
+    "Everything can be read before scripts run"
+  ],
+  "success_metrics": [
+    "Movements a visitor cannot explain: none",
+    "Script errors: none"
+  ],
+  "escalation_conditions": [
+    "The direction needs a movement that only a scene can make"
+  ],
+  "retry_policy": {
+    "max_attempts": 3
+  },
+  "budget_policy": {
+    "max_output_tokens": 64000,
+    "timeout_ms": 900000,
+    "effort": "medium"
+  },
+  "evaluation_suite": "tests/site-workflow.test.ts"
+}

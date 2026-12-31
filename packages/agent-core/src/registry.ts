@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { json, type Sql } from "@prismiq/database";
-import { agentDefinitionSchema, type AgentDefinition } from "@prismiq/schemas";
+import { agentDefinitionSchema, GENRE_AGENTS, type AgentDefinition } from "@prismiq/schemas";
 
 /** Reads agents/<group>/<id>/{agent.json,instructions.md} and validates each one. */
 export async function loadAgentDefinitions(root: string): Promise<AgentDefinition[]> {
@@ -51,5 +51,5 @@ export async function syncAgentRegistry(sql: Sql, definitions: AgentDefinition[]
 /** Agents that have a working handler today. The rest are defined but not built. */
 export const RUNNABLE_AGENTS: ReadonlySet<string> = new Set([
   "orchestrator", "research", "browser-research", "design-intelligence", "ux-architect", "creative-director",
-  "content-strategist", "seo-specialist", "frontend-builder",
+  "content-strategist", "seo-specialist", "picture-master", "ui-designer", ...GENRE_AGENTS, "motion-master", "frontend-builder", "design-quality-director",
 ]);

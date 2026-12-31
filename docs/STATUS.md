@@ -1,6 +1,6 @@
 # Status
 
-Last updated 29 December 2026.
+Last updated 30 December 2026.
 
 | Phase | State |
 | --- | --- |
@@ -9,7 +9,7 @@ Last updated 29 December 2026.
 | 2. Orchestrator and research | Built, and run once with a real model. Live web search is still untested |
 | 3. UX and creative direction | Built. Design preferences chosen from nine working templates, a page plan, three directions, choice or revision, and a library of lessons. Run with a real model |
 | Content and SEO (added) | Built. Words for every page, a plan for search engines and AI answers, and a check for any live site |
-| 4. Site build | Built for static sites: 3D, physics, shaders and scroll from `packages/site-kit`, free pictures, browser tests, exact repairs, preview and approval. No code export to a framework |
+| 4. Site build | Built for static sites, by a team: pictures, structure, one of eight genre masters, motion, then a stitcher. Includes 3D, physics, shaders and scroll from `packages/site-kit`, free pictures, browser tests, exact repairs, preview and approval. No code export to a framework |
 | 5. Visual QA | First part built: a second agent judges the screenshots and sends weak work back, twice at most. It does not press the controls |
 | 6 to 8 | Not started. The agents defined for them have no handler |
 
@@ -28,6 +28,10 @@ Last updated 29 December 2026.
   stacked boxes stay standing and repeat exactly.
 - The first full site from the new builder was still being reviewed when this was written. Its quality
   is not yet known.
+- PRISMIQ's own website is in `sites/prismiq`. The agents made its words and lower pages; its opening (glass that
+  falls under real gravity while the light is traced through it) and the three designs below it were remade by hand
+  after a person rejected the agents' version as cluttered. `pnpm tsx sites/prismiq/build.ts` writes it to
+  `output/prismiq-website`. PRISMIQ's own browser checks find no fault in it.
 - `pnpm shoot`: finished pages at six sizes, including tap targets and first-load weight.
 - The public Supabase API was checked from outside and refuses access.
 

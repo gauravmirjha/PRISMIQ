@@ -19,6 +19,8 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
+  // Set STUDIO_DIST=.next/check to build and test beside a studio that is running, without touching its files.
+  distDir: process.env.STUDIO_DIST || ".next",
   turbopack: { root },
   outputFileTracingRoot: root,
   transpilePackages: ["@prismiq/schemas", "@prismiq/database", "@prismiq/model-providers", "@prismiq/workflow-engine", "@prismiq/agent-core"],

@@ -29,7 +29,7 @@ export const ACCESS_LABEL: Record<string, string> = {
 };
 export const DEPARTMENT_LABEL: Record<string, string> = {
   orchestration: "Orchestration", research: "Research", ux: "User experience", direction: "Creative direction", content: "Content and search",
-  design: "Interface design", build: "Build", quality: "Quality",
+  design: "Structure, pictures and motion", genre: "Genre masters", build: "Build", quality: "Quality",
 };
 /** Where a run is shown, and what it is called in a list. */
 export const RUN_KIND: Record<string, { page: string; name: string }> = {

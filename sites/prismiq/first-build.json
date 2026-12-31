@@ -1,0 +1,1022 @@
+{
+ "name": "PRISMIQ",
+ "brief": {
+  "pages": [
+   "Home",
+   "How it works",
+   "What it checks",
+   "Write your brief"
+  ],
+  "industry": "AI design studio software that researches, designs, builds and checks websites",
+  "competitors": [],
+  "primaryGoal": "Show, within seconds, that one brief becomes several distinct, well-made websites, and get the right people to write a brief",
+  "approvalMode": "autonomous",
+  "integrations": [
+   "A brief form. It is not connected yet, so it must say that nothing was sent"
+  ],
+  "referenceUrls": [
+   "https://www.igloo.inc/",
+   "https://www.framer.com/",
+   "https://www.relume.io/",
+   "https://linear.app/",
+   "https://oxide.computer/",
+   "https://www.figma.com/"
+  ],
+  "conversionGoal": "Write your brief",
+  "targetAudience": "Small agencies, freelancers and business owners who need a website that does not look like a template or like AI made it. They have tried prompt-to-website tools and got the same page as everyone else. They worry about: generic design, invented facts and fake reviews, stolen pictures or copied layouts, broken phone versions, and losing control to a machine.",
+  "visualDirection": "It should look as if an expensive, confident design studio made it: one idea, very large, beautifully lit, with calm around it. The brand's own source is the prism: real glass, a beam of white light, and the colours it splits into. Treat it as a true physical object, like a product photograph in a studio or an optics bench, not as a glowing gradient. The order of the colours must be right: red bends least and violet bends most. Avoid what AI companies always look like: purple gradients, near-black with neon, floating blobs, sparkles, robots, chat windows, fake dashboards, network dots and rows of equal cards. Avoid the sky blue, navy and red keycaps of the studio's last site.",
+  "brandDescription": "PRISMIQ is an agent-first design studio. You describe a business in a brief, and a team of AI agents, each with one job, takes it from research to a finished website. The order of work: 1. Brief: you say what the business does, who it is for, which pages you need and which websites you admire. 2. Research: an agent opens the reference sites in a real browser, honours robots.txt, and writes down what works and why, with a source for every claim. 3. Plan and directions: one agent plans the pages, then the Creative Director proposes three really different directions, scores them and recommends one. You choose one or ask for changes. 4. Words and search: agents write the words for every page and plan how search engines and AI assistants find them. 5. Build: the Frontend Builder makes the pages, with 3D scenes, physics, shaders, photographs or strong type when the idea needs them. 6. Check: the pages are opened in a real browser at five sizes, faults are sent back and repaired, and a second agent that did not build the site judges the screenshots and returns weak work, twice at most. You approve the result. The finished pages are plain files that open with a double click. The name comes from prism: one beam of white light goes in, and its separate colours come out. In the same way one brief goes in and separate, distinct directions come out. It is an early version, still in development, and runs on its makers' own computers; there is no public sign-up yet.",
+  "motionRequirements": "One big moment on the home page: the visitor turns or moves the prism, or scrolls, and one beam separates into distinct directions. It must answer the visitor's hand. Everything else stays calm. Anything that holds the screen can be skipped.",
+  "threeDRequirements": "Use three.js for the home page's main moment. The glass must read as real solid glass with thickness, bevelled edges, refraction or convincing highlights and a shadow with light in it, never as grey plastic. The path of the light must follow real optics closely enough that a physics teacher would not object: the beam bends towards the base of the prism. The plain version, without WebGL or with reduced motion, must be a finished picture too.",
+  "contentRequirements": "Promises the software really keeps, and may be stated: words and sites may not contain a number the client did not give; missing facts stay visible in [brackets] and are listed for a person; no invented reviews, clients or results; the three directions must never share a composition or a display typeface; a claim in the research must name a source that was really opened; pictures come only from Wikimedia Commons and the Cleveland Museum of Art and only when marked public domain or CC0, and the credits are listed; text contrast is checked at 4.5 to 1; pages are opened at five sizes in a real browser; the agent that judges the site is not the one that built it; a person makes the decisions. Honest limits that should be said plainly: it is an early version; the browser checks can miss faults a person sees, so look at every page before approving; contact forms on generated sites check their fields but send nothing until they are connected; nobody can promise a ranking on Google or a mention in an AI answer; sites are static pages, with no export to a framework yet. No prices, launch date, customers, testimonials, team names, email address or phone number have been supplied. Do not invent them; where a contact address is needed, show [contact email]. The brief page is a short form: a name, one way to reply, and what the business does. No award claims and no comparison with named competitors.",
+  "responsivePriorities": "Phones and computers matter equally. The phone has its own composition",
+  "technicalConstraints": "The words must be in the page before any script runs. Pictures only if public domain or CC0; the site can also use none.",
+  "performanceConstraints": "Under 1 MB on a phone and 2 MB on a computer before scrolling. Must run well on an ordinary office PC",
+  "accessibilityRequirements": "WCAG 2.2 AA, full keyboard use and a finished reduced-motion version"
+ },
+ "ux": {
+  "flows": [
+   {
+    "goal": "A business owner grasps the idea and writes a brief",
+    "name": "Convinced quickly",
+    "steps": [
+     {
+      "does": "Reads the headline, sees one beam become separate colours and turns the prism, or ignores it",
+      "pageId": "home"
+     },
+     {
+      "does": "Reads the early-version note beside the action and presses Write your brief, which opens the brief page",
+      "pageId": "home"
+     },
+     {
+      "does": "Reads that the form is not connected, then fills in name, one way to reply and what the business does",
+      "pageId": "write-your-brief"
+     },
+     {
+      "does": "Presses Write your brief. The fields are checked, then a message says nothing was sent, keeps the text and offers to copy it",
+      "pageId": "write-your-brief"
+     }
+    ]
+   },
+   {
+    "goal": "A freelancer or agency finds out who decides what",
+    "name": "Afraid of losing control",
+    "steps": [
+     {
+      "does": "Reads the short route and follows the link to How it works",
+      "pageId": "home"
+     },
+     {
+      "does": "Reads the six steps in order and picks out the points marked You decide",
+      "pageId": "how-it-works"
+     },
+     {
+      "does": "Reads what is delivered, including no framework export yet, and presses Write your brief",
+      "pageId": "how-it-works"
+     },
+     {
+      "does": "Uses the guidance to describe the business",
+      "pageId": "write-your-brief"
+     }
+    ]
+   },
+   {
+    "goal": "A sceptic tests the promises before acting",
+    "name": "Doubts AI output",
+    "steps": [
+     {
+      "does": "Finds their own worry in the short list and follows its link to the matching answer",
+      "pageId": "home"
+     },
+     {
+      "does": "Lands on that worry, reads the promise and the limit beside it",
+      "pageId": "what-it-checks"
+     },
+     {
+      "does": "Reads the limits that apply to every site and presses Write your brief",
+      "pageId": "what-it-checks"
+     },
+     {
+      "does": "Decides whether to write a brief, knowing the status of the form",
+      "pageId": "write-your-brief"
+     }
+    ]
+   },
+   {
+    "goal": "Get the whole message without the live scene",
+    "name": "No 3D, reduced motion or keyboard",
+    "steps": [
+     {
+      "does": "Sees the finished still of the prism and split beam with the same headline and action, or turns the live prism with its labelled keyboard control",
+      "pageId": "home"
+     },
+     {
+      "does": "Reads the three directions as ordinary text and moves on without being held",
+      "pageId": "home"
+     },
+     {
+      "does": "Completes the form by keyboard, with errors and the result announced",
+      "pageId": "write-your-brief"
+     }
+    ]
+   }
+  ],
+  "sitemap": [
+   {
+    "id": "home",
+    "name": "Home",
+    "purpose": "Show within seconds that one brief becomes three really different directions, and send the right people to Write your brief",
+    "parentId": null
+   },
+   {
+    "id": "how-it-works",
+    "name": "How it works",
+    "purpose": "Explain the six steps in order, who acts in each, where the person decides and what is delivered",
+    "parentId": "home"
+   },
+   {
+    "id": "what-it-checks",
+    "name": "What it checks",
+    "purpose": "Answer each worry with a promise the software keeps, and put its limit beside it",
+    "parentId": "home"
+   },
+   {
+    "id": "write-your-brief",
+    "name": "Write your brief",
+    "purpose": "Let a visitor describe their business in three fields, with no doubt that nothing is sent yet",
+    "parentId": "home"
+   }
+  ],
+  "userNeeds": [
+   {
+    "need": "Understand within seconds that one brief becomes three really different website directions, and that a person chooses",
+    "audience": "All visitors",
+    "evidence": "Brief: primaryGoal; requirements: Home purpose"
+   },
+   {
+    "need": "Read the message and reach the main action even if the 3D scene is slow, absent or ignored",
+    "audience": "All visitors",
+    "evidence": "Brief: technicalConstraints, threeDRequirements; S1 returned an empty page"
+   },
+   {
+    "need": "Know that the three directions really differ. Worry: generic design. Answered on Home (Three directions) and What it checks (Sameness)",
+    "audience": "Small agencies",
+    "evidence": "Brief: targetAudience, contentRequirements"
+   },
+   {
+    "need": "See exactly what the agents do and where a person chooses, asks for changes and approves. Worry: losing control to a machine. Answered on How it works (Six steps) and What it checks (Control)",
+    "audience": "Freelancers",
+    "evidence": "Requirements: Freelancers and Small agencies needs; S2, S3 and S4 show no explicit decision points in the text sampled"
+   },
+   {
+    "need": "Be sure no numbers, reviews, clients or results will be made up about their business. Worry: invented facts and fake reviews. Answered on Home (Worries answered) and What it checks (Invented facts)",
+    "audience": "Business owners",
+    "evidence": "Brief: targetAudience, contentRequirements"
+   },
+   {
+    "need": "Know where pictures come from and that directions are not lifted from reference sites. Worry: stolen pictures or copied layouts. Answered on What it checks (Pictures and sources)",
+    "audience": "Small agencies",
+    "evidence": "Brief: targetAudience, contentRequirements. The brief supports picture sourcing and credits fully, but gives no explicit check against copied layouts"
+   },
+   {
+    "need": "Know the phone version is opened and checked, and what that check can miss. Worry: broken phone versions. Answered on What it checks (Phones and faults)",
+    "audience": "Business owners",
+    "evidence": "Brief: targetAudience, contentRequirements"
+   },
+   {
+    "need": "Know what is handed over: static files that open with a double click, with no framework export yet",
+    "audience": "Small agencies and freelancers",
+    "evidence": "Brief: brandDescription, contentRequirements"
+   },
+   {
+    "need": "Learn that this is an early version with no public sign-up before spending time on the form",
+    "audience": "All visitors",
+    "evidence": "Brief: brandDescription; S3, S4 and S6 place status labels beside the feature they qualify"
+   },
+   {
+    "need": "Write a brief without design knowledge, in three fields, with guidance on what to say",
+    "audience": "Business owners",
+    "evidence": "Brief: contentRequirements; requirements: Write your brief"
+   },
+   {
+    "need": "Know before and after pressing the button that nothing is sent, and keep the words they typed",
+    "audience": "Anyone who fills in the form",
+    "evidence": "Brief: integrations; requirements: functional"
+   },
+   {
+    "need": "Get the same idea and the same control, or a finished still picture, without being held on the screen",
+    "audience": "People using a keyboard, screen reader or reduced motion",
+    "evidence": "Brief: accessibilityRequirements, motionRequirements"
+   },
+   {
+    "need": "Know what it costs, or be told plainly that no price is set",
+    "audience": "All visitors",
+    "evidence": "Studio knowledge on exact prices; the brief supplies none, so this remains an open question"
+   }
+  ],
+  "acceptance": [
+   "Does the first Home screen at 390 by 844 and 1366 by 768 show the headline, explanation, Write your brief, the early-version note and the prism without scrolling?",
+   "With JavaScript off, are all headings, copy, navigation and actions readable on all four pages, with a finished prism picture on Home?",
+   "Does turning the prism by drag, touch and keyboard change the beam path?",
+   "At every allowed prism angle, does the light bend towards the base, with red bent least, violet most and the colours between in spectral order?",
+   "Does the prism show thickness, bevelled edges, refraction or highlights, and a shadow with light in it?",
+   "On a phone, does a vertical swipe starting on the prism scroll the page?",
+   "If the prism holds the screen, is a working skip control visible and reachable by keyboard?",
+   "With reduced motion on, and separately with WebGL off, is Home a finished picture with no broken or idle controls?",
+   "Are the three directions on Home different in composition and display type, and labelled as illustrations?",
+   "Does every link or button leading to the brief page read exactly Write your brief?",
+   "Does How it works show all six steps in the stated order, with the three decisions marked in words?",
+   "Does each of the five worries on Home link to its own answer on What it checks?",
+   "Are all required promises and limits present on What it checks, with limits at the same text size as promises?",
+   "Does the brief page say the form is not connected before the first field?",
+   "Does the form have exactly three fields, and does each invalid field show a specific message while keeping the typed text?",
+   "After a valid submission, does the page say nothing was sent, and does the browser make no network request carrying the form data?",
+   "Is [contact email] shown on the brief page, with no invented address or phone number anywhere?",
+   "Is the site free of invented prices, launch dates, customers, testimonials, results, team names, awards and named competitors?",
+   "Does each page load under 1 MB on a phone and 2 MB on a computer before scrolling?",
+   "Does the prism respond without visible stutter on an office PC with integrated graphics?",
+   "Can every task be completed by keyboard with focus always visible?",
+   "Do all pages reflow at 320 CSS pixels without sideways scrolling?",
+   "If any pictures are used, are they public domain or CC0 and credited on the site?"
+  ],
+  "navigation": {
+   "action": "Write your brief",
+   "primary": [
+    "home",
+    "how-it-works",
+    "what-it-checks",
+    "write-your-brief"
+   ]
+  },
+  "wireframes": [
+   {
+    "pageId": "home",
+    "sections": [
+     {
+      "job": "Before any scrolling, say what PRISMIQ is and offer Write your brief beside one dominant glass prism. Headline, one-sentence explanation, action and the note 'Early version, no public sign-up' form one block on the quiet side. The visitor can turn the prism and the beam answers. Location is left out because it does not matter here. On a phone the words and action come first, with the prism composed for portrait below them and still visible in the first screen.",
+      "name": "One beam in, three directions out",
+      "layout": "media",
+      "elements": [
+       "heading",
+       "text",
+       "action",
+       "figure"
+      ]
+     },
+     {
+      "job": "Follow the separated light out of the prism into three directions, so the visitor links the colours to the choice they will make. The three are unequal in composition and in display type, labelled as illustrations and not client work. The text says the Creative Director scores them and recommends one, and you choose or ask for changes.",
+      "name": "Three really different directions",
+      "layout": "split-reversed",
+      "elements": [
+       "heading",
+       "text",
+       "figure"
+      ]
+     },
+     {
+      "job": "Give the six step names in order as a short sequence, mark where you decide, and link to How it works for detail.",
+      "name": "From brief to approved site",
+      "layout": "list",
+      "elements": [
+       "heading",
+       "list",
+       "action"
+      ]
+     },
+     {
+      "job": "Pair each of the five worries with one plain answer, and link each row to its matching answer on What it checks. The copied-layout row states only what the brief supports.",
+      "name": "What people worry about",
+      "layout": "table",
+      "elements": [
+       "heading",
+       "list",
+       "action"
+      ]
+     },
+     {
+      "job": "Say plainly that this is an early version, still in development, running on its makers' own computers with no public sign-up, then offer Write your brief and say the form is not connected yet.",
+      "name": "Where it stands today",
+      "layout": "statement",
+      "elements": [
+       "heading",
+       "text",
+       "action"
+      ]
+     }
+    ]
+   },
+   {
+    "pageId": "how-it-works",
+    "sections": [
+     {
+      "job": "State in plain words that agents with one job each take a brief to a finished site and that a person decides. Explain the You decide mark used below and offer Write your brief.",
+      "name": "Agents do the work, you decide",
+      "layout": "statement",
+      "elements": [
+       "heading",
+       "text",
+       "action"
+      ]
+     },
+     {
+      "job": "Explain Brief, Research, Plan and directions, Words and search, Build and Check in order. Each step says who acts, what happens and what it leaves behind. Your decisions sit in their own position with a written label: write the brief, choose a direction or ask for changes, approve the result. Include robots.txt, sources, three scored directions, techniques used only when the idea needs them, five sizes, repairs and a separate judge that returns weak work twice at most.",
+      "name": "The six steps",
+      "layout": "list",
+      "elements": [
+       "heading",
+       "list",
+       "text"
+      ]
+     },
+     {
+      "job": "Show the thing taken away: plain static files that open with a double click. Beside it, say that forms send nothing until connected and there is no framework export yet.",
+      "name": "What you end up with",
+      "layout": "split",
+      "elements": [
+       "heading",
+       "text",
+       "figure"
+      ]
+     },
+     {
+      "job": "Explain the name with one still, labelled optical drawing: one white beam in, bending towards the base, red bent least and violet most, as one brief goes in and distinct directions come out.",
+      "name": "Why it is called PRISMIQ",
+      "layout": "media",
+      "elements": [
+       "heading",
+       "text",
+       "figure"
+      ]
+     },
+     {
+      "job": "Offer Write your brief, say it opens a three-field form, and repeat the early-version status and that the form is not connected.",
+      "name": "Your turn",
+      "layout": "band",
+      "elements": [
+       "heading",
+       "text",
+       "action"
+      ]
+     }
+    ]
+   },
+   {
+    "pageId": "what-it-checks",
+    "sections": [
+     {
+      "job": "Say that this page lists what the software keeps to and what it cannot do yet. Offer jump links to the five worries and the Write your brief action.",
+      "name": "Promises, with their limits",
+      "layout": "statement",
+      "elements": [
+       "heading",
+       "text",
+       "navigation",
+       "action"
+      ]
+     },
+     {
+      "job": "Answer each worry in a full-width row: worry, promise, limit. Sameness: directions never share a composition or display typeface. Invented facts: no number you did not give, gaps in [brackets] and listed for a person, no invented reviews, clients or results. Pictures and sources: two named collections, public domain or CC0 only, credits listed, and research claims name a source really opened. Phones and faults: five sizes in a real browser, contrast at 4.5 to 1, checks can miss faults. Control: the judge did not build the site, and a person decides.",
+      "name": "Five worries, answered",
+      "layout": "table",
+      "elements": [
+       "heading",
+       "list",
+       "text"
+      ]
+     },
+     {
+      "job": "Demonstrate one promise with a labelled example sentence that keeps its gap visible in [brackets], and the matching item on the list for a person. No invented business or number appears.",
+      "name": "What a missing fact looks like",
+      "layout": "split",
+      "elements": [
+       "heading",
+       "text",
+       "figure"
+      ]
+     },
+     {
+      "job": "State the limits at the same reading size as the promises: look at every page before approving; forms check fields but send nothing until connected; nobody can promise a Google ranking or a mention in an AI answer; early version, static pages, no framework export yet.",
+      "name": "What it cannot promise",
+      "layout": "list",
+      "elements": [
+       "heading",
+       "list"
+      ]
+     },
+     {
+      "job": "Offer Write your brief to someone who now knows the promises and limits, and say the form is not connected yet.",
+      "name": "If that sounds fair",
+      "layout": "band",
+      "elements": [
+       "heading",
+       "text",
+       "action"
+      ]
+     }
+    ]
+   },
+   {
+    "pageId": "write-your-brief",
+    "sections": [
+     {
+      "job": "Name the page and say, before any field, that this form is not connected and nothing will be sent, and that this is an early version with no public sign-up. Show [contact email] as the visible missing contact address.",
+      "name": "Before you start",
+      "layout": "statement",
+      "elements": [
+       "heading",
+       "text"
+      ]
+     },
+     {
+      "job": "Collect name, one way to reply (email or phone) and what the business does. Guidance beside the last field suggests what the business does, who it is for, pages needed and websites admired, all optional within that one field. The button says Write your brief, and the line beside it says pressing it checks the fields and sends nothing.",
+      "name": "Your brief",
+      "layout": "form",
+      "elements": [
+       "heading",
+       "form",
+       "text",
+       "action"
+      ]
+     },
+     {
+      "job": "Appear only after a valid submission, in place next to the form. Say plainly that nothing was sent or stored, keep the visitor's words, offer Copy my brief and show [contact email]. Without script, the page still says the form cannot send.",
+      "name": "Nothing was sent",
+      "layout": "band",
+      "elements": [
+       "heading",
+       "text",
+       "action"
+      ]
+     }
+    ]
+   }
+  ],
+  "interactions": [
+   "Write your brief in the navigation and page sections opens the brief page. On the brief page, the form button with the same words checks the fields and sends nothing; the text beside it says so. The navigation item there is marked as the current page.",
+   "Dragging or swiping sideways turns the prism, and the beam path is recalculated from its angle. Red always bends least, violet most, and the beam bends towards the base.",
+   "The prism's turning range is limited to angles where light leaves by the intended face, so the split never breaks or becomes false.",
+   "Scrolling from the first section to the second carries the separated light towards the three directions. Normal scrolling is never captured. If the build holds the scene on screen, a visible Skip the prism link goes to the next section.",
+   "On touch screens, vertical swipes always scroll the page; only sideways movement turns the prism.",
+   "A labelled slider turns the prism with arrow keys, Home and End, and gives the same result as dragging. It also serves people who cannot drag.",
+   "The finished still is shown first and swapped for the live scene once ready, without moving the layout. It remains if WebGL fails or reduced motion is requested; the turning hint and slider are then hidden.",
+   "The scene stops drawing when it is off screen or nothing is changing.",
+   "Each Home worry row links to the matching row on What it checks, which is placed clear of any fixed header.",
+   "Field errors appear on submit, beside their field, and say what to fix. Focus moves to the first field with an error and typed text is kept.",
+   "A valid submission shows the Nothing was sent message and moves focus to it. Copy my brief confirms the copy in words; if copying fails, the text is selected for manual copying.",
+   "No other section has a showpiece animation; only small state changes on links, buttons and fields."
+  ],
+  "accessibility": [
+   "Meet WCAG 2.2 AA on all four pages, including the live scene, the still version and every form state.",
+   "Serve headings, copy, navigation and actions in the HTML before scripts run.",
+   "Give each page one h1, ordered headings, landmarks and a skip link to the main content.",
+   "Give the prism a short text alternative describing the beam and colour order. The slider has a visible label and a spoken value in words.",
+   "Keep a visible focus indicator that sticky elements never cover, and make every target at least 24 by 24 CSS pixels; aim for 44 for the main action and slider.",
+   "Never use colour alone: name the three directions in words, and mark decision points with a written label and position.",
+   "Keep text contrast at 4.5 to 1 or better at every prism angle and scroll position, and 3 to 1 for controls and focus indicators.",
+   "Make the reduced-motion version a finished composition with no scroll-driven movement.",
+   "Use visible labels, autocomplete for name, linked error messages and an announced result. The reply field accepts an email or phone number, and its hint says so.",
+   "Mark the six steps as an ordered list. Keep worry, promise and limit associated in reading order when rows stack on a phone.",
+   "Support 200% text size and reflow at 320 CSS pixels without loss or sideways scrolling.",
+   "Keep controls and boundaries visible in Windows contrast themes."
+  ],
+  "uncertainties": [
+   "No price, starting price or statement of what changes it was supplied. Should the site say that no price is set yet? Until answered, the site makes no claim about price.",
+   "The main goal cannot be fully met while the form sends nothing. Will it be connected before launch, and to what?",
+   "What address replaces [contact email]? Until then, copying the brief leaves the visitor with nowhere to send it.",
+   "What happens to a person who writes a brief without public sign-up: a reply, a waiting list or a trial? The site must not promise any of these yet.",
+   "Can real PRISMIQ sites or a real set of three directions be shown? They would replace the labelled illustrations and give direct proof.",
+   "The brief names copied layouts as a worry but gives no explicit check against them. Is there one? Until confirmed, the copy covers picture sources, research sources and directions differing from one another, and does not promise originality against other sites.",
+   "A continuous spectrum has no natural split into three. Test whether people understand that the light stands for three directions, and do not imply that white light holds only three colours.",
+   "Using Write your brief on the form button keeps one action name, but there it checks fields and sends nothing. Test whether the line beside it makes this clear.",
+   "Whether the live glass, fonts and still fit in 1 MB on a phone and run well on an office PC is unproven. Prototype this first.",
+   "The five checked sizes were not named, so the copy says five sizes without listing them.",
+   "The research offers no evidence on glass against a light background, portrait 3D scenes or short enquiry forms, so those choices rest on the brief and need testing.",
+   "Is there an existing logo or wordmark to respect?"
+  ]
+ },
+ "direction": {
+  "reason": "Three Sheets has the highest total, 16 against 15 for Said Three Ways and 14 for Heavy Glass. It serves the main goal most directly: in one view a visitor sees one beam go in and three different pages come out, with Write your brief beside it. It also fits the client's request for a lit 3D scene with a story on scroll, and the paper gives the light a physical reason to become web pages. Its weak point is the glass on ordinary computers, so prototype the prism and its finished still before anything else.",
+  "concept": {
+   "key": "A",
+   "name": "Three Sheets",
+   "risks": [
+    "Glass on a mid-dark wall can look like grey plastic, so the material needs a prototype on an office PC first",
+    "Real glass spreads colour by only a few degrees. The spread must be widened to read on screen, and a short caption should say so",
+    "People may think white light contains only three colours, so the full spectrum must run unbroken across the sheets",
+    "The illustrated pages must be designed well enough to prove the claim, because no real PRISMIQ output was supplied"
+   ],
+   "medium": "journey",
+   "moment": {
+    "what": "You turn a big glass prism, the light swings across three blank sheets of paper, and each sheet develops into a completely different page design.",
+    "without": "The headline, the explanation and the button are ordinary page text on a strong green wall. A finished still shows the lit prism and all three developed sheets, and the three directions are described in words below it."
+   },
+   "motion": "The opening is a finished picture, already split. Dragging sideways or moving the labelled slider turns the prism, and the light path is recalculated. Normal scrolling moves the camera along the light from the glass to the sheets, where each layout develops as the colour reaches it. The scroll is never captured, and a Skip the prism link is always there. Everything after the sheets is still.",
+   "scores": {
+    "clear": 4,
+    "fitting": 5,
+    "buildable": 3,
+    "distinctive": 4
+   },
+   "thesis": "It is the site where one beam goes through a block of glass, and three sheets of paper catch its colours and turn into three different web pages.",
+   "threeD": "Depth makes the glass believable: thickness, refraction, a shadow with light in it and paper that really stands in the way of the beam. Three.js draws one prism, one ledge and three sheets. The background seen through the glass is pre-rendered where possible, to suit office PCs.",
+   "tokens": {
+    "grid": {
+     "gutter": 28,
+     "columns": 12,
+     "maxWidth": 1520
+    },
+    "type": {
+     "text": "Geologica",
+     "ratio": 1.5,
+     "display": "Geologica",
+     "baseSize": 18,
+     "displayWeight": 700,
+     "displayLeading": 0.98,
+     "displayTracking": -0.035
+    },
+    "color": {
+     "ink": "#FAF6EA",
+     "line": "#5C8A7B",
+     "accent": "#FFC531",
+     "canvas": "#1E4D40",
+     "inkSoft": "#CFDDD2",
+     "surface": "#173D33",
+     "accentInk": "#1C1A10"
+    },
+    "shape": {
+     "border": 1,
+     "radius": 2,
+     "shadow": "none"
+    },
+    "space": {
+     "unit": 8,
+     "section": 160
+    },
+    "motion": {
+     "easing": "ease-out",
+     "energy": "expressive",
+     "duration": 700
+    }
+   },
+   "imagery": "A solid triangular prism stands on its base on a deep green painted ledge, a little right of centre and about half the screen high. Its bevelled edges catch a large soft studio lamp from upper left, and its thickness bends the wall behind it. A narrow white beam enters from a brass slit at the left edge and bends down towards the base. The light leaves with red highest and violet lowest and lands on three upright sheets of heavy white paper at the right. The prism's soft shadow has a bright streak of light inside it. No outside pictures are needed.",
+   "opening": {
+    "items": [
+     {
+      "title": "Three really different directions",
+      "detail": "They never share a composition or a display typeface. One is recommended, and you choose."
+     },
+     {
+      "title": "From brief to approved site",
+      "detail": "Six steps in order, with the points where you decide marked in words."
+     },
+     {
+      "title": "What people worry about",
+      "detail": "Sameness, invented facts, copied pictures, broken phone versions and losing control."
+     },
+     {
+      "title": "Where it stands today",
+      "detail": "Still in development and running on its makers' own computers."
+     }
+    ],
+    "action": "Write your brief",
+    "support": "Describe your business once. PRISMIQ's AI agents research it and propose three really different directions. You choose one, and they build and check the website. Early version, no public sign-up.",
+    "headline": "One brief in. Three different designs out."
+   },
+   "brandFit": "It joins the origin of the name to the product's key step. A real spectrum needs a white surface to be seen on, and a design starts on one too, so the paper is both the optical screen and the web page.",
+   "evidence": [
+    {
+     "sourceId": "S1",
+     "takeaway": "The page came back empty when inspected, so the words and a finished still must be there before the live scene."
+    },
+    {
+     "sourceId": "S4",
+     "takeaway": "A clear step in type size and very few running animations keep attention on one dominant thing."
+    },
+    {
+     "sourceId": "S2",
+     "takeaway": "Control is promised in prose without explicit decision points in the sampled text, so here each decision gets its own marked place."
+    }
+   ],
+   "sections": [
+    {
+     "idea": "The prism, the beam and the words share one screen, with the action and the early-version note visible at once.",
+     "name": "The ledge"
+    },
+    {
+     "idea": "The light lands on a tall type poster, a wide picture-led page and a dense index. All three are labelled as illustrations, not client work, and described in page text.",
+     "name": "The three sheets"
+    },
+    {
+     "idea": "Six step names run down one long line. Your three decisions sit on the opposite side of it, marked You decide.",
+     "name": "The route"
+    },
+    {
+     "idea": "A ruled table pairs each worry with a plain answer and a link to its promise and limit.",
+     "name": "Five worries"
+    },
+    {
+     "idea": "One large, plain statement about the early version and the unconnected form, followed by the action.",
+     "name": "Where it stands"
+    }
+   ],
+   "audienceFit": "Agencies and freelancers see the difference between directions instead of reading a claim about it. Business owners need no jargon: one thing goes in, three come out, and you pick one.",
+   "composition": "stage",
+   "layoutPrinciples": [
+    "One continuous painted wall and floor hold the whole home page, with the prism as the only large object",
+    "The words form one block at upper left, and the beam passes below them without crossing the text",
+    "The three sheets differ in size, proportion, height and angle, so they never form a row of cards",
+    "Phone version: words and button first, then the prism close up, with the light falling down the screen onto stacked sheets",
+    "The other three pages keep the wall colour and use large type, lists and plain tables, with no second showpiece"
+   ]
+  },
+  "chosenBy": "agent"
+ },
+ "content": {
+  "pages": [
+   {
+    "answer": "PRISMIQ is a design studio run by AI agents. You write one brief about your business, it proposes three really different designs, and you choose the one that gets built. It is an early version with no public sign-up yet.",
+    "pageId": "home",
+    "headline": "One brief in. Three different designs out.",
+    "question": "Can AI make me a website that doesn't look like everyone else's?",
+    "sections": [
+     {
+      "copy": "Describe your business once. PRISMIQ's AI agents research it, propose three design directions, then write, build and check the website you pick.\n\nWrite your brief\n\nEarly version, no public sign-up.\n\nTurn the prism: drag it sideways, or use the slider.",
+      "heading": "You choose the one that gets built"
+     },
+     {
+      "copy": "White light already holds every colour. The prism separates them. A brief is similar: it holds more than one good website, and the first idea is rarely the only one.\n\nSo the Creative Director, an agent with that one job, proposes three directions. They never share a composition or a display typeface, the lettering used for the largest words. It scores all three and recommends one. You choose, or ask for changes.\n\nFrom the red end: words alone, set so large that they become the picture.\n\nFrom the middle: one photograph across the whole screen, with a single line of text.\n\nFrom the violet end: one object in 3D that you can turn, with the details around it.\n\nThese three are illustrations, not client work.",
+      "heading": "The same business, seen three ways"
+     },
+     {
+      "copy": "1. Brief. You decide what to ask for.\n2. Research. An agent studies the websites you admire.\n3. Plan and directions. You decide which of three designs goes ahead.\n4. Words and search. Agents write every page.\n5. Build. An agent makes the pages.\n6. Check. Faults are sent back for repair, then you decide whether to approve.\n\nSee how it works",
+      "heading": "Six steps, and you decide at three of them"
+     },
+     {
+      "copy": "Will it look like everyone else's?\nYou see three directions that never share a composition or a display typeface.\n\nWill it make things up about my business?\nIt may not use a number you did not give, or invent reviews, clients or results. Missing facts stay visible in square brackets.\n\nWill it use stolen pictures or copy a layout?\nPictures come from two named public collections, only when marked public domain or CC0 (free to reuse). The answer on layouts is more limited, and we say so.\n\nWill it break on a phone?\nEvery page is opened in a real browser at five sizes. You should still look for yourself.\n\nWill a machine take over?\nNo. You choose the direction and you approve the result.\n\nSee what it checks, and what it can miss",
+      "heading": "Five worries, five plain answers"
+     },
+     {
+      "copy": "PRISMIQ is still in development. It runs on its makers' own computers, and there is no public sign-up. There is no price on this site yet.\n\nYou can write a brief now and keep a copy. The form is not connected, so it will check your answers but send nothing.\n\nWrite your brief",
+      "heading": "It is early, and not open to the public yet"
+     }
+    ]
+   },
+   {
+    "answer": "AI agents, each with one job, do the research, planning, writing, building and checking. You decide three things: what goes in the brief, which of three designs is built, and whether the finished site is approved.",
+    "pageId": "how-it-works",
+    "headline": "Agents do the work. You make the decisions.",
+    "question": "What does the AI do, and what do I still get to decide?",
+    "sections": [
+     {
+      "copy": "An agent here is a piece of AI software with one job. One researches, another builds, and another judges the result. The work passes between them in a fixed order.\n\nIt comes to you at three points, each marked “You decide” below.\n\nWrite your brief",
+      "heading": "Look for the words “You decide”"
+     },
+     {
+      "copy": "1. Brief\nYou decide: Say what the business does, who it is for, which pages you need and which websites you admire.\n\n2. Research\nAn agent opens those websites in a real browser. It honours robots.txt, the file where a site tells automated visitors what they may open. It writes down what works and why, with a source for every claim.\n\n3. Plan and directions\nOne agent plans the pages. The Creative Director, also an agent, proposes three really different directions, scores them and recommends one.\nYou decide: Choose one, or ask for changes. The recommendation is only advice.\n\n4. Words and search\nAgents write the words for every page and plan how search engines and AI assistants will find them. Facts you did not give stay in square brackets.\n\n5. Build\nThe Frontend Builder makes the pages. It uses 3D scenes, physics, shaders (small programs that draw light and surfaces), photographs or strong type only when the idea needs them.\n\n6. Check\nThe pages are opened in a real browser at five sizes. Faults are sent back and repaired. A second agent, which did not build the site, judges the screenshots and can return weak work, twice at most.\nYou decide: Look at every page, then approve the result.",
+      "heading": "From your brief to a site you approve"
+     },
+     {
+      "copy": "The finished website is a set of static pages: ordinary files you can open on your own computer.\n\nTwo things are not done for you yet:\n\nContact forms check that their fields are filled in properly, but send nothing until someone connects them.\n\nThere is no export to a framework. If your team builds in one, the files are what you have to work from.",
+      "heading": "You get plain files that open with a double click"
+     },
+     {
+      "copy": "Send a narrow beam of white light through a glass prism and it bends towards the base, the thick end. Red bends least and violet bends most, so the colours leave separately, always in the same order.\n\nThe glass adds no colour. It separates what was already in the beam.\n\nPRISMIQ is named after that. One brief goes in, and distinct directions come out.\n\nLabels for the drawing: White light in. Base of the prism. Red, bent least. Violet, bent most.",
+      "heading": "The name comes from the prism"
+     },
+     {
+      "copy": "The brief is three fields: your name, one way to reply, and what the business does.\n\nThis is an early version with no public sign-up, and the form is not connected yet. It checks your answers and lets you copy them, but sends nothing.\n\nWrite your brief",
+      "heading": "The first step is yours"
+     }
+    ]
+   },
+   {
+    "answer": "PRISMIQ may not use a number you did not give or invent reviews, clients or results. It takes pictures only from two named collections and opens every page at five sizes in a real browser. Its checks can still miss faults, so look at every page before you approve it.",
+    "pageId": "what-it-checks",
+    "headline": "What PRISMIQ checks, and what it can miss",
+    "question": "How do I know it won't make things up, copy someone or break on a phone?",
+    "sections": [
+     {
+      "copy": "Start with the worry that brought you here.\n\nLooking like everyone else\nInvented facts\nPictures and copying\nPhones and faults\nLosing control\n\nWrite your brief",
+      "heading": "Every promise here comes with its limit"
+     },
+     {
+      "copy": "Will it look like everyone else's?\nPromise: The three directions never share a composition or a display typeface.\nLimit: That compares them with one another, not with every site online.\n\nWill it make things up?\nPromise: No number you did not give. No invented reviews, clients or results. Missing facts stay in square brackets and are listed for a person.\nLimit: This covers what you left out. Check the facts you put in.\n\nWill it steal pictures or copy a layout?\nPromise: Pictures come only from Wikimedia Commons and the Cleveland Museum of Art, only when marked public domain or CC0, with credits listed. Every research claim names a source that was really opened.\nLimit: We do not promise a check for copied layouts. Compare your chosen direction with the sites you named.\n\nWill it break on a phone?\nPromise: Pages are opened at five sizes in a real browser. Text contrast is checked at 4.5 to 1, so words stand out from their background.\nLimit: These checks can miss faults a person sees. Try every page on your own phone.\n\nWill a machine take over?\nPromise: A person makes the decisions. The agent that judges the site is not the one that built it.\nLimit: The judge can return weak work twice at most. After that, it is for you to judge.",
+      "heading": "Five worries, answered"
+     },
+     {
+      "copy": "This site has a gap of its own. No contact address has been supplied, so none was made up.\n\nExample, on the page:\nContact: [contact email]\n\nExample, on the list for a person:\nContact email. Needed on Write your brief, because a visitor with a finished brief has nowhere to send it.\n\nA made-up address would have looked finished, and messages sent to it would have gone astray. The brackets look unfinished because the page is unfinished.",
+      "heading": "A missing fact stays missing until you supply it"
+     },
+     {
+      "copy": "That the checks catch everything. They can miss faults a person sees. Look at every page before approving.\n\nThat your contact form works on the first day. Forms on generated sites check their fields but send nothing until they are connected.\n\nThat Google will rank you, or that an AI answer will mention you. The agents plan for both, but nobody can promise either.\n\nThat it fits every way of working. This is an early version. It makes static pages, with no export to a framework yet.",
+      "heading": "What it cannot promise"
+     },
+     {
+      "copy": "Say what it does in your own words. You need no design knowledge.\n\nThe form is not connected yet, so nothing will be sent. You can copy what you write and keep it.\n\nWrite your brief",
+      "heading": "If that sounds fair, start with your business"
+     }
+    ]
+   },
+   {
+    "answer": "Give your name, one way to reply and what your business does. The form is not connected yet: pressing the button checks your answers and sends nothing, but you can copy your brief and keep it.",
+    "pageId": "write-your-brief",
+    "headline": "Write your brief. It will not be sent yet.",
+    "question": "What do I need to tell you, and what happens when I press the button?",
+    "sections": [
+     {
+      "copy": "You can fill it in, check it and copy your words. Nothing will be sent, and nobody will receive it.\n\nPRISMIQ is an early version with no public sign-up.\n\nContact: [contact email]",
+      "heading": "This form is not connected"
+     },
+     {
+      "copy": "Your name\nIf empty: Enter your name.\n\nOne way to reply\nHint: An email address or a phone number.\nIf empty: Enter an email address or a phone number.\nIf not recognised: This does not look like an email address or a phone number. Check it for a missing character.\n\nWhat the business does\nHint: One plain sentence is enough to start.\nIf empty: Say what the business does. One sentence is enough.\n\nIf you want to say more, these help:\nWho is it for? Describe the customer you most want to hear from.\nWhich pages do you need?\nWhich websites do you admire, and what do you like about them? They need not be in your trade.\nWhat do people get wrong about your business, or always ask first?\nWhich facts must be right? Include prices, opening hours and names. Anything you leave out will stay a visible gap.\n\nWrite your brief\nPressing this checks the three fields. It sends nothing.",
+      "heading": "Three things to fill in"
+     },
+     {
+      "copy": "Your three answers are complete, but this form is not connected. Nothing was sent or stored, and nobody has received your brief.\n\nYour words are still in the form. Copy them before you close this page.\n\nCopy my brief\nAfter copying: Copied. Paste it somewhere safe.\nIf copying fails: Your brief could not be copied automatically. The text is selected, so copy it by hand.\n\nContact: [contact email]",
+      "heading": "Nothing was sent"
+     }
+    ]
+   }
+  ],
+  "voice": {
+   "avoids": [
+    "Praise for itself, such as world-class, stunning or fastest",
+    "AI jargon and excitement about agents",
+    "Any number, client, review or result that was not supplied",
+    "Softening the early-version status or hiding it in small print",
+    "Promises about rankings, originality or catching every fault",
+    "Naming or running down other tools"
+   ],
+   "sounds": [
+    "Plain and exact: says who does what, in which order",
+    "Calm and sure of itself, in short sentences",
+    "Open about limits, at the same volume as the promises",
+    "Speaks to you about your business and explains any technical word it has to use"
+   ]
+  },
+  "factsNeeded": [
+   {
+    "why": "The form sends nothing, so without an address a visitor who has written a brief has nowhere to send it. It appears before the form and in the result message.",
+    "fact": "contact email",
+    "pageId": "write-your-brief"
+   },
+   {
+    "why": "The page uses this real gap as its example of a missing fact. Once the address is supplied, the example needs replacing with another gap.",
+    "fact": "contact email",
+    "pageId": "what-it-checks"
+   }
+  ],
+  "uncertainties": [
+   "No price was supplied. Home says only that there is no price on this site yet. Please confirm, or supply a price or a starting price with what changes it.",
+   "What happens to someone who writes a brief is unknown: a reply, a waiting list or a trial. The copy promises none of these.",
+   "If the form is connected or the contact address arrives before launch, these need rewriting together: the brief page headline, its notice and result message, the form notes on the other pages, and the missing-fact example on What it checks.",
+   "The brief gives no check against copied layouts. The copy says plainly that none is promised. If one exists, tell us exactly what it does.",
+   "The brief does not say what the Creative Director scores the directions on. Naming the criteria would make How it works stronger.",
+   "The brief does not say how many times a person may ask for changes, so no limit is stated.",
+   "The three directions on Home are illustrations written for this page. A real set made from one brief would be better proof and should replace them.",
+   "The five sizes were not named, so the copy says only five sizes.",
+   "The result message says nothing was stored. The builder must make sure the form text is not saved in the browser or anywhere else.",
+   "The line inviting visitors to turn the prism, and its slider, must be hidden in the still version. Field errors and copy messages are interface states and should appear only when they apply. Lead-ins such as 'If empty:' are notes for the builder, not words to show.",
+   "The first section heading on each page is a second line under the headline, not another main heading."
+  ]
+ },
+ "seo": {
+  "pages": [
+   {
+    "slug": "/",
+    "title": "PRISMIQ: AI design studio, three different designs from one brief",
+    "intent": "find",
+    "pageId": "home",
+    "linksTo": [
+     "how-it-works",
+     "what-it-checks",
+     "write-your-brief"
+    ],
+    "searches": [
+     "PRISMIQ",
+     "PRISMIQ AI design studio",
+     "AI design studio for websites",
+     "AI website that doesn't look generic",
+     "AI web design with different design options"
+    ],
+    "description": "Write one brief about your business. PRISMIQ's AI agents propose three really different website designs, then write, build and check the one you choose. Early version, no public sign-up yet.",
+    "structuredData": [
+     "WebSite",
+     "Organization"
+    ]
+   },
+   {
+    "slug": "/how-it-works",
+    "title": "How AI agents design a website, and what you decide | PRISMIQ",
+    "intent": "learn",
+    "pageId": "how-it-works",
+    "linksTo": [
+     "home",
+     "what-it-checks",
+     "write-your-brief"
+    ],
+    "searches": [
+     "how do AI agents design a website",
+     "AI website design process step by step",
+     "how much control do I have with an AI website builder",
+     "what does an AI web design agent do",
+     "how does PRISMIQ work"
+    ],
+    "description": "Follow the six steps from brief to finished site: research, three directions, words, build and check. See the three points where you decide, and what you receive: static pages that open with a double click.",
+    "structuredData": [
+     "BreadcrumbList"
+    ]
+   },
+   {
+    "slug": "/what-it-checks",
+    "title": "Invented facts, copied pictures, broken phones: what PRISMIQ checks",
+    "intent": "compare",
+    "pageId": "what-it-checks",
+    "linksTo": [
+     "home",
+     "how-it-works",
+     "write-your-brief"
+    ],
+    "searches": [
+     "can I trust an AI made website",
+     "does AI make up facts on websites",
+     "AI website fake reviews",
+     "AI website copyright images",
+     "how to check an AI generated website",
+     "AI website broken on phone"
+    ],
+    "description": "Five worries about AI-made websites, each answered with a promise and its limit. Covers invented facts, picture sources, text contrast of 4.5 to 1, five screen sizes and the faults checks can miss.",
+    "structuredData": [
+     "BreadcrumbList"
+    ]
+   },
+   {
+    "slug": "/write-your-brief",
+    "title": "Write your website brief for PRISMIQ (form not connected yet)",
+    "intent": "act",
+    "pageId": "write-your-brief",
+    "linksTo": [
+     "home",
+     "how-it-works",
+     "what-it-checks"
+    ],
+    "searches": [
+     "PRISMIQ brief",
+     "write a website brief for PRISMIQ",
+     "PRISMIQ sign up",
+     "PRISMIQ contact"
+    ],
+    "description": "Three fields: your name, one way to reply and what your business does. The form checks your answers and lets you copy them, but sends nothing yet. Optional questions help you say more.",
+    "structuredData": [
+     "BreadcrumbList"
+    ]
+   }
+  ],
+  "offSite": [
+   {
+    "why": "It helps the pages get discovered and shows any indexing faults. It does not guarantee that they are indexed.",
+    "action": "Verify the site in Google Search Console and Bing Webmaster Tools, then submit a sitemap of the four pages once the final web address is live."
+   },
+   {
+    "why": "This is original evidence that nobody else has, and gives other sites something worth linking to.",
+    "action": "Publish a real case: one brief, the three directions it produced, the choice made and the faults found. Use the makers' own project, or a client's with permission."
+   },
+   {
+    "why": "Consistent facts help people and search systems tell PRISMIQ apart from similar names.",
+    "action": "Use the same name, one-sentence description and early-version status on any profiles the makers really run, such as a company page or code-hosting account, and link them to the site."
+   },
+   {
+    "why": "Small agencies and freelancers can judge the work there, and any discussion is genuine.",
+    "action": "Show the working process, including failures, in design and freelancer communities where the makers already take part. Say who you are and follow each community's rules."
+   },
+   {
+    "why": "Buyers compare tools there, but a listing now would send them to a product they cannot sign up for.",
+    "action": "Submit to relevant software or design-tool directories once people can actually use PRISMIQ or join a list."
+   }
+  ],
+  "summary": "PRISMIQ can be found by its name, and by people looking for AI website design that does not look generic, invent facts or take control away from them. Each of the four pages answers one of those needs in plain words that are in the page before any script runs, so search engines and AI assistants can read them. The strongest reason to cite the site is its first-hand account of how the work is done and what the checks can miss; nobody can promise a ranking or a mention.",
+  "measures": [
+   "Search Console: which of the four pages are indexed, and the reason given for any that are not.",
+   "Search Console: impressions, clicks and search phrases for each page, with searches for the name PRISMIQ kept apart from the rest.",
+   "Search Console: appearances in Google's AI features, where the account's reports show them.",
+   "Visits arriving from search engines and from AI assistants, where the referring site is passed on. Some assistant visits will not be identifiable.",
+   "A monthly check of the listed questions in a few AI assistants: note whether PRISMIQ is mentioned, which page is cited and whether the facts are right. Answers vary, so treat this as a sample.",
+   "Until the form is connected: visits from search that reach Write your brief, and presses of Copy my brief, counted without recording what was written.",
+   "Once the form or contact address works: briefs and enquiries that came from search, using an optional 'How did you find us?' question."
+  ],
+  "training": {
+   "allow": true,
+   "reason": "We recommend allowing it. PRISMIQ is new, and the site is public explanation with no paid content or client work to protect, so a model that learns from it may describe the product more accurately. The drawback is that early-version details may be remembered after they change, and training is hard to undo. This is a separate choice from being found: if you say no, block only the training crawlers and keep search crawlers allowed. The decision is yours."
+  },
+  "aiAnswers": [
+   {
+    "whyUs": "It is the maker's own definition: what it is, what goes in, what comes out, and that it is an early version without public sign-up.",
+    "pageId": "home",
+    "question": "What is PRISMIQ?"
+   },
+   {
+    "whyUs": "It states a specific working rule: three directions that never share a composition or display typeface, with a person choosing. A real set made from one brief would make this much stronger than the current illustrations.",
+    "pageId": "home",
+    "question": "Can AI design a website that doesn't look like everyone else's?"
+   },
+   {
+    "whyUs": "The makers describe their own six steps in order, naming what each agent does and how work is sent back for repair.",
+    "pageId": "how-it-works",
+    "question": "How do AI agents work together to design and build a website?"
+   },
+   {
+    "whyUs": "It names the three exact decision points: the brief, the choice of direction and the final approval.",
+    "pageId": "how-it-works",
+    "question": "What do I still decide if AI agents build my website?"
+   },
+   {
+    "whyUs": "Only the makers can say this with authority: static pages that open with a double click, no framework export yet, and forms that need connecting.",
+    "pageId": "how-it-works",
+    "question": "What files do I get from PRISMIQ, and can I export to a framework?"
+   },
+   {
+    "whyUs": "It explains a real method, with an example from this site: numbers must come from the client, and missing facts stay in square brackets and are listed for a person.",
+    "pageId": "what-it-checks",
+    "question": "How can an AI website tool avoid inventing facts and reviews?"
+   },
+   {
+    "whyUs": "It names the two collections used, Wikimedia Commons and the Cleveland Museum of Art, and the condition: only pictures marked public domain or CC0, with credits listed.",
+    "pageId": "what-it-checks",
+    "question": "Where can an AI-made website get pictures that are free to reuse?"
+   },
+   {
+    "whyUs": "The makers say where their own checks stop: faults a person would see, copied layouts, facts in the brief and unconnected contact forms.",
+    "pageId": "what-it-checks",
+    "question": "What should I check myself before approving an AI-built website?"
+   },
+   {
+    "whyUs": "It gives a direct no from a tool that plans for both, beside its other stated limits.",
+    "pageId": "what-it-checks",
+    "question": "Can an AI tool guarantee my website will rank on Google or appear in AI answers?"
+   },
+   {
+    "whyUs": "It shows the actual three fields and the optional questions the makers find useful, including which facts must be right.",
+    "pageId": "write-your-brief",
+    "question": "What should I tell PRISMIQ about my business in a brief?"
+   }
+  ],
+  "uncertainties": [
+   "The searches are guesses at how people phrase things. No volumes, difficulty or rankings were measured.",
+   "The final web address was not supplied. It is needed for canonical addresses, the sitemap, the Organization details and breadcrumbs.",
+   "The name PRISMIQ may be shared with, or close to, other businesses. This was not checked. Search for it before launch, and keep 'AI design studio' beside the name.",
+   "Home and What it checks both answer the five worries. To avoid competing, Home should keep its short answers and link onward, while What it checks holds the full promises and limits.",
+   "Home and How it works both list the six steps. Home should stay a summary, with the detail on How it works only.",
+   "Write your brief is aimed at people who already know PRISMIQ. It should not chase general searches for website brief templates, because it does not offer one.",
+   "The planned words do not show every link listed here. The shared navigation covers them all, but a link in the text from How it works step 6 to What it checks, and from What it checks to How it works, would help readers. Write your brief also needs a short text link to each of those two pages.",
+   "Breadcrumb markup should be added only if a breadcrumb trail is visible on the page. Otherwise leave it out.",
+   "Organization markup should hold only the name, web address, description and a real logo if one is shown. Leave out contact details, founders, prices and ratings, and never put [contact email] in the markup.",
+   "Product and Service markup are left out because there is no price and no public access yet. Review this at launch.",
+   "When the form is connected, the contact address arrives or sign-up opens, update the titles, descriptions and answers that mention the early version on the same day.",
+   "If the makers are willing to be named, a visible name and relevant experience would make the pages more credible to cite. No names were supplied, so none are planned.",
+   "Whether AI companies may train on the site is the client's decision. Crawler names and rules change, so check them when the choice is put in place."
+  ]
+ },
+ "bundle": {
+  "js": "(() => {\n(function () {\n  \"use strict\";\n\n  var form = document.getElementById(\"brief-form\");\n  var result = document.getElementById(\"nothing-sent\");\n  if (!form || !result) return;\n\n  var nameField = document.getElementById(\"brief-name\");\n  var replyField = document.getElementById(\"brief-reply\");\n  var workField = document.getElementById(\"brief-work\");\n  var copyButton = document.getElementById(\"copy-brief\");\n  var copyText = document.getElementById(\"copy-text\");\n  var status = document.getElementById(\"copy-status\");\n  if (!nameField || !replyField || !workField || !copyButton || !copyText || !status) return;\n\n  function reachable(value) {\n    if (/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(value)) return true;\n    return /^[+()\\d\\s.\\/-]+$/.test(value) && value.replace(/\\D/g, \"\").length >= 6;\n  }\n\n  var checks = [\n    { field: nameField, test: function (v) { return v ? \"\" : \"Enter your name.\"; } },\n    { field: replyField, test: function (v) {\n      if (!v) return \"Enter an email address or a phone number.\";\n      return reachable(v) ? \"\" : \"This does not look like an email address or a phone number. Check it for a missing character.\";\n    } },\n    { field: workField, test: function (v) { return v ? \"\" : \"Say what the business does. One sentence is enough.\"; } }\n  ];\n\n  function check(item) {\n    var field = item.field;\n    var fault = document.getElementById(field.id + \"-fault\");\n    var hint = document.getElementById(field.id + \"-hint\");\n    var message = item.test(field.value.trim());\n    var described = [];\n    if (hint) described.push(hint.id);\n    if (fault) {\n      fault.textContent = message;\n      fault.hidden = !message;\n      if (message) described.push(fault.id);\n    }\n    if (message) field.setAttribute(\"aria-invalid\", \"true\");\n    else field.removeAttribute(\"aria-invalid\");\n    if (described.length) field.setAttribute(\"aria-describedby\", described.join(\" \"));\n    else field.removeAttribute(\"aria-describedby\");\n    return !message;\n  }\n\n  checks.forEach(function (item) {\n    item.field.addEventListener(\"input\", function () {\n      if (item.field.getAttribute(\"aria-invalid\") === \"true\") check(item);\n      status.textContent = \"\";\n      copyText.hidden = true;\n    });\n  });\n\n  form.addEventListener(\"submit\", function (event) {\n    event.preventDefault();\n    var wrong = checks.filter(function (item) { return !check(item); });\n    status.textContent = \"\";\n    copyText.hidden = true;\n    if (wrong.length) {\n      result.hidden = true;\n      wrong[0].field.focus();\n      return;\n    }\n    result.hidden = false;\n    result.focus({ preventScroll: true });\n    result.scrollIntoView({ block: \"start\" });\n  });\n\n  function brief() {\n    return \"Your name\\n\" + nameField.value.trim() +\n      \"\\n\\nOne way to reply\\n\" + replyField.value.trim() +\n      \"\\n\\nWhat the business does\\n\" + workField.value.trim();\n  }\n\n  function copied() {\n    copyText.hidden = true;\n    status.textContent = \"Copied. Paste it somewhere safe.\";\n  }\n\n  function byHand() {\n    copyText.value = brief();\n    copyText.hidden = false;\n    copyText.focus();\n    copyText.select();\n    var done = false;\n    try { done = document.execCommand(\"copy\"); } catch (e) { done = false; }\n    if (done) {\n      copied();\n      copyButton.focus();\n    } else {\n      status.textContent = \"Your brief could not be copied automatically. The text is selected, so copy it by hand.\";\n    }\n  }\n\n  copyButton.addEventListener(\"click\", function () {\n    status.textContent = \"\";\n    if (navigator.clipboard && navigator.clipboard.writeText) {\n      navigator.clipboard.writeText(brief()).then(copied, byHand);\n    } else {\n      byHand();\n    }\n  });\n})();\n})();\n(() => {\n(function () {\n  \"use strict\";\n\n  var calm = window.matchMedia ? window.matchMedia(\"(prefers-reduced-motion: reduce)\") : { matches: false };\n\n  function each(list, fn) { Array.prototype.forEach.call(list, fn); }\n\n  /* 1. The route: the line is inked as far as the visitor has read. */\n  each(document.querySelectorAll('[data-move=\"route\"]'), function (route) {\n    var steps = route.querySelectorAll('[data-part=\"step\"]');\n    if (!steps.length || !(\"IntersectionObserver\" in window)) return;\n\n    var reached = -1;\n    var watcher = null;\n    var sizer = null;\n\n    function ink() {\n      var amount = 0;\n      if (reached === steps.length - 1) {\n        amount = 1;\n      } else if (reached >= 0) {\n        var box = route.getBoundingClientRect();\n        if (box.height) amount = (steps[reached].getBoundingClientRect().bottom - box.top) / box.height;\n      }\n      route.style.setProperty(\"--mv-ink\", Math.max(0, Math.min(1, amount)).toFixed(4));\n    }\n\n    function read(index) {\n      if (index <= reached) return;\n      reached = index;\n      each(steps, function (step, i) {\n        if (i <= reached) step.classList.add(\"mv-read\");\n      });\n      ink();\n      if (reached === steps.length - 1) stopWatching();\n    }\n\n    function stopWatching() {\n      if (watcher) watcher.disconnect();\n      if (sizer) sizer.disconnect();\n      watcher = sizer = null;\n    }\n\n    function start() {\n      if (watcher || reached === steps.length - 1) return;\n      ink();\n      route.classList.add(\"mv-route\");\n      watcher = new IntersectionObserver(function (entries) {\n        var furthest = -1;\n        entries.forEach(function (entry) {\n          if (entry.isIntersecting || entry.boundingClientRect.top < 0) {\n            furthest = Math.max(furthest, Array.prototype.indexOf.call(steps, entry.target));\n          }\n        });\n        read(furthest);\n      }, { rootMargin: \"0px 0px -35% 0px\" });\n      each(steps, function (step) { watcher.observe(step); });\n      if (\"ResizeObserver\" in window) {\n        sizer = new ResizeObserver(ink);\n        sizer.observe(route);\n      }\n    }\n\n    function settle() {\n      stopWatching();\n      route.classList.remove(\"mv-route\");\n    }\n\n    if (!calm.matches) start();\n    if (calm.addEventListener) {\n      calm.addEventListener(\"change\", function () {\n        if (calm.matches) settle(); else start();\n      });\n    }\n  });\n\n  /* 2. The bend: press a colour's label to see how far that colour turns. */\n  each(document.querySelectorAll('[data-move=\"bend\"]'), function (figure) {\n    var labels = figure.querySelectorAll('[data-part=\"label\"][data-ray]');\n    var rays = figure.querySelectorAll('[data-part=\"ray\"][data-ray]');\n    if (!labels.length || !rays.length) return;\n\n    var buttons = [];\n    var running = [];\n\n    function swing(ray) {\n      var turn = parseFloat(ray.getAttribute(\"data-turn\"));\n      var pivot = (ray.getAttribute(\"data-pivot\") || \"\").trim().split(/[\\s,]+/).map(Number);\n      if (calm.matches || !ray.animate || !isFinite(turn)) return;\n      if (pivot.length !== 2 || !isFinite(pivot[0]) || !isFinite(pivot[1])) return;\n      ray.style.transformOrigin = pivot[0] + \"px \" + pivot[1] + \"px\";\n      running.push(ray.animate(\n        [{ transform: \"rotate(\" + (-turn) + \"deg)\" }, { transform: \"rotate(0deg)\" }],\n        { duration: 480, easing: \"cubic-bezier(.2,.7,.2,1)\" }\n      ));\n    }\n\n    function choose(name) {\n      running.forEach(function (movement) { movement.cancel(); });\n      running = [];\n      if (name) figure.setAttribute(\"data-traced\", name);\n      else figure.removeAttribute(\"data-traced\");\n      buttons.forEach(function (button) {\n        button.setAttribute(\"aria-pressed\", String(button.getAttribute(\"data-ray\") === name));\n      });\n      each(rays, function (ray) {\n        var chosen = ray.getAttribute(\"data-ray\") === name;\n        ray.classList.toggle(\"mv-dim\", Boolean(name) && !chosen);\n        if (chosen) swing(ray);\n      });\n    }\n\n    each(labels, function (label) {\n      var name = label.getAttribute(\"data-ray\");\n      var known = Array.prototype.some.call(rays, function (ray) {\n        return ray.getAttribute(\"data-ray\") === name;\n      });\n      if (!known) return;\n      var button = document.createElement(\"button\");\n      button.type = \"button\";\n      button.className = \"mv-label\";\n      button.setAttribute(\"data-ray\", name);\n      button.setAttribute(\"aria-pressed\", \"false\");\n      while (label.firstChild) button.appendChild(label.firstChild);\n      label.appendChild(button);\n      button.addEventListener(\"click\", function () {\n        choose(figure.getAttribute(\"data-traced\") === name ? null : name);\n      });\n      buttons.push(button);\n    });\n\n    if (buttons.length) figure.classList.add(\"mv-bend\");\n  });\n\n  /* 3. The marked worry needs no script: the browser's own :target does it. */\n})();\n})();",
+  "css": "/* PRISMIQ frame: one painted wall, white paper, one yellow that means \"press here\". */\n:root {\n  /* direction tokens */\n  --canvas: #1E4D40;\n  --surface: #173D33;\n  --ink: #FAF6EA;\n  --ink-soft: #CFDDD2;\n  --line: #5C8A7B;\n  --accent: #FFC531;\n  --accent-ink: #1C1A10;\n\n  /* paper and chalk: the two light grounds */\n  --paper: #F4EFE1;\n  --chalk: #C9D8CB;\n  --paper-ink: #14332A;\n  --paper-ink-soft: #35524A;\n  --field: #FFFDF7;\n  --fault: #8A1D10;\n\n  /* the colours of the light, in physical order. Only for light and optical drawings, never for interface */\n  --light-red: #D2352B;\n  --light-orange: #E77A2C;\n  --light-yellow: #EBCB45;\n  --light-green: #3E9C58;\n  --light-blue: #2C70B5;\n  --light-violet: #5B3C98;\n\n  /* type: six sizes, nothing else */\n  --face: \"Geologica Variable\", \"Geologica\", \"Segoe UI\", Arial, sans-serif;\n  --t-body: 1.125rem;\n  --t-lead: clamp(1.25rem, 1.88vw, 1.6875rem);\n  --t-title: clamp(1.625rem, 2.8vw, 2.5rem);\n  --t-heading: clamp(2.375rem, 5vw, 4.75rem);\n  --t-hero: clamp(2.75rem, min(5.9vw, 10.2vh), 6.5rem);\n  --t-giant: clamp(3rem, 9.5vw, 9.375rem);\n\n  /* page */\n  --gutter: 28px;\n  --margin: clamp(20px, 3.9vw, 56px);\n  --page-max: 1520px;\n  --edge: max(var(--margin), calc((100vw - var(--page-max)) / 2));\n  --unit: 8px;\n  --section: clamp(88px, 11vw, 160px);\n  --radius: 2px;\n  --header-h: 80px;\n  --ease: ease-out;\n  --quick: 160ms;\n  --slow: 700ms;\n\n  /* set again by every ground */\n  --bg: var(--canvas);\n  --fg: var(--ink);\n  --fg-soft: var(--ink-soft);\n  --rule: var(--line);\n  --focus: var(--ink);\n}\n\n*, *::before, *::after { box-sizing: border-box; }\nhtml { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }\nbody {\n  margin: 0;\n  background: var(--canvas);\n  color: var(--ink);\n  font-family: var(--face);\n  font-size: var(--t-body);\n  font-weight: 380;\n  line-height: 1.55;\n  font-synthesis: none;\n}\nh1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }\nul, ol { padding: 0; }\nimg, svg, canvas, picture { display: block; max-width: 100%; }\nbutton, input, textarea { font: inherit; color: inherit; }\n[hidden] { display: none !important; }\nmain:focus { outline: none; }\n[id] { scroll-margin-top: 24px; }\n\n/* ---------- type ---------- */\n.type-giant, .type-hero, .type-heading, .type-title {\n  font-weight: 700;\n  text-wrap: balance;\n  overflow-wrap: break-word;\n}\n.type-giant { font-size: var(--t-giant); line-height: .98; letter-spacing: -.045em; margin-inline-start: -.05em; }\n.type-hero { font-size: var(--t-hero); line-height: .98; letter-spacing: -.035em; margin-inline-start: -.04em; }\n.type-heading { font-size: var(--t-heading); line-height: 1; letter-spacing: -.035em; }\n.type-title { font-size: var(--t-title); line-height: 1.12; letter-spacing: -.022em; font-weight: 600; }\n.type-lead { font-size: var(--t-lead); line-height: 1.38; letter-spacing: -.008em; max-width: 36em; }\n.type-soft { color: var(--fg-soft); }\n.prose { max-width: 36em; }\n.prose > * + * { margin-top: 1.1em; }\n.keep { white-space: nowrap; }\n\n/* ---------- grounds: colour whole sections ---------- */\n.section {\n  position: relative;\n  z-index: 1;\n  padding-block: var(--section);\n  background: var(--bg);\n  color: var(--fg);\n  overflow-x: clip;\n}\n.ground-wall { --bg: var(--canvas); --fg: var(--ink); --fg-soft: var(--ink-soft); --rule: var(--line); --focus: var(--ink); }\n.ground-deep { --bg: var(--surface); --fg: var(--ink); --fg-soft: var(--ink-soft); --rule: var(--line); --focus: var(--ink); }\n.ground-paper { --bg: var(--paper); --fg: var(--paper-ink); --fg-soft: var(--paper-ink-soft); --rule: var(--paper-ink); --focus: var(--paper-ink); }\n.ground-chalk { --bg: var(--chalk); --fg: var(--paper-ink); --fg-soft: var(--paper-ink-soft); --rule: var(--paper-ink); --focus: var(--paper-ink); }\n.ground-wall, .ground-deep, .ground-paper, .ground-chalk { background: var(--bg); color: var(--fg); }\n/* paper for promises, chalk for limits, meeting in the gutter after column 7 */\n.ground-split {\n  --split: calc(var(--edge) + (100vw - 2 * var(--edge) + var(--gutter)) * 7 / 12 - var(--gutter) / 2);\n  --bg: var(--paper); --fg: var(--paper-ink); --fg-soft: var(--paper-ink-soft); --rule: var(--paper-ink); --focus: var(--paper-ink);\n  background: linear-gradient(to right, var(--paper) 0 var(--split), var(--chalk) var(--split) 100%);\n}\n/* the 3D scene shows through; the wall colour is the body behind it */\n.ground-scene { --fg: var(--ink); --fg-soft: var(--ink); --focus: var(--ink); background: transparent; padding-block: 0; }\n\n/* ---------- page grid ---------- */\n.page-grid {\n  display: grid;\n  grid-template-columns: repeat(12, minmax(0, 1fr));\n  column-gap: var(--gutter);\n  padding-inline: var(--edge);\n}\n/* .place takes --from (first column) and --span (how many) */\n.place { grid-column: var(--from, 1) / span var(--span, 12); min-width: 0; }\n.across { grid-column: 1 / -1; min-width: 0; }\n.bleed-start { margin-inline-start: calc(-1 * var(--edge)); }\n.bleed-end { margin-inline-end: calc(-1 * var(--edge)); }\n.sit-low { align-self: end; }\n.stick { position: sticky; top: 48px; align-self: start; }\n.gap-s { margin-top: 16px; }\n.gap-m { margin-top: 32px; }\n.gap-l { margin-top: clamp(48px, 6vw, 88px); }\n\n/* ---------- pressing ---------- */\n:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }\n.button {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-height: 60px;\n  padding: 14px 30px;\n  border: 2px solid transparent;\n  border-radius: var(--radius);\n  background: var(--accent);\n  color: var(--accent-ink);\n  font-size: var(--t-body);\n  font-weight: 650;\n  line-height: 1.2;\n  text-align: center;\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color var(--quick) var(--ease), color var(--quick) var(--ease);\n}\n.ground-paper .button, .ground-chalk .button, .ground-split .button { border-color: var(--accent-ink); }\n.button:hover { background: var(--ink); }\n.ground-paper .button:hover, .ground-chalk .button:hover, .ground-split .button:hover { background: var(--paper-ink); color: var(--accent); }\n.button:active { transform: translateY(2px); }\n.action { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }\n.action > p { flex: 0 1 22em; }\n\n.link {\n  color: inherit;\n  font-weight: 550;\n  text-decoration: underline;\n  text-decoration-color: var(--accent);\n  text-decoration-thickness: .11em;\n  text-underline-offset: .22em;\n  transition: color var(--quick) var(--ease), background-color var(--quick) var(--ease);\n}\n.link:hover { color: var(--accent); }\n.ground-paper .link, .ground-chalk .link, .ground-split .link {\n  text-decoration-color: currentColor;\n  text-decoration-thickness: 2px;\n  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% .34em no-repeat;\n}\n.ground-paper .link:hover, .ground-chalk .link:hover, .ground-split .link:hover { color: var(--accent-ink); background-size: 100% 100%; }\n.link-alone { display: inline-flex; align-items: center; min-height: 48px; }\n\n/* ---------- skip link, header, footer ---------- */\n.skip {\n  position: absolute;\n  inset-block-start: 8px;\n  inset-inline-start: 8px;\n  z-index: 20;\n  padding: 14px 22px;\n  background: var(--accent);\n  color: var(--accent-ink);\n  font-weight: 650;\n  transform: translateY(-200%);\n}\n.skip:focus { transform: none; }\n\n.site-header { position: relative; z-index: 5; color: var(--ink); }\n.site-header__line {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 32px;\n  min-height: var(--header-h);\n  padding-inline: var(--edge);\n}\n.wordmark {\n  display: inline-flex;\n  align-items: center;\n  min-height: 48px;\n  color: var(--ink);\n  font-size: var(--t-lead);\n  font-weight: 800;\n  letter-spacing: -.02em;\n  line-height: 1;\n  text-decoration: none;\n}\n.site-nav { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 40px); list-style: none; }\n.site-nav a:not(.button) {\n  display: inline-flex;\n  align-items: center;\n  min-height: 48px;\n  color: var(--ink);\n  font-weight: 500;\n  text-decoration: none;\n  white-space: nowrap;\n}\n.site-nav a:not(.button):hover,\n.site-nav a:not(.button)[aria-current=\"page\"] {\n  text-decoration: underline;\n  text-decoration-color: var(--accent);\n  text-decoration-thickness: 3px;\n  text-underline-offset: .5em;\n}\n.site-nav .button { min-height: 48px; padding: 8px 20px; white-space: nowrap; }\n.site-nav .button[aria-current=\"page\"] { background: transparent; border-color: var(--accent); color: var(--ink); }\n\n.site-footer { position: relative; z-index: 1; padding-block: clamp(72px, 8vw, 120px) 56px; }\n.site-footer__links { list-style: none; }\n.site-footer__links a { display: inline-flex; align-items: center; min-height: 60px; }\n.site-footer__contact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; }\n\n/* ---------- opening and scene ---------- */\n.opening { min-height: max(620px, calc(100vh - var(--header-h))); min-height: max(620px, calc(100svh - var(--header-h))); }\n.opening__words { position: relative; z-index: 2; padding-top: clamp(16px, 3.4vh, 40px); }\n.opening__copy { max-width: 33em; }\n/* one canvas for #opening and #three-ways; opaque sections later cover it */\n.scene-canvas { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }\n/* finished still, always first; hidden only when the live scene has drawn a frame */\n.scene-still { position: absolute; z-index: 0; inset: calc(-1 * var(--header-h)) 0 0; }\n.scene-still img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 100%; }\n.is-live .scene-still { visibility: hidden; }\n.prism-grip { position: absolute; z-index: 1; touch-action: pan-y; cursor: grab; }\n.prism-grip:active { cursor: grabbing; }\n.live-only { display: none !important; }\n.is-live .live-only { display: flex !important; }\n\n.turn { display: flex; align-items: center; gap: 12px 28px; }\n.turn label { max-width: 17em; line-height: 1.35; }\n.turn input[type=\"range\"] { flex: 1 1 240px; min-width: 0; height: 48px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: grab; }\n.turn input::-webkit-slider-runnable-track { height: 4px; background: var(--ink); }\n.turn input::-moz-range-track { height: 4px; background: var(--ink); }\n.turn input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; margin-top: -20px; border: 2px solid var(--accent-ink); border-radius: var(--radius); background: var(--accent); }\n.turn input::-moz-range-thumb { width: 24px; height: 40px; border: 2px solid var(--accent-ink); border-radius: var(--radius); background: var(--accent); }\n\n/* ---------- words over pictures ---------- */\n.plate { display: inline-block; max-width: 30em; padding: 14px 20px; background: var(--paper); color: var(--paper-ink); }\n.plate--wall { background: var(--canvas); color: var(--ink); }\n\n/* a real sheet of paper lying on a ground */\n.sheet { --fg: var(--paper-ink); --fg-soft: var(--paper-ink-soft); --rule: var(--paper-ink); --focus: var(--paper-ink); padding: clamp(24px, 4vw, 64px); background: var(--paper); color: var(--paper-ink); }\n.gap-mark { font-weight: 700; white-space: nowrap; }\n\n/* ---------- the route: names one side of the line, your decisions the other ---------- */\n.route { position: relative; list-style: none; }\n.route::before {\n  content: \"\";\n  position: absolute;\n  inset-block: 0;\n  inset-inline-start: calc(var(--edge) + (100% - 2 * var(--edge) + var(--gutter)) * 8 / 12 - var(--gutter) / 2 - 3px);\n  border-inline-start: 6px solid var(--fg);\n}\n.route__step { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding-block: clamp(18px, 2vw, 30px); }\n.route__work { grid-column: 1 / span 8; padding-inline-end: 20px; text-align: end; }\n.route__work > p { margin-inline-start: auto; margin-top: 10px; }\n.route__decision { position: relative; grid-column: 9 / span 4; padding: .5em 0 0 28px; }\n.route__decision::before { content: \"\"; position: absolute; inset-block-start: 1.15em; inset-inline-start: calc(var(--gutter) / -2); width: 32px; border-top: 6px solid var(--fg); }\n\n/* a decision as a block of wall colour that runs off the page */\n.decision { --bg: var(--canvas); --fg: var(--ink); --fg-soft: var(--ink-soft); --focus: var(--ink); padding: 32px var(--edge) 40px 32px; background: var(--bg); color: var(--fg); }\n\n/* ---------- ruled lists and tables ---------- */\n.ruled { list-style: none; }\n.ruled > * { padding-block: clamp(24px, 2.6vw, 40px); border-top: 1px solid var(--rule); }\n.ruled > :last-child { border-bottom: 1px solid var(--rule); }\n.ruled__row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: baseline; }\n.jump { list-style: none; }\n.jump a { display: flex; align-items: center; min-height: 64px; }\n\n/* ---------- form ---------- */\n.field { display: grid; gap: 8px; }\n.field + .field { margin-top: 40px; }\n.field label { font-size: var(--t-title); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }\n.field__hint { color: var(--fg-soft); }\n.field input, .field textarea {\n  width: 100%;\n  min-height: 64px;\n  padding: 16px 18px;\n  border: 2px solid var(--fg);\n  border-radius: var(--radius);\n  background: var(--field);\n  color: var(--paper-ink);\n  font-size: var(--t-lead);\n  line-height: 1.4;\n}\n.field textarea { min-height: 260px; resize: vertical; }\n.field input:focus-visible, .field textarea:focus-visible { outline-offset: 2px; }\n.field [aria-invalid=\"true\"] { border-color: var(--fault); border-width: 4px; padding: 14px 16px; }\n.field__fault { padding-inline-start: 14px; border-inline-start: 6px solid var(--fault); color: var(--fault); font-weight: 600; }\n\n/* ---------- phone: its own composition ---------- */\n@media (max-width: 799px) {\n  :root {\n    --gutter: 16px;\n    --header-h: 104px;\n    --t-hero: clamp(2rem, 10.6vw, 4.75rem);\n  }\n  .place { grid-column: 1 / -1; }\n  .stick { position: static; }\n\n  /* row one: name and action; row two: the other pages, always visible */\n  .site-header__line { display: block; padding-top: 4px; }\n  .site-header__line nav { display: block; }\n  .site-nav { justify-content: space-between; gap: 8px; }\n  .site-nav a { font-size: 1rem; }\n  .site-nav a:not(.button) { min-width: 44px; }\n  .site-nav__action { position: absolute; inset-block-start: 4px; inset-inline-end: var(--edge); }\n  .site-nav .button { padding-inline: 14px; }\n\n  .opening { min-height: 0; }\n  .opening__words { padding-top: 8px; }\n  .opening__words .button { width: 100%; min-height: 52px; }\n  .scene-still { position: relative; inset: auto; }\n  .turn { flex-wrap: wrap; }\n  .turn label { max-width: none; flex-basis: 100%; }\n\n  .route::before { inset-inline-start: var(--edge); }\n  .route__step { padding-inline-start: 26px; }\n  .route__work, .route__decision { grid-column: 1 / -1; text-align: start; padding-inline: 0; }\n  .route__work > p { margin-inline-start: 0; }\n  .route__decision { margin-top: 12px; padding: 14px var(--edge) 16px 26px; margin-inline: -26px calc(-1 * var(--edge)); background: var(--canvas); color: var(--ink); }\n  .route__decision::before { display: none; }\n\n  .decision { margin-inline: calc(-1 * var(--edge)); padding: 28px var(--edge) 32px; }\n  .ruled__row { display: block; }\n  .ruled__row > * + * { margin-top: 12px; }\n  .ground-split { background: var(--paper); }\n  .limit { margin-inline: calc(-1 * var(--edge)); padding: 24px var(--edge) 28px; background: var(--chalk); }\n  .action .button { width: 100%; }\n  .action > p { flex-basis: 100%; }\n  .field textarea { min-height: 220px; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }\n  .scene-canvas { display: none; }\n}\n@media (forced-colors: active) {\n  .button, .plate, .sheet, .decision, .route__decision { border: 2px solid CanvasText; }\n  .link { background: none !important; }\n  .turn input::-webkit-slider-runnable-track { background: CanvasText; }\n}\n/* ---------- shared by the lower pages ---------- */\n#agents-decide, #promises { padding-top: clamp(16px, 3.4vw, 52px); }\n.stack-text > * + * { margin-top: 1.1em; }\n\n/* ---------- home: the light leaves the bench ---------- */\n.tw-light { position: absolute; top: 0; right: 0; width: 42%; height: auto; pointer-events: none; }\n.tw-words { position: relative; }\n#where-it-stands .stack-text .type-lead { line-height: 1.4; }\n.worry-q { font-size: inherit; font-weight: inherit; line-height: inherit; }\n.worry-q a { display: inline-block; min-height: 48px; padding-block: 9px; font-weight: 600; }\n.worries-list { grid-column: 1 / -1; min-width: 0; }\n\n/* ---------- how it works ---------- */\n.ad-title { display: grid; grid-template-columns: subgrid; font-size: clamp(3rem, min(7.8vw, 13.4vh), 8.75rem); margin-inline-start: 0; }\n.ad-title > span { position: relative; text-wrap: balance; }\n/* the same heavy bar that reaches a decision on the route */\n.ad-you::before { content: \"\"; position: absolute; top: calc(.5em - 3px); right: calc(100% + 22px); width: 100vw; border-top: 6px solid var(--fg); }\n.ad-more { margin-top: clamp(24px, 3vw, 44px); }\n\n.steps { list-style: none; margin-top: clamp(64px, 7vw, 104px); }\n.steps > li + li { margin-top: clamp(80px, 8vw, 120px); }\n.steps .lead-text { margin-top: 22px; }\n.steps .decision p + p { margin-top: 10px; }\n\n.pf-gaps > * + * { margin-top: 32px; }\n.pf-figure svg { width: 100%; height: auto; max-width: none; }\n\n#the-name { padding-top: 0; }\n.nm-stage { position: relative; }\n.nm-figure { position: relative; }\n.nm-figure svg { width: 100%; height: auto; }\n.nm-label { position: absolute; line-height: 1.35; }\n\n#your-turn { padding-block: 112px; }\n\n/* ---------- what it checks ---------- */\n.jump .link { line-height: 1.15; }\n.answers > div { margin-top: clamp(80px, 7.8vw, 112px); }\n.answers p { margin-top: 24px; }\n.answers strong, .field-help strong { font-weight: 700; }\n\n.mf-page { padding-bottom: clamp(96px, 10vw, 150px); }\n.mf-contact { margin-top: 12px; font-size: clamp(1.9rem, 8vw, 8rem); font-weight: 700; line-height: 1.02; letter-spacing: -.045em; }\n.mf-contact span { display: block; }\n.mf-list { position: relative; z-index: 1; border: 2px solid var(--paper-ink); }\n.mf-list p + p { margin-top: 10px; }\n\n.cannot { list-style: none; }\n.cannot > li + li { margin-top: 80px; }\n.cannot p { margin-top: 20px; padding-inline-start: calc((100% + var(--gutter)) / 8); }\n\n/* ---------- write your brief ---------- */\n#before-you-start { z-index: 2; padding-block: 40px 88px; }\n#before-you-start h1 span { display: block; }\n.by-notice > * + * { margin-top: 16px; }\n.brief-form { display: grid; grid-template-columns: subgrid; margin-top: clamp(40px, 4.5vw, 64px); }\n.brief-form .field { align-content: start; }\n.field-help > * + * { margin-top: 14px; }\n.brief-form .action { margin-top: 32px; }\n#nothing-sent { padding-block: 88px; }\n#nothing-sent:focus { outline: none; }\n.ns-status { min-height: 5.2em; margin-top: 16px; font-weight: 600; }\n.ns-text { width: 100%; min-height: 200px; margin-bottom: 20px; padding: 16px 18px; border: 2px solid var(--fg); border-radius: var(--radius); background: var(--field); color: var(--paper-ink); }\n\n/* ---------- computer ---------- */\n@media (min-width: 800px) {\n  .tw-more { margin-top: clamp(56px, 6vw, 88px); }\n\n  .ws-title, .ws-copy { grid-row: 1; }\n\n  .steps h3 { grid-row: 1; }\n  .steps .lead-text { grid-row: 2; }\n  .steps .decision { grid-row: 1 / span 2; align-self: start; margin-inline-end: calc(-1 * var(--edge)); }\n  .steps .decision--first { min-height: 300px; padding: 44px var(--edge) 56px 44px; }\n  .steps .decision--first p + p { max-width: 26em; font-size: var(--t-lead); line-height: 1.38; }\n\n  .pf-figure { margin-inline-end: calc(-1 * var(--edge)); align-self: center; }\n  .pf-figure svg { min-height: 560px; }\n\n  .nm-title { position: absolute; z-index: 1; top: 5.4vw; left: var(--edge); width: 38vw; }\n  .nm-tall { display: none; }\n  .nm-label--white { left: 17.4%; top: 74.5%; }\n  .nm-label--base { left: 53.9%; top: 75.6%; transform: translateX(-50%); }\n  .nm-label--red { left: 77%; bottom: 48.5%; }\n  .nm-label--violet { right: 6.9%; top: 87%; }\n  .nm-label { white-space: nowrap; }\n  .nm-copy { margin-top: clamp(32px, 4vw, 64px); }\n\n  .pr-grid { grid-template-rows: auto auto 1fr; }\n  .pr-grid > h1 { grid-row: 1; }\n  .pr-grid > h2 { grid-row: 2; margin-top: 32px; }\n  .pr-grid > .pr-action { grid-row: 3; margin-top: 28px; }\n  .pr-grid > nav { grid-row: 1 / span 3; }\n\n  .answers h3 { grid-row: 1; }\n  .answers p { grid-row: 2; }\n\n  .mf-page { grid-row: 3; margin-top: 72px; }\n  .mf-list { grid-row: 4; margin-top: -72px; }\n  .mf-close { grid-row: 4; margin-top: 48px; }\n\n  .sf-grid > .button { grid-row: 2 / span 2; justify-self: start; align-self: start; }\n  .sf-grid > .button, .sf-first { margin-top: 64px; }\n  .sf-first { grid-row: 2; }\n  .sf-last { grid-row: 3; margin-top: 20px; }\n\n  .by-notice { margin-bottom: -136px; align-self: start; padding: 40px; }\n  .field--business { grid-column: 1 / -1; grid-template-columns: subgrid; grid-template-rows: auto auto 1fr auto; column-gap: var(--gutter); }\n  .field--business > label, .field--business > .field__hint, .field--business > textarea, .field--business > .field__fault { grid-column: 1 / span 7; }\n  .field--business > .field-help { grid-column: 9 / span 4; grid-row: 1 / span 4; }\n  .field--business > textarea { grid-row: 3; height: 100%; }\n  .field--business > .field__fault { grid-row: 4; }\n\n  .ns-grid > p { margin-top: 32px; }\n  .ns-first, .ns-copy { grid-row: 2; }\n  .ns-copy { margin-top: 32px; }\n  .ns-grid > .ns-rest, .ns-grid > .ns-contact { grid-row: 3; margin-top: 16px; }\n}\n\n/* ---------- phone ---------- */\n@media (max-width: 799px) {\n  #three-ways { padding-top: 60vw; }\n  .tw-light { width: 72%; }\n  .tw-more { margin-top: 32px; }\n  .tw-more + .tw-more { margin-top: 24px; }\n  .route-link { margin-top: 24px; }\n  .worries-list { margin-top: 40px; }\n  .ws-copy { margin-top: 36px; }\n\n  .ad-you { margin: 20px 0 0 32px; }\n  .ad-you::before { right: calc(100% + 10px); }\n  .steps .decision { margin-top: 28px; }\n\n  .pf-figure { margin: 36px calc(-1 * var(--edge)); }\n  .pf-figure svg { aspect-ratio: 4 / 3; }\n\n  #the-name { padding-top: var(--section); }\n  .nm-title { padding-inline: var(--edge); margin-bottom: 36px; }\n  .nm-wide { display: none; }\n  .nm-label--white { left: 20px; bottom: 73.7%; width: 4.4em; }\n  .nm-label--base { left: 15.4%; top: 57%; }\n  .nm-label--red { left: 64%; bottom: 56.6%; width: 34%; }\n  .nm-label--violet { left: 28%; top: 76.3%; white-space: nowrap; }\n  .nm-copy { margin-top: 24px; }\n\n  #your-turn { padding-block: var(--section); }\n  .yt-copy { margin-top: 32px; }\n\n  .pr-grid > h2 { margin-top: 24px; }\n  .pr-grid > nav { margin-top: 28px; }\n  .pr-grid > .pr-action { margin-top: 28px; }\n\n  .answers .limit { margin-top: 24px; }\n  .mf-intro { margin-top: 24px; }\n  .mf-page { margin: 40px calc(-1 * var(--edge)) 0; padding: 28px 24px 72px; }\n  .mf-contact { font-size: 10vw; }\n  .mf-list { margin: -24px 0 0 40px; }\n  .mf-close { margin-top: 36px; }\n\n  .cannot { margin-top: 40px; }\n  .cannot > li + li { margin-top: 56px; }\n  .cannot h3 { font-size: var(--t-title); line-height: 1.12; letter-spacing: -.022em; }\n  .cannot p { margin-top: 12px; padding: 0; }\n\n  .sf-first { margin-top: 28px; }\n  .sf-grid > .button { margin-top: 28px; }\n  .sf-last { margin-top: 20px; }\n\n  #before-you-start { padding-block: 16px 56px; }\n  .by-notice { --fg: var(--ink); --focus: var(--ink); margin-top: 28px; padding: 0; background: none; color: var(--ink); }\n  #your-brief { padding-top: 56px; }\n  .field-help { margin-block: 12px 16px; }\n  .brief-form .action { flex-direction: column-reverse; align-items: stretch; }\n  .brief-form .action > p { flex: none; }\n\n  .ns-grid > p, .ns-copy { margin-top: 28px; }\n  .ns-copy .button { width: 100%; }\n  .ns-status { min-height: 3.2em; }\n  .ns-grid > .ns-rest { margin-top: 8px; }\n}\n@media (forced-colors: active) {\n  .nm-label { background: Canvas; }\n}\n#opening { margin-top: calc(-1 * var(--header-h)); min-height: 0; padding-block: 0; background: var(--canvas); color: var(--ink); overflow: visible; }\n#opening .op-defs { position: absolute; }\n#opening .op-stage { position: relative; }\n#opening .op-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }\n\n/* first screen: a finished picture before any script */\n#opening .op-first { position: relative; min-height: 640px; min-height: max(640px, 100svh); overflow: hidden; overflow: clip; }\n#opening .op-words { position: relative; z-index: 2; padding: calc(var(--header-h) + clamp(12px, 2.8vh, 36px)) var(--edge) 0; }\n#opening .op-words h1 span { display: block; }\n#opening .op-second { margin-top: clamp(12px, 2vh, 22px); font-size: var(--t-lead); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; }\n#opening .op-copy { max-width: min(31em, 43vw); margin-top: 10px; }\n#opening .op-action { display: flex; align-items: center; gap: 12px 22px; margin-top: clamp(14px, 2.4vh, 26px); }\n#opening .op-action p { max-width: 9.5em; line-height: 1.35; }\n\n#opening .op-still { position: absolute; inset: 0; z-index: 0; }\n#opening .op-still svg { width: 100%; height: 100%; max-width: none; overflow: visible; }\n#opening .op-still .op-tall { display: none; }\n\n#opening .op-tools { position: absolute; z-index: 3; bottom: 6px; left: 50%; right: calc(var(--edge) + 170px); }\n#opening .op-tools label { flex: 0 1 15em; font-size: 1rem; line-height: 1.3; }\n#opening .op-tools input { flex-basis: 160px; }\n#opening .op-skip { position: absolute; z-index: 4; right: var(--edge); bottom: 6px; align-items: center; min-height: 48px; white-space: nowrap; }\n\n/* without the ride: every word below the picture, each with its own page */\n#opening .op-more { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 80px var(--gutter); padding: 64px var(--edge) 104px; background: var(--surface); }\n#opening .op-stop--light { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; }\n#opening .op-stop--light .type-title { grid-column: 1 / span 7; }\n#opening .op-caption { grid-column: 9 / -1; max-width: 30em; }\n#opening .op-page { width: 100%; height: auto; }\n#opening .op-stop--c, #opening .op-stop--b { display: grid; gap: 24px; align-content: start; }\n#opening .op-stop--c { grid-column: 1 / span 4; }\n#opening .op-stop--b { grid-column: 5 / span 8; }\n#opening .op-stop--a { grid-column: 1 / -1; grid-row: 3; display: grid; grid-template-columns: subgrid; }\n#opening .op-stop--a .op-page { grid-column: 1 / span 4; }\n#opening .op-stop--a .type-title { grid-column: 5 / -1; font-size: var(--t-heading); font-weight: 700; line-height: 1; letter-spacing: -.035em; }\n#opening .op-note { grid-column: 5 / -1; grid-row: 3; align-self: end; }\n\n/* the ride: a tall section and a sticky stage, set by the script */\n#opening.op-on { --stage: max(640px, 100svh); height: calc(var(--stage) + 400svh); }\n#opening.op-on .op-stage { position: sticky; top: min(0px, calc(100svh - var(--stage))); height: var(--stage); overflow: hidden; overflow: clip; }\n#opening.op-on .op-first { position: absolute; inset: 0; min-height: 0; }\n#opening.op-on .op-more { position: absolute; inset: 0; z-index: 2; display: block; padding: 0; background: none; pointer-events: none; }\n#opening.op-on .op-page { display: none; }\n#opening.op-on .op-stop { position: absolute; left: var(--edge); right: var(--edge); bottom: 0; display: block; height: 30svh; opacity: 0; }\n#opening.op-on .op-stop .type-title { max-width: 23em; font-size: var(--t-title); font-weight: 600; line-height: 1.12; letter-spacing: -.022em; }\n#opening.op-on .op-caption { margin-top: 12px; }\n#opening.op-on .op-note { position: absolute; left: var(--edge); bottom: 16px; max-width: calc(100% - 2 * var(--edge) - 160px); opacity: 0; }\n#opening.op-seen .op-canvas { opacity: 1; transition: opacity .5s ease-out; }\n#opening.op-seen .op-still { opacity: 0; visibility: hidden; transition: opacity .5s ease-out .2s, visibility 0s .7s; }\n\n/* low windows: the headline gives way so that the beam never meets the words */\n@media (min-width: 800px) and (max-height: 780px) {\n  #opening .op-words h1 { font-size: clamp(2.5rem, min(5.4vw, 9.2vh), 5rem); }\n}\n/* small computers and tablets: the picture steps back from the words */\n@media (min-width: 800px) and (max-width: 1100px) {\n  #opening .op-still .op-wide { position: absolute; right: 0; bottom: 0; width: 88%; }\n}\n@media (min-width: 800px) and (max-aspect-ratio: 1/1) {\n  #opening .op-first { min-height: 100vw; }\n}\n\n@media (max-width: 799px) {\n  #opening .op-first { min-height: 0; }\n  #opening .op-words { padding-top: calc(var(--header-h) + 8px); }\n  #opening .op-second { margin-top: 12px; }\n  #opening .op-copy { max-width: 34em; margin-top: 6px; line-height: 1.5; }\n  #opening .op-action { flex-wrap: wrap; gap: 8px; margin-top: 14px; }\n  #opening .op-action .button { width: 100%; min-height: 52px; }\n  #opening .op-action p { max-width: none; }\n  #opening .op-still { position: relative; inset: auto; margin-top: 12px; }\n  #opening .op-still .op-wide { display: none; }\n  #opening .op-still .op-tall { display: block; height: auto; }\n\n  #opening .op-tools { left: var(--edge); right: var(--edge); bottom: 8px; gap: 2px; }\n  #opening .op-tools label { flex: 0 0 100%; }\n  #opening .op-tools input { flex: 0 0 calc(100% - 140px); }\n  #opening .op-skip { bottom: 8px; font-size: 1rem; }\n\n  #opening .op-more { display: block; padding: 40px var(--edge) 72px; }\n  #opening .op-stop--light, #opening .op-stop--a { display: block; }\n  #opening .op-caption { margin-top: 14px; }\n  #opening .op-stop + .op-stop { margin-top: 56px; }\n  #opening .op-stop--c { width: 82%; margin-inline-start: auto; }\n  #opening .op-stop--b .op-page { width: calc(100% + 2 * var(--edge)); margin-inline: calc(-1 * var(--edge)); }\n  #opening .op-stop--a .op-page { width: 82%; margin-bottom: 24px; }\n  #opening .op-note { margin-top: 32px; }\n\n  /* a shorter ride: three quarters of a screen for each step */\n  #opening.op-on { --stage: max(850px, 100svh); height: calc(var(--stage) + 300svh); }\n  #opening.op-on .op-still { position: absolute; left: 0; right: 0; bottom: calc(134px - 8.06vw); margin: 0; }\n  #opening.op-on .op-stop { width: auto; height: 37svh; margin: 0; }\n  #opening.op-on .op-caption { font-size: 1rem; line-height: 1.4; }\n  #opening.op-on .op-note { margin: 0; bottom: 12px; font-size: 1rem; line-height: 1.3; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  #opening .op-canvas { display: none; }\n}\n@media (forced-colors: active) {\n  #opening .op-words, #opening .op-stop, #opening .op-note, #opening .op-tools label { background: Canvas; }\n}\n/* 1. Route: a pale line that is inked as far as the visitor has read. Words never change. */\n.mv-route::before { opacity: .22; }\n.mv-route::after {\n  content: \"\";\n  position: absolute;\n  inset-block: 0;\n  inset-inline-start: calc(var(--edge) + (100% - 2 * var(--edge) + var(--gutter)) * 8 / 12 - var(--gutter) / 2 - 3px);\n  border-inline-start: 6px solid var(--fg);\n  transform: scaleY(var(--mv-ink, 0));\n  transform-origin: 50% 0;\n  transition: transform 460ms cubic-bezier(.3, .6, .2, 1);\n  pointer-events: none;\n}\n.mv-route .route__decision::before {\n  transform: scaleX(0);\n  transform-origin: 0 50%;\n  transition: transform 220ms cubic-bezier(.2, .8, .2, 1) 200ms;\n}\n.mv-route .mv-read .route__decision::before { transform: none; }\n@media (max-width: 799px) {\n  .mv-route::after { inset-inline-start: var(--edge); }\n}\n\n/* 2. Bend: the whole drawing is shown at rest; a choice only quiets the rest of it. */\n.mv-bend [data-part=\"spectrum\"],\n.mv-bend [data-part=\"ray\"] { transition: opacity 200ms ease-out; }\n.mv-bend[data-traced] [data-part=\"spectrum\"],\n.mv-bend .mv-dim { opacity: .22; }\n.mv-label {\n  min-width: 44px;\n  min-height: 44px;\n  margin: 0;\n  padding: 8px 0;\n  border: 0;\n  background: none;\n  color: inherit;\n  font: inherit;\n  text-align: start;\n  text-decoration: underline;\n  text-decoration-color: var(--accent);\n  text-decoration-thickness: 2px;\n  text-underline-offset: .3em;\n  cursor: pointer;\n}\n.mv-label:hover { color: var(--accent); }\n.mv-label:active { transform: translateY(2px); }\n.mv-label[aria-pressed=\"true\"] { font-weight: 700; text-decoration-thickness: 5px; }\n\n/* 3. Worry: a short bar runs in from the page edge to the question that was asked for. */\n[data-move=\"worry\"] [data-part=\"question\"] { position: relative; }\n[data-move=\"worry\"]:target [data-part=\"question\"]::before {\n  content: \"\";\n  position: absolute;\n  inset-block-start: calc(.5em - 3px);\n  inset-inline-start: calc(-1 * var(--edge));\n  width: calc(var(--edge) - 10px);\n  border-top: 6px solid var(--fg);\n  transform-origin: 0 50%;\n  animation: mv-point 240ms cubic-bezier(.2, .8, .2, 1);\n}\n@keyframes mv-point { from { transform: scaleX(0); } }\n\n@media (prefers-reduced-motion: reduce) {\n  .mv-route::before { opacity: 1; }\n  .mv-route::after { display: none; }\n  .mv-route .route__decision::before { transform: none; transition: none; }\n  .mv-bend [data-part=\"spectrum\"],\n  .mv-bend [data-part=\"ray\"] { transition: none; }\n  .mv-label:active { transform: none; }\n  [data-move=\"worry\"]:target [data-part=\"question\"]::before { animation: none; }\n}\n@media print {\n  .mv-route::before { opacity: 1; }\n  .mv-route::after { display: none; }\n  .mv-route .route__decision::before { transform: none; }\n}",
+  "idea": "It is the site where one white beam goes through a block of glass, and three sheets of paper catch its colours and turn into three different web pages.",
+  "notes": [
+   "Not tested in a browser. Check all four pages at 320, 390, 768, 1024, 1366, 1440 and 1920 px, and the live prism on an ordinary office PC, before anyone approves the site.",
+   "[contact email] is still missing. It shows in the footer, on Write your brief (twice) and as the real example on What it checks. When the address arrives, that example needs a different gap.",
+   "The brief form checks its fields and lets visitors copy their answers, but sends and stores nothing. When it is connected, the brief page headline, its notice, its result message and the form notes on the other pages must be rewritten together.",
+   "One caption in the opening is not in the approved words: 'Real glass spreads the colours less than this. We widened them so you can see them.' Please approve or replace it.",
+   "On Home, the check step was split across the line, so it now reads 'Faults are sent back for repair.' and 'Then you decide whether to approve.' Please confirm this small change.",
+   "The three directions in the opening, and the chair page on the paper stack in How it works, are drawn illustrations. Replace them with a real set made from one brief when you have one.",
+   "Please confirm that no price is set yet. Home says there is no price on this site.",
+   "Decide what happens to someone who writes a brief: a reply, a waiting list or a trial. The site promises none of these.",
+   "If PRISMIQ has any check against copied layouts, tell us exactly what it does. The site now says that none is promised.",
+   "In the prism drawing on How it works, the computer version has the beam rising and the phone version has it level, so the colours can fall down a narrow screen. Both follow the law of refraction, with the colour spread widened to be visible."
+  ],
+  "pages": [
+   {
+    "main": "<section class=\"section ground-scene opening\" id=\"opening\" aria-labelledby=\"opening-title\">\n  <div class=\"op-stage\">\n\n    <svg class=\"op-defs\" width=\"0\" height=\"0\" aria-hidden=\"true\" focusable=\"false\">\n      <defs>\n        <radialGradient id=\"op-wall\" gradientUnits=\"userSpaceOnUse\" cx=\"-160\" cy=\"-400\" r=\"680\"><stop offset=\"0\" stop-color=\"#2D6353\"/><stop offset=\"1\" stop-color=\"#1E4D40\"/></radialGradient>\n        <linearGradient id=\"op-brass\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#EBCB86\"/><stop offset=\".16\" stop-color=\"#B98D45\"/><stop offset=\".7\" stop-color=\"#8A6429\"/><stop offset=\"1\" stop-color=\"#523812\"/></linearGradient>\n        <linearGradient id=\"op-g-core\" gradientUnits=\"userSpaceOnUse\" x1=\"-90\" y1=\"-190\" x2=\"110\" y2=\"-60\"><stop offset=\"0\" stop-color=\"#4C8A78\"/><stop offset=\".45\" stop-color=\"#2A6050\"/><stop offset=\"1\" stop-color=\"#153B31\"/></linearGradient>\n        <linearGradient id=\"op-g-left\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"-296\" x2=\"-144\" y2=\"-36\"><stop offset=\"0\" stop-color=\"#F6FCF8\"/><stop offset=\".34\" stop-color=\"#C4E2D6\"/><stop offset=\".62\" stop-color=\"#6BA491\"/><stop offset=\"1\" stop-color=\"#2C6353\"/></linearGradient>\n        <linearGradient id=\"op-g-right\" gradientUnits=\"userSpaceOnUse\" x1=\"15\" y1=\"-280\" x2=\"146\" y2=\"-43\"><stop offset=\"0\" stop-color=\"#E3F4EB\"/><stop offset=\".2\" stop-color=\"#78AE9C\"/><stop offset=\".42\" stop-color=\"#0F3128\"/><stop offset=\".66\" stop-color=\"#143C31\"/><stop offset=\".8\" stop-color=\"#A5D0C0\"/><stop offset=\"1\" stop-color=\"#1B4639\"/></linearGradient>\n        <linearGradient id=\"op-g-base\" gradientUnits=\"userSpaceOnUse\" x1=\"-120\" y1=\"0\" x2=\"164\" y2=\"0\"><stop offset=\"0\" stop-color=\"#E9CB89\"/><stop offset=\".35\" stop-color=\"#8D6A2E\"/><stop offset=\".62\" stop-color=\"#F6E6B9\"/><stop offset=\".72\" stop-color=\"#9A7433\"/><stop offset=\"1\" stop-color=\"#4A3512\"/></linearGradient>\n        <linearGradient id=\"op-g-sheen\" gradientUnits=\"userSpaceOnUse\" x1=\"-60\" y1=\"-70\" x2=\"10\" y2=\"-230\"><stop offset=\"0\" stop-color=\"#fff\" stop-opacity=\"0\"/><stop offset=\"1\" stop-color=\"#fff\" stop-opacity=\".3\"/></linearGradient>\n        <filter id=\"op-soft\" x=\"-20%\" y=\"-20%\" width=\"140%\" height=\"140%\"><feGaussianBlur stdDeviation=\"1.2\"/></filter>\n        <filter id=\"op-shade\" x=\"-30%\" y=\"-150%\" width=\"160%\" height=\"400%\"><feGaussianBlur stdDeviation=\"6\"/></filter>\n        <clipPath id=\"op-clip-a\"><path d=\"M208-264 380-260V0L208-4z\"/></clipPath>\n        <clipPath id=\"op-clip-b\"><path d=\"M256-108 426-103.300V2.700L256-2z\"/></clipPath>\n        <clipPath id=\"op-clip-c\"><path d=\"M168-114 259-111V4L168 1z\"/></clipPath>\n        <clipPath id=\"op-clip-pa\"><path d=\"M160-244 319-240.400V-.4L160-4z\"/></clipPath>\n        <clipPath id=\"op-clip-pb\"><path d=\"M240-78 361-74.600V1.400L240-2z\"/></clipPath>\n        <clipPath id=\"op-clip-pc\"><path d=\"M172-89 243-86.800V3.200L172 1z\"/></clipPath>\n\n        <symbol id=\"op-page-a\" viewBox=\"0 0 400 600\" preserveAspectRatio=\"none\">\n          <rect width=\"400\" height=\"600\" fill=\"#FBF8F0\"/>\n          <path d=\"M134 108C134 58 44 58 44 122C44 196 134 178 134 262C134 330 40 330 40 272\" fill=\"none\" stroke=\"#16150F\" stroke-width=\"48\"/>\n          <path d=\"M174 48h48v289h-48zM236 48h148v48h-50v241h-48V96h-50z\" fill=\"#16150F\"/>\n          <path d=\"M20 404h360\" stroke=\"#16150F\" stroke-width=\"3\"/>\n          <path d=\"M318 436h10v64h42v64h-9v-52h-33v52h-10z\" fill=\"#16150F\"/>\n        </symbol>\n\n        <symbol id=\"op-page-b\" viewBox=\"0 0 640 400\" preserveAspectRatio=\"none\">\n          <rect width=\"640\" height=\"400\" fill=\"#B9583A\"/>\n          <rect y=\"292\" width=\"640\" height=\"108\" fill=\"#7C3524\"/>\n          <path d=\"M70 40h150l70 190H140z\" fill=\"#E9A46F\"/>\n          <path d=\"M140 40h9l70 190h-9zM104 130h149l3 9H107z\" fill=\"#B9583A\"/>\n          <path d=\"M412 338l160 26-10 10-170-26z\" fill=\"#4E1E14\" opacity=\".7\"/>\n          <path d=\"M402 150h12l4 176h-11zM468 236h10l5 90h-10z\" fill=\"#3A1A12\"/>\n          <path d=\"M380 142h13l6 206h-13zM478 242h13l5 106h-13z\" fill=\"#F3D9A8\"/>\n          <path d=\"M380 236l106-5 8 15-108 6z\" fill=\"#FFE9BE\"/>\n          <path d=\"M382 150l28-3 1 26-28 3zM384 190l28-3 1 14-28 3z\" fill=\"#F3D9A8\"/>\n          <text x=\"36\" y=\"366\" fill=\"#FFF3DC\" font-family=\"Georgia, 'Times New Roman', serif\" font-style=\"italic\" font-size=\"30\">A place by the window</text>\n        </symbol>\n\n        <symbol id=\"op-page-c\" viewBox=\"0 0 400 500\" preserveAspectRatio=\"none\">\n          <rect width=\"400\" height=\"500\" fill=\"#E3E7E6\"/>\n          <ellipse cx=\"205\" cy=\"380\" rx=\"132\" ry=\"36\" fill=\"#CBD2D1\"/>\n          <ellipse cx=\"205\" cy=\"380\" rx=\"150\" ry=\"46\" fill=\"none\" stroke=\"#26343A\" stroke-width=\"2\" stroke-dasharray=\"560 80\"/>\n          <path d=\"M340 352l20 8-16 14z\" fill=\"#26343A\"/>\n          <path d=\"M205 262h10v72h-10z\" fill=\"#1D3D4A\"/>\n          <path d=\"M130 124l10-4v240h-10zM200 98l10-4v130h-10z\" fill=\"#2F6073\"/>\n          <path d=\"M130 124l80-30v30l-80 30zM140 178l60-23v18l-60 23z\" fill=\"#5C92A5\"/>\n          <path d=\"M130 250l80-30 70 30-80 35z\" fill=\"#8FBBC9\"/>\n          <path d=\"M130 250l70 35v15l-70-35z\" fill=\"#2F6073\"/><path d=\"M200 285l80-35v15l-80 35z\" fill=\"#1D3D4A\"/>\n          <path d=\"M194 298h7v102h-7zM269 266h5v96h-5z\" fill=\"#2F6073\"/><path d=\"M201 298h7v98h-7zM274 264h6v96h-6z\" fill=\"#1D3D4A\"/>\n          <path d=\"M214 110h82M262 250l50-40h22M280 330h54\" fill=\"none\" stroke=\"#26343A\" stroke-width=\"1.5\"/>\n          <g fill=\"#26343A\" font-family=\"Consolas, 'Courier New', monospace\" font-size=\"19\"><text x=\"302\" y=\"116\">Back</text><text x=\"340\" y=\"216\">Seat</text><text x=\"340\" y=\"336\">Leg</text><text x=\"28\" y=\"50\" font-size=\"26\">Turn it round</text></g>\n          <path d=\"M28 66h344\" stroke=\"#26343A\" stroke-width=\"1.5\"/>\n        </symbol>\n\n        <g id=\"op-fan\">\n          <path d=\"M69-174 440-91V-69L69-172.700z\" fill=\"#E03A2A\"/>\n          <path d=\"M69-172.700 440-69V-47L69-171.300z\" fill=\"#F0812B\"/>\n          <path d=\"M69-171.300 440-47V-25L69-170z\" fill=\"#F2D24A\"/>\n          <path d=\"M69-170 440-25V-3L69-168.700z\" fill=\"#3FA65C\"/>\n          <path d=\"M69-168.700 440-3V19L69-167.300z\" fill=\"#2F78C4\"/>\n          <path d=\"M69-167.300 440 19V41L69-166z\" fill=\"#6A45AC\"/>\n        </g>\n\n        <g id=\"op-ground\">\n          <rect x=\"-3000\" y=\"-3000\" width=\"6000\" height=\"2986\" fill=\"url(#op-wall)\"/>\n          <rect x=\"-3000\" y=\"-14\" width=\"6000\" height=\"34\" fill=\"#2E6455\"/>\n          <rect x=\"-3000\" y=\"20\" width=\"6000\" height=\"900\" fill=\"#173D33\"/>\n          <path d=\"M-3000 20H3000\" stroke=\"#6C9A8A\" stroke-width=\"1.4\"/>\n          <ellipse cx=\"40\" cy=\"5\" rx=\"170\" ry=\"9\" fill=\"#0B241D\" opacity=\".8\" filter=\"url(#op-shade)\"/>\n          <path d=\"M52 12l96-9 8 3-94 11z\" fill=\"#FBF3D3\" opacity=\".9\" filter=\"url(#op-soft)\"/>\n        </g>\n\n        <g id=\"op-lamp\">\n          <ellipse cx=\"-488\" cy=\"5\" rx=\"90\" ry=\"7\" fill=\"#0B241D\" opacity=\".6\" filter=\"url(#op-shade)\"/>\n          <path d=\"M-430-37-69-175v10L-430-27z\" fill=\"#FFFCEF\" opacity=\".32\" filter=\"url(#op-shade)\"/>\n          <path d=\"M-430-34.600-69-172.800v5.600L-430-29.400z\" fill=\"#FFFCEF\"/>\n          <rect x=\"-560\" y=\"-76\" width=\"122\" height=\"80\" fill=\"url(#op-brass)\"/>\n          <path d=\"M-572-85h122l12 9h-122z\" fill=\"#F0D597\"/>\n          <rect x=\"-440\" y=\"-46\" width=\"10\" height=\"28\" fill=\"url(#op-brass)\"/>\n          <rect x=\"-432\" y=\"-37\" width=\"4\" height=\"10\" fill=\"#FFFDF2\"/>\n        </g>\n\n        <g id=\"op-prism\">\n          <path d=\"M-42-31-16-25V6L-42 1z\" fill=\"#D9B063\"/><path d=\"M-16-25h58V6h-58z\" fill=\"#8A6429\"/>\n          <path d=\"M-170-42H126L170-30H-126z\" fill=\"#C89D54\"/>\n          <path d=\"M-170-42-126-30v7l-44-12z\" fill=\"#F0D597\"/>\n          <path d=\"M-126-30h296v7h-296z\" fill=\"url(#op-brass)\"/>\n\n          <path d=\"M-164-41-21-300 21-291-123-32z\" fill=\"url(#op-g-left)\"/>\n          <path d=\"M-152-47-24-280-9-277-137-43z\" fill=\"#fff\" opacity=\".34\"/>\n          <path d=\"M9-270-111-54H128z\" fill=\"url(#op-g-core)\"/>\n          <path d=\"M-74-62-1-194 24-240 47-198-28-62z\" fill=\"url(#op-g-sheen)\"/>\n          <path d=\"M21-291 9-270 128-54 164-32z\" fill=\"url(#op-g-right)\"/>\n          <path d=\"M-123-32-111-54H128L164-32z\" fill=\"url(#op-g-base)\"/>\n          <path d=\"M9-270 128-54M-111-54H128\" fill=\"none\" stroke=\"#E9F6EF\" stroke-width=\"1.300\" opacity=\".75\"/>\n          <path d=\"M128-54 164-32\" stroke=\"#0E2D25\" stroke-width=\"1.200\" opacity=\".7\"/>\n\n          <path d=\"M-123-32 21-291V-281L-113-37.500z\" fill=\"#fff\" opacity=\".94\"/>\n          <path d=\"M21-291 164-32 154-37.500 21-281z\" fill=\"#BFE0D3\" opacity=\".72\"/>\n          <path d=\"M-123-32H164L154-37.500H-113z\" fill=\"#FFF0C6\" opacity=\".85\"/>\n          <path d=\"M-164-41-21-300 21-291\" fill=\"none\" stroke=\"#F6FCF8\" stroke-width=\"1.800\" stroke-linejoin=\"round\"/>\n          <path d=\"M21-291 90-166\" stroke=\"#fff\" stroke-width=\"2.200\" stroke-linecap=\"round\"/>\n          <path d=\"M-164-41-123-32\" stroke=\"#CFE6DA\" stroke-width=\"1.400\"/>\n\n          <path d=\"M-90-175H50L87-166H-50z\" fill=\"#FFFDF2\" opacity=\".82\" filter=\"url(#op-soft)\"/>\n          <path d=\"M4-173.500 54-175 72-171 10-172z\" fill=\"#F0812B\" opacity=\".75\"/><path d=\"M10-169.500 76-170 86-166.500 14-168z\" fill=\"#4C7FD6\" opacity=\".75\"/>\n          <path d=\"M-90-175-50-166\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n          <path d=\"M52-175 88-166.500\" stroke=\"#fff\" stroke-width=\"2.600\" stroke-linecap=\"round\"/>\n        </g>\n\n        <g id=\"op-set-wide\">\n          <use href=\"#op-ground\"/>\n          <ellipse cx=\"305\" cy=\"4\" rx=\"140\" ry=\"6\" fill=\"#0B241D\" opacity=\".6\" filter=\"url(#op-shade)\"/>\n          <use href=\"#op-fan\" opacity=\".7\" filter=\"url(#op-soft)\"/>\n          <g transform=\"translate(208 -264) skewY(1.3)\"><use href=\"#op-page-a\" width=\"172\" height=\"260\"/></g>\n          <g clip-path=\"url(#op-clip-a)\">\n            <path d=\"M262-104 440-100V8H262z\" fill=\"#2A2114\" opacity=\".38\" filter=\"url(#op-soft)\"/>\n          </g>\n          <g clip-path=\"url(#op-clip-a)\" style=\"mix-blend-mode:multiply\"><use href=\"#op-fan\" opacity=\".94\" filter=\"url(#op-soft)\"/></g>\n          <g transform=\"translate(256 -108) skewY(1.6)\"><use href=\"#op-page-b\" width=\"170\" height=\"106\"/></g>\n          <g clip-path=\"url(#op-clip-b)\"><path d=\"M256-110h10V6h-10z\" fill=\"#2A1009\" opacity=\".4\" filter=\"url(#op-soft)\"/><use href=\"#op-fan\" opacity=\".6\" filter=\"url(#op-soft)\"/></g>\n          <g transform=\"translate(168 -114) skewY(1.8)\"><use href=\"#op-page-c\" width=\"91\" height=\"115\"/></g>\n          <g clip-path=\"url(#op-clip-c)\" style=\"mix-blend-mode:multiply\"><use href=\"#op-fan\" opacity=\".9\" filter=\"url(#op-soft)\"/></g>\n          <path d=\"M194-1h40v7h-40zM306-2h70v7h-70z\" fill=\"url(#op-brass)\"/>\n          <use href=\"#op-lamp\"/>\n          <use href=\"#op-prism\"/>\n        </g>\n\n        <g id=\"op-set-tall\">\n          <use href=\"#op-ground\"/>\n          <ellipse cx=\"265\" cy=\"4\" rx=\"115\" ry=\"6\" fill=\"#0B241D\" opacity=\".6\" filter=\"url(#op-shade)\"/>\n          <use href=\"#op-fan\" opacity=\".7\" filter=\"url(#op-soft)\"/>\n          <g transform=\"translate(160 -244) skewY(1.3)\"><use href=\"#op-page-a\" width=\"159\" height=\"240\"/></g>\n          <g clip-path=\"url(#op-clip-pa)\">\n            <path d=\"M246-74 370-71V8H246z\" fill=\"#2A2114\" opacity=\".38\" filter=\"url(#op-soft)\"/>\n          </g>\n          <g clip-path=\"url(#op-clip-pa)\" style=\"mix-blend-mode:multiply\"><use href=\"#op-fan\" opacity=\".94\" filter=\"url(#op-soft)\"/></g>\n          <g transform=\"translate(240 -78) skewY(1.6)\"><use href=\"#op-page-b\" width=\"121\" height=\"76\"/></g>\n          <g clip-path=\"url(#op-clip-pb)\"><use href=\"#op-fan\" opacity=\".6\" filter=\"url(#op-soft)\"/></g>\n          <g transform=\"translate(172 -89) skewY(1.8)\"><use href=\"#op-page-c\" width=\"71\" height=\"90\"/></g>\n          <g clip-path=\"url(#op-clip-pc)\" style=\"mix-blend-mode:multiply\"><use href=\"#op-fan\" opacity=\".9\" filter=\"url(#op-soft)\"/></g>\n          <path d=\"M192-1h32v6h-32zM276-2h50v6h-50z\" fill=\"url(#op-brass)\"/>\n          <use href=\"#op-lamp\"/>\n          <use href=\"#op-prism\"/>\n        </g>\n      </defs>\n    </svg>\n\n    <canvas class=\"op-canvas\" id=\"op-canvas\" aria-hidden=\"true\"></canvas>\n\n    <div class=\"op-first\">\n      <div class=\"op-words\">\n        <h1 class=\"type-hero\" id=\"opening-title\"><span>One brief in. </span><span>Three different </span><span>designs out.</span></h1>\n        <h2 class=\"op-second\">You choose the one that gets built</h2>\n        <p class=\"op-copy\">Describe your business once. PRISMIQ’s AI agents research it, propose three design directions, then write, build and check the website you pick.</p>\n        <div class=\"op-action\">\n          <a class=\"button\" href=\"/write-your-brief\">Write your brief</a>\n          <p>Early version, no public sign-up.</p>\n        </div>\n      </div>\n\n      <div class=\"op-still\" role=\"img\" aria-label=\"A solid glass prism on a green ledge. A white beam enters from the left and bends down towards the base. It leaves as a spectrum, red highest and violet lowest, and lands on three sheets of paper that carry three different page designs.\">\n        <svg class=\"op-wide\" viewBox=\"-525 -534 960 600\" preserveAspectRatio=\"xMaxYMax meet\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#op-set-wide\"/></svg>\n        <svg class=\"op-tall\" viewBox=\"-178 -312 546 356\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#op-set-tall\"/></svg>\n      </div>\n\n      <div class=\"prism-grip live-only\" id=\"op-grip\" aria-hidden=\"true\"></div>\n      <div class=\"op-tools turn live-only\">\n        <label for=\"op-turn\">Turn the prism: drag it sideways, or use the slider.</label>\n        <input id=\"op-turn\" type=\"range\" min=\"-12\" max=\"6\" step=\"0.5\" value=\"0\">\n      </div>\n    </div>\n\n    <div class=\"op-more\">\n      <div class=\"op-stop op-stop--light\">\n        <p class=\"type-title\">White light already holds every colour. The prism separates them.</p>\n        <p class=\"op-caption\">Real glass spreads the colours less than this. We widened them so you can see them.</p>\n      </div>\n      <div class=\"op-stop op-stop--c\">\n        <svg class=\"op-page\" viewBox=\"0 0 400 500\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#op-page-c\"/></svg>\n        <p class=\"type-title\">From the violet end: one object in 3D that you can turn, with the details around it.</p>\n      </div>\n      <div class=\"op-stop op-stop--b\">\n        <svg class=\"op-page\" viewBox=\"0 0 640 400\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#op-page-b\"/></svg>\n        <p class=\"type-title\">From the middle: one photograph across the whole screen, with a single line of text.</p>\n      </div>\n      <div class=\"op-stop op-stop--a\">\n        <svg class=\"op-page\" viewBox=\"0 0 400 600\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#op-page-a\"/></svg>\n        <p class=\"type-title\">From the red end: words alone, set so large that they become the picture.</p>\n      </div>\n      <p class=\"op-note\">These three are illustrations, not client work.</p>\n    </div>\n\n    <a class=\"op-skip link live-only\" href=\"#three-ways\">Skip the prism</a>\n  </div>\n</section>\n\n<section class=\"section ground-wall\" id=\"three-ways\" aria-labelledby=\"three-ways-title\">\n  <svg class=\"tw-light\" viewBox=\"0 0 600 470\" aria-hidden=\"true\" focusable=\"false\">\n    <path d=\"M60 0H480L600 54.500V469.600z\" fill=\"#E03A2A\"/>\n    <path d=\"M60 0H410L600 93.800V469.600z\" fill=\"#F0812B\"/>\n    <path d=\"M60 0H340L600 140.500V469.600z\" fill=\"#F2D24A\"/>\n    <path d=\"M60 0H270L600 197V469.600z\" fill=\"#3FA65C\"/>\n    <path d=\"M60 0H200L600 266.700V469.600z\" fill=\"#2F78C4\"/>\n    <path d=\"M60 0H130L600 354.700V469.600z\" fill=\"#6A45AC\"/>\n  </svg>\n  <div class=\"page-grid tw-words\">\n    <h2 class=\"place type-giant\" id=\"three-ways-title\" style=\"--from:1;--span:8\">The same business, seen three ways</h2>\n    <p class=\"place type-title tw-more\" style=\"--from:1;--span:5\">A brief is similar: it holds more than one good website, and the first idea is rarely the only one.</p>\n    <div class=\"place type-lead stack-text tw-more\" style=\"--from:7;--span:6\">\n      <p>So the Creative Director, an agent with that one job, proposes three directions. They never share a composition or a display typeface, the lettering used for the largest words.</p>\n      <p>It scores all three and recommends one. You choose, or ask for changes.</p>\n    </div>\n  </div>\n</section>\n\n<section class=\"section ground-paper\" id=\"route\" aria-labelledby=\"route-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"across type-giant\" id=\"route-title\">Six steps, and you decide at three of them</h2>\n  </div>\n  <ol class=\"page-grid route gap-l\" data-move=\"route\" role=\"list\">\n    <li class=\"route__step\" data-part=\"step\">\n      <div class=\"route__work\"><h3 class=\"type-heading\">1. Brief</h3></div>\n      <div class=\"route__decision\"><p class=\"type-lead\"><strong>You decide what to ask for.</strong></p></div>\n    </li>\n    <li class=\"route__step\" data-part=\"step\">\n      <div class=\"route__work\"><h3 class=\"type-heading\">2. Research</h3><p class=\"type-lead\">An agent studies the websites you admire.</p></div>\n    </li>\n    <li class=\"route__step\" data-part=\"step\">\n      <div class=\"route__work\"><h3 class=\"type-heading\">3. Plan and directions</h3></div>\n      <div class=\"route__decision\"><p class=\"type-lead\"><strong>You decide which of three designs goes ahead.</strong></p></div>\n    </li>\n    <li class=\"route__step\" data-part=\"step\">\n      <div class=\"route__work\"><h3 class=\"type-heading\">4. Words and search</h3><p class=\"type-lead\">Agents write every page.</p></div>\n    </li>\n    <li class=\"route__step\" data-part=\"step\">\n      <div class=\"route__work\"><h3 class=\"type-heading\">5. Build</h3><p class=\"type-lead\">An agent makes the pages.</p></div>\n    </li>\n    <li class=\"route__step\" data-part=\"step\">\n      <div class=\"route__work\"><h3 class=\"type-heading\">6. Check</h3><p class=\"type-lead\">Faults are sent back for repair.</p></div>\n      <div class=\"route__decision\"><p class=\"type-lead\"><strong>Then you decide whether to approve.</strong></p></div>\n    </li>\n  </ol>\n  <div class=\"page-grid gap-m route-link\">\n    <p class=\"place type-lead\" style=\"--from:9;--span:4\"><a class=\"link link-alone\" href=\"/how-it-works\">See how it works</a></p>\n  </div>\n</section>\n\n<section class=\"section ground-deep\" id=\"worries\" aria-labelledby=\"worries-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-heading\" id=\"worries-title\" style=\"--from:7;--span:6\">Five worries, five plain answers</h2>\n    <ul class=\"ruled worries-list gap-l\" role=\"list\">\n      <li class=\"ruled__row\">\n        <div class=\"place type-title\" style=\"--from:1;--span:6\"><h3 class=\"worry-q\"><a class=\"link\" href=\"/what-it-checks#sameness\">Will it look like everyone else’s?</a></h3></div>\n        <p class=\"place type-lead\" style=\"--from:7;--span:6\">You see three directions that never share a composition or a display typeface.</p>\n      </li>\n      <li class=\"ruled__row\">\n        <div class=\"place type-title\" style=\"--from:1;--span:6\"><h3 class=\"worry-q\"><a class=\"link\" href=\"/what-it-checks#invented-facts\">Will it make things up about my business?</a></h3></div>\n        <p class=\"place type-lead\" style=\"--from:7;--span:6\">It may not use a number you did not give, or invent reviews, clients or results. Missing facts stay visible in square brackets.</p>\n      </li>\n      <li class=\"ruled__row\">\n        <div class=\"place type-title\" style=\"--from:1;--span:6\"><h3 class=\"worry-q\"><a class=\"link\" href=\"/what-it-checks#pictures\">Will it use stolen pictures or copy a layout?</a></h3></div>\n        <p class=\"place type-lead\" style=\"--from:7;--span:6\">Pictures come from two named public collections, only when marked public domain or CC0 (free to reuse). The answer on layouts is more limited, and we say so.</p>\n      </li>\n      <li class=\"ruled__row\">\n        <div class=\"place type-title\" style=\"--from:1;--span:6\"><h3 class=\"worry-q\"><a class=\"link\" href=\"/what-it-checks#phones\">Will it break on a phone?</a></h3></div>\n        <p class=\"place type-lead\" style=\"--from:7;--span:6\">Every page is opened in a real browser at five sizes. You should still look for yourself.</p>\n      </li>\n      <li class=\"ruled__row\">\n        <div class=\"place type-title\" style=\"--from:1;--span:6\"><h3 class=\"worry-q\"><a class=\"link\" href=\"/what-it-checks#control\">Will a machine take over?</a></h3></div>\n        <p class=\"place type-lead\" style=\"--from:7;--span:6\">No. You choose the direction and you approve the result.</p>\n      </li>\n    </ul>\n    <p class=\"place type-lead gap-m\" style=\"--from:7;--span:6\"><a class=\"link link-alone\" href=\"/what-it-checks\">See what it checks, and what it can miss</a></p>\n  </div>\n</section>\n\n<section class=\"section ground-chalk\" id=\"where-it-stands\" aria-labelledby=\"where-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-giant ws-title\" id=\"where-title\" style=\"--from:5;--span:8\">It is early, and not open to the public yet</h2>\n    <div class=\"place sit-low stack-text ws-copy\" style=\"--from:1;--span:4\">\n      <p>PRISMIQ is still in development. It runs on its makers’ own computers, and there is no public sign-up. There is no price on this site yet.</p>\n      <p class=\"type-lead\">You can write a brief now and keep a copy. The form is not connected, so it will check your answers but send nothing.</p>\n      <div class=\"action\"><a class=\"button\" href=\"/write-your-brief\">Write your brief</a></div>\n    </div>\n  </div>\n</section>",
+    "pageId": "home"
+   },
+   {
+    "main": "<section class=\"section ground-wall\" id=\"agents-decide\" aria-labelledby=\"agents-title\">\n  <div class=\"page-grid\">\n    <h1 class=\"across type-giant ad-title\" id=\"agents-title\"><span class=\"place\" style=\"--from:1;--span:8\">Agents do the work. </span><span class=\"place ad-you\" style=\"--from:5;--span:8\">You make the decisions.</span></h1>\n    <div class=\"place stack-text ad-more\" style=\"--from:5;--span:7\">\n      <h2 class=\"type-title\">Look for the words “You decide”</h2>\n      <p class=\"type-lead\">An agent here is a piece of AI software with one job. One researches, another builds, and another judges the result. The work passes between them in a fixed order.</p>\n      <p class=\"type-lead\">It comes to you at three points, each marked “You decide” below.</p>\n      <div class=\"action\"><a class=\"button\" href=\"/write-your-brief\">Write your brief</a></div>\n    </div>\n  </div>\n</section>\n\n<section class=\"section ground-paper\" id=\"six-steps\" aria-labelledby=\"steps-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-heading\" id=\"steps-title\" style=\"--from:1;--span:8\">From your brief to a site you approve</h2>\n  </div>\n  <ol class=\"steps\" role=\"list\">\n    <li class=\"page-grid\">\n      <h3 class=\"place type-heading\" style=\"--from:1;--span:6\">1. Brief</h3>\n      <div class=\"place decision decision--first\" style=\"--from:7;--span:6\"><p class=\"type-title\">You decide</p><p>Say what the business does, who it is for, which pages you need and which websites you admire.</p></div>\n    </li>\n    <li class=\"page-grid\">\n      <h3 class=\"place type-heading\" style=\"--from:1;--span:8\">2. Research</h3>\n      <p class=\"place type-lead lead-text\" style=\"--from:3;--span:6\">An agent opens those websites in a real browser. It honours robots.txt, the file where a site tells automated visitors what they may open. It writes down what works and why, with a source for every claim.</p>\n    </li>\n    <li class=\"page-grid\">\n      <h3 class=\"place type-heading\" style=\"--from:1;--span:8\">3. Plan and directions</h3>\n      <p class=\"place type-lead lead-text\" style=\"--from:3;--span:6\">One agent plans the pages. The Creative Director, also an agent, proposes three really different directions, scores them and recommends one.</p>\n      <div class=\"place decision\" style=\"--from:9;--span:4\"><p class=\"type-title\">You decide</p><p>Choose one, or ask for changes. The recommendation is only advice.</p></div>\n    </li>\n    <li class=\"page-grid\">\n      <h3 class=\"place type-heading\" style=\"--from:1;--span:8\">4. Words and search</h3>\n      <p class=\"place type-lead lead-text\" style=\"--from:3;--span:6\">Agents write the words for every page and plan how search engines and AI assistants will find them. Facts you did not give stay in square brackets.</p>\n    </li>\n    <li class=\"page-grid\">\n      <h3 class=\"place type-heading\" style=\"--from:1;--span:8\">5. Build</h3>\n      <p class=\"place type-lead lead-text\" style=\"--from:3;--span:6\">The Frontend Builder makes the pages. It uses 3D scenes, physics, shaders (small programs that draw light and surfaces), photographs or strong type only when the idea needs them.</p>\n    </li>\n    <li class=\"page-grid\">\n      <h3 class=\"place type-heading\" style=\"--from:1;--span:8\">6. Check</h3>\n      <p class=\"place type-lead lead-text\" style=\"--from:3;--span:6\">The pages are opened in a real browser at five sizes. Faults are sent back and repaired. A second agent, which did not build the site, judges the screenshots and can return weak work, twice at most.</p>\n      <div class=\"place decision\" style=\"--from:9;--span:4\"><p class=\"type-title\">You decide</p><p>Look at every page, then approve the result.</p></div>\n    </li>\n  </ol>\n</section>\n\n<section class=\"section ground-chalk\" id=\"plain-files\" aria-labelledby=\"files-title\">\n  <div class=\"page-grid\">\n    <div class=\"place\" style=\"--from:1;--span:5\">\n      <h2 class=\"type-heading\" id=\"files-title\">You get plain files that open with a double click</h2>\n      <p class=\"type-lead gap-m\">The finished website is a set of static pages: ordinary files you can open on your own computer.</p>\n    </div>\n    <figure class=\"place pf-figure\" style=\"--from:7;--span:6\">\n      <svg viewBox=\"0 0 720 620\" preserveAspectRatio=\"xMidYMax slice\" role=\"img\" aria-label=\"A thick stack of paper sheets seen from above. The top sheet is a finished web page showing a chair in a terracotta room. One corner is lifted, and the edges of other pages show beneath it.\">\n        <defs><clipPath id=\"pf-cut\"><path d=\"M0 0H640V290L520 400H0z\"/></clipPath></defs>\n        <path d=\"M90 440 640 606 880 352 800 290 600 540z\" fill=\"#A5BAAA\"/>\n        <path d=\"M50 338 600 479V569L50 428z\" fill=\"#F4EFE1\"/>\n        <path d=\"M600 479 800 231V321L600 569z\" fill=\"#CBC2AB\"/>\n        <path d=\"M50 347 600 488 800 240M50 355 600 496 800 248M50 366 600 507 800 259M50 374 600 515 800 267M50 385 600 526 800 278M50 396 600 537 800 289M50 404 600 545 800 297M50 417 600 558 800 310\" fill=\"none\" stroke=\"#A99E83\" stroke-width=\"1.300\"/>\n        <g transform=\"matrix(.86 .22 -.5 .62 250 98) rotate(-3.200 320 200)\">\n          <rect width=\"640\" height=\"400\" fill=\"#FBF8F0\" stroke=\"#A99E83\" stroke-width=\"1.500\"/>\n          <path d=\"M50 370h120v30H50zM210 370h56v30h-56zM330 370h56v30h-56zM0 60h16v150H0z\" fill=\"#16150F\"/>\n        </g>\n        <g transform=\"matrix(.86 .22 -.5 .62 250 94) rotate(2.600 320 200)\">\n          <rect width=\"640\" height=\"400\" fill=\"#E3E7E6\" stroke=\"#8E9A98\" stroke-width=\"1.500\"/>\n          <path d=\"M560 330h50v60h-50zM0 250h14v110H0z\" fill=\"#2F6073\"/>\n        </g>\n        <g transform=\"matrix(.86 .22 -.5 .62 250 90)\">\n          <g clip-path=\"url(#pf-cut)\">\n            <rect width=\"640\" height=\"400\" fill=\"#B9583A\"/>\n            <rect y=\"292\" width=\"640\" height=\"108\" fill=\"#7C3524\"/>\n            <path d=\"M70 40h150l70 190H140z\" fill=\"#E9A46F\"/>\n            <path d=\"M140 40h9l70 190h-9zM104 130h149l3 9H107z\" fill=\"#B9583A\"/>\n            <path d=\"M412 338l160 26-10 10-170-26z\" fill=\"#4E1E14\" opacity=\".7\"/>\n            <path d=\"M402 150h12l4 176h-11zM468 236h10l5 90h-10z\" fill=\"#3A1A12\"/>\n            <path d=\"M380 142h13l6 206h-13zM478 242h13l5 106h-13z\" fill=\"#F3D9A8\"/>\n            <path d=\"M380 236l106-5 8 15-108 6z\" fill=\"#FFE9BE\"/>\n            <path d=\"M382 150l28-3 1 26-28 3zM384 190l28-3 1 14-28 3z\" fill=\"#F3D9A8\"/>\n            <text x=\"36\" y=\"366\" fill=\"#FFF3DC\" font-family=\"Georgia, 'Times New Roman', serif\" font-style=\"italic\" font-size=\"30\">A place by the window</text>\n            <path d=\"M508 400Q486 326 520 268Q590 256 640 278V400z\" fill=\"#2A1009\" opacity=\".32\"/>\n          </g>\n          <path d=\"M520 400Q500 330 530 281Q590 270 640 290z\" fill=\"#FBF8F0\"/>\n          <path d=\"M520 400 640 290Q612 285 590 296 540 340 520 400z\" fill=\"#D8D0BC\"/>\n        </g>\n      </svg>\n    </figure>\n    <div class=\"place type-lead pf-gaps gap-m\" style=\"--from:1;--span:6\">\n      <p>Two things are not done for you yet:</p>\n      <p>Contact forms check that their fields are filled in properly, but send nothing until someone connects them.</p>\n      <p>There is no export to a framework. If your team builds in one, the files are what you have to work from.</p>\n    </div>\n  </div>\n</section>\n\n<section class=\"section ground-deep\" id=\"the-name\" aria-labelledby=\"name-title\">\n  <div class=\"nm-stage\">\n    <h2 class=\"type-heading nm-title\" id=\"name-title\">The name comes from the prism</h2>\n    <figure class=\"nm-figure\" data-move=\"bend\">\n      <svg class=\"nm-wide\" viewBox=\"0 0 1440 660\" aria-hidden=\"true\" focusable=\"false\">\n        <path d=\"M776 90 1006 488H546z\" fill=\"#2A6050\"/>\n        <path d=\"M776 90 546 488 570 474 776 118z\" fill=\"#D5EBE1\"/>\n        <path d=\"M776 90 1006 488 982 474 776 118z\" fill=\"#78AE9C\"/>\n        <path d=\"M546 488H1006L982 474H570z\" fill=\"#A5D0C0\"/>\n        <path d=\"M776 118 700 249 800 474H905L776 184z\" fill=\"#3A7564\"/>\n        <g data-part=\"spectrum\">\n          <path d=\"M908.200 318.700 1440 427V622L919.800 338.800z\" fill=\"#E03A2A\"/>\n          <path d=\"M910.130 322.050 1440 459.500V622L919.800 338.800z\" fill=\"#F0812B\"/>\n          <path d=\"M912.070 325.400 1440 492V622L919.800 338.800z\" fill=\"#F2D24A\"/>\n          <path d=\"M914 328.750 1440 524.500V622L919.800 338.800z\" fill=\"#3FA65C\"/>\n          <path d=\"M915.930 332.100 1440 557V622L919.800 338.800z\" fill=\"#2F78C4\"/>\n          <path d=\"M917.870 335.450 1440 589.500V622L919.800 338.800z\" fill=\"#6A45AC\"/>\n        </g>\n        <path d=\"M637.300 327 908.200 316.500 919.800 341 637.300 333z\" fill=\"#FFFCEF\"/>\n        <path d=\"M0 562 637.300 330\" stroke=\"#FFFCEF\" stroke-width=\"7\"/>\n        <line data-part=\"ray\" data-ray=\"red\" data-turn=\"31.5\" data-pivot=\"754.4 287.4\" x1=\"908.200\" y1=\"318.700\" x2=\"1440\" y2=\"427\" stroke=\"#F0513F\" stroke-width=\"6\"/>\n        <line data-part=\"ray\" data-ray=\"violet\" data-turn=\"48.6\" data-pivot=\"796.9 271.9\" x1=\"919.800\" y1=\"338.800\" x2=\"1440\" y2=\"622\" stroke=\"#8A63D2\" stroke-width=\"6\"/>\n      </svg>\n      <svg class=\"nm-tall\" viewBox=\"0 0 390 380\" aria-hidden=\"true\" focusable=\"false\">\n        <path d=\"M150 20 260 210.500H40z\" fill=\"#2A6050\"/>\n        <path d=\"M150 20 40 210.500 53.900 202.500 150 36z\" fill=\"#D5EBE1\"/>\n        <path d=\"M150 20 260 210.500 246.100 202.500 150 36z\" fill=\"#78AE9C\"/>\n        <path d=\"M40 210.500H260L246.100 202.500H53.900z\" fill=\"#A5D0C0\"/>\n        <path d=\"M150 36 115 97 162 202.500H210L150 68z\" fill=\"#3A7564\"/>\n        <g data-part=\"spectrum\">\n          <path d=\"M227.100 153.600 390 269.800V346.600L229 156.800z\" fill=\"#E03A2A\"/>\n          <path d=\"M227.420 154.130 390 282.600V346.600L229 156.800z\" fill=\"#F0812B\"/>\n          <path d=\"M227.730 154.670 390 295.400V346.600L229 156.800z\" fill=\"#F2D24A\"/>\n          <path d=\"M228.050 155.200 390 308.200V346.600L229 156.800z\" fill=\"#3FA65C\"/>\n          <path d=\"M228.370 155.730 390 321V346.600L229 156.800z\" fill=\"#2F78C4\"/>\n          <path d=\"M228.680 156.270 390 333.800V346.600L229 156.800z\" fill=\"#6A45AC\"/>\n        </g>\n        <path d=\"M86.500 128 227.100 152 229 158.500 86.500 132z\" fill=\"#FFFCEF\"/>\n        <path d=\"M0 130H87\" stroke=\"#FFFCEF\" stroke-width=\"5\"/>\n        <line data-part=\"ray\" data-ray=\"red\" data-turn=\"35.5\" data-pivot=\"194 130\" x1=\"227.100\" y1=\"153.600\" x2=\"390\" y2=\"269.800\" stroke=\"#F0513F\" stroke-width=\"4\"/>\n        <line data-part=\"ray\" data-ray=\"violet\" data-turn=\"49.7\" data-pivot=\"206.3 130\" x1=\"229\" y1=\"156.800\" x2=\"390\" y2=\"346.600\" stroke=\"#8A63D2\" stroke-width=\"4\"/>\n        <path d=\"M310 312h42\" stroke=\"#FAF6EA\" stroke-width=\"1.500\"/>\n      </svg>\n      <span class=\"nm-label nm-label--white\">White light in</span>\n      <span class=\"nm-label nm-label--base\">Base of the prism</span>\n      <span class=\"nm-label nm-label--red\" data-part=\"label\" data-ray=\"red\">Red, bent least</span>\n      <span class=\"nm-label nm-label--violet\" data-part=\"label\" data-ray=\"violet\">Violet, bent most</span>\n    </figure>\n  </div>\n  <div class=\"page-grid nm-copy\">\n    <div class=\"place stack-text\" style=\"--from:7;--span:6\">\n      <p class=\"type-lead\">Send a narrow beam of white light through a glass prism and it bends towards the base, the thick end. Red bends least and violet bends most, so the colours leave separately, always in the same order.</p>\n      <p class=\"type-lead\">The glass adds no colour. It separates what was already in the beam.</p>\n      <p class=\"type-title\">PRISMIQ is named after that. One brief goes in, and distinct directions come out.</p>\n    </div>\n  </div>\n</section>\n\n<section class=\"section ground-wall\" id=\"your-turn\" aria-labelledby=\"turn-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-giant\" id=\"turn-title\" style=\"--from:1;--span:8\">The first step is yours</h2>\n    <div class=\"place sit-low stack-text yt-copy\" style=\"--from:9;--span:4\">\n      <p class=\"type-lead\">The brief is three fields: your name, one way to reply, and what the business does.</p>\n      <p>This is an early version with no public sign-up, and the form is not connected yet. It checks your answers and lets you copy them, but sends nothing.</p>\n      <div class=\"action\"><a class=\"button\" href=\"/write-your-brief\">Write your brief</a></div>\n    </div>\n  </div>\n</section>",
+    "pageId": "how-it-works"
+   },
+   {
+    "main": "<section class=\"section ground-wall\" id=\"promises\" aria-labelledby=\"promises-title\">\n  <div class=\"page-grid pr-grid\">\n    <h1 class=\"place type-hero\" id=\"promises-title\" style=\"--from:1;--span:7\">What PRISMIQ checks, and what it can miss</h1>\n    <h2 class=\"place type-title\" style=\"--from:1;--span:6\">Every promise here comes with its limit</h2>\n    <nav class=\"place\" style=\"--from:8;--span:5\" aria-labelledby=\"jump-title\">\n      <p id=\"jump-title\">Start with the worry that brought you here.</p>\n      <ul class=\"jump type-title gap-s\" role=\"list\">\n        <li><a class=\"link\" href=\"#sameness\">Looking like everyone else</a></li>\n        <li><a class=\"link\" href=\"#invented-facts\">Invented facts</a></li>\n        <li><a class=\"link\" href=\"#pictures\">Pictures and copying</a></li>\n        <li><a class=\"link\" href=\"#phones\">Phones and faults</a></li>\n        <li><a class=\"link\" href=\"#control\">Losing control</a></li>\n      </ul>\n    </nav>\n    <div class=\"place action pr-action\" style=\"--from:1;--span:6;align-self:start\"><a class=\"button\" href=\"/write-your-brief\">Write your brief</a></div>\n  </div>\n</section>\n\n<section class=\"section ground-split\" id=\"five-answers\" aria-labelledby=\"answers-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-title\" id=\"answers-title\" style=\"--from:1;--span:7\">Five worries, answered</h2>\n  </div>\n  <div class=\"answers\">\n    <div class=\"page-grid\" id=\"sameness\" data-move=\"worry\">\n      <h3 class=\"place type-heading\" data-part=\"question\" style=\"--from:1;--span:7\">Will it look like everyone else’s?</h3>\n      <p class=\"place type-lead\" style=\"--from:1;--span:6\"><strong>Promise:</strong> The three directions never share a composition or a display typeface.</p>\n      <p class=\"place type-lead limit\" style=\"--from:8;--span:5\"><strong>Limit:</strong> That compares them with one another, not with every site online.</p>\n    </div>\n    <div class=\"page-grid\" id=\"invented-facts\" data-move=\"worry\">\n      <h3 class=\"place type-heading\" data-part=\"question\" style=\"--from:1;--span:7\">Will it make things up?</h3>\n      <p class=\"place type-lead\" style=\"--from:1;--span:6\"><strong>Promise:</strong> No number you did not give. No invented reviews, clients or results. Missing facts stay in square brackets and are listed for a person.</p>\n      <p class=\"place type-lead limit\" style=\"--from:8;--span:5\"><strong>Limit:</strong> This covers what you left out. Check the facts you put in.</p>\n    </div>\n    <div class=\"page-grid\" id=\"pictures\" data-move=\"worry\">\n      <h3 class=\"place type-heading\" data-part=\"question\" style=\"--from:1;--span:7\">Will it steal pictures or copy a layout?</h3>\n      <p class=\"place type-lead\" style=\"--from:1;--span:6\"><strong>Promise:</strong> Pictures come only from Wikimedia Commons and the Cleveland Museum of Art, only when marked public domain or CC0, with credits listed. Every research claim names a source that was really opened.</p>\n      <p class=\"place type-lead limit\" style=\"--from:8;--span:5\"><strong>Limit:</strong> We do not promise a check for copied layouts. Compare your chosen direction with the sites you named.</p>\n    </div>\n    <div class=\"page-grid\" id=\"phones\" data-move=\"worry\">\n      <h3 class=\"place type-heading\" data-part=\"question\" style=\"--from:1;--span:7\">Will it break on a phone?</h3>\n      <p class=\"place type-lead\" style=\"--from:1;--span:6\"><strong>Promise:</strong> Pages are opened at five sizes in a real browser. Text contrast is checked at 4.5 to 1, so words stand out from their background.</p>\n      <p class=\"place type-lead limit\" style=\"--from:8;--span:5\"><strong>Limit:</strong> These checks can miss faults a person sees. Try every page on your own phone.</p>\n    </div>\n    <div class=\"page-grid\" id=\"control\" data-move=\"worry\">\n      <h3 class=\"place type-heading\" data-part=\"question\" style=\"--from:1;--span:7\">Will a machine take over?</h3>\n      <p class=\"place type-lead\" style=\"--from:1;--span:6\"><strong>Promise:</strong> A person makes the decisions. The agent that judges the site is not the one that built it.</p>\n      <p class=\"place type-lead limit\" style=\"--from:8;--span:5\"><strong>Limit:</strong> The judge can return weak work twice at most. After that, it is for you to judge.</p>\n    </div>\n  </div>\n</section>\n\n<section class=\"section ground-deep\" id=\"missing-fact\" aria-labelledby=\"missing-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-heading\" id=\"missing-title\" style=\"--from:1;--span:7\">A missing fact stays missing until you supply it</h2>\n    <p class=\"place type-lead mf-intro gap-m\" style=\"--from:1;--span:5\">This site has a gap of its own. No contact address has been supplied, so none was made up.</p>\n    <div class=\"place sheet mf-page\" style=\"--from:1;--span:11\">\n      <p>Example, on the page:</p>\n      <p class=\"mf-contact\"><span>Contact: </span><span class=\"gap-mark\">[contact email]</span></p>\n    </div>\n    <div class=\"place sheet mf-list\" style=\"--from:7;--span:6\">\n      <p>Example, on the list for a person:</p>\n      <p class=\"type-title\">Contact email.</p>\n      <p>Needed on Write your brief, because a visitor with a finished brief has nowhere to send it.</p>\n    </div>\n    <p class=\"place type-lead mf-close\" style=\"--from:1;--span:5\">A made-up address would have looked finished, and messages sent to it would have gone astray. The brackets look unfinished because the page is unfinished.</p>\n  </div>\n</section>\n\n<section class=\"section ground-chalk\" id=\"cannot-promise\" aria-labelledby=\"cannot-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-heading stick\" id=\"cannot-title\" style=\"--from:1;--span:4\">What it cannot promise</h2>\n    <ul class=\"place cannot\" style=\"--from:5;--span:8\" role=\"list\">\n      <li><h3 class=\"type-heading\">That the checks catch everything.</h3><p class=\"type-lead\">They can miss faults a person sees. Look at every page before approving.</p></li>\n      <li><h3 class=\"type-heading\">That your contact form works on the first day.</h3><p class=\"type-lead\">Forms on generated sites check their fields but send nothing until they are connected.</p></li>\n      <li><h3 class=\"type-heading\">That Google will rank you, or that an AI answer will mention you.</h3><p class=\"type-lead\">The agents plan for both, but nobody can promise either.</p></li>\n      <li><h3 class=\"type-heading\">That it fits every way of working.</h3><p class=\"type-lead\">This is an early version. It makes static pages, with no export to a framework yet.</p></li>\n    </ul>\n  </div>\n</section>\n\n<section class=\"section ground-wall\" id=\"sounds-fair\" aria-labelledby=\"fair-title\">\n  <div class=\"page-grid sf-grid\">\n    <h2 class=\"place type-heading\" id=\"fair-title\" style=\"--from:1;--span:10\">If that sounds fair, start with your business</h2>\n    <p class=\"place type-lead sf-first\" style=\"--from:5;--span:6\">Say what it does in your own words. You need no design knowledge.</p>\n    <a class=\"place button\" style=\"--from:1;--span:4\" href=\"/write-your-brief\">Write your brief</a>\n    <p class=\"place type-lead sf-last\" style=\"--from:5;--span:6\">The form is not connected yet, so nothing will be sent. You can copy what you write and keep it.</p>\n  </div>\n</section>",
+    "pageId": "what-it-checks"
+   },
+   {
+    "main": "<section class=\"section ground-wall\" id=\"before-you-start\" aria-labelledby=\"brief-title\">\n  <div class=\"page-grid\">\n    <h1 class=\"place type-hero\" id=\"brief-title\" style=\"--from:1;--span:7\"><span>Write your brief. </span><span>It will not be sent yet.</span></h1>\n    <div class=\"place sheet by-notice\" style=\"--from:8;--span:5\">\n      <h2 class=\"type-title\">This form is not connected</h2>\n      <p>You can fill it in, check it and copy your words. Nothing will be sent, and nobody will receive it.</p>\n      <p>PRISMIQ is an early version with no public sign-up.</p>\n      <p>Contact: <span class=\"gap-mark\">[contact email]</span></p>\n    </div>\n  </div>\n</section>\n\n<section class=\"section ground-paper\" id=\"your-brief\" aria-labelledby=\"form-title\">\n  <div class=\"page-grid\">\n    <h2 class=\"place type-heading\" id=\"form-title\" style=\"--from:1;--span:7\">Three things to fill in</h2>\n    <form class=\"across brief-form\" id=\"brief-form\" method=\"dialog\" novalidate aria-labelledby=\"form-title\">\n      <div class=\"field place\" style=\"--from:1;--span:7\">\n        <label for=\"brief-name\">Your name</label>\n        <input id=\"brief-name\" type=\"text\" autocomplete=\"name\" required>\n        <p class=\"field__fault\" id=\"brief-name-fault\" hidden></p>\n      </div>\n      <div class=\"field place\" style=\"--from:1;--span:7\">\n        <label for=\"brief-reply\">One way to reply</label>\n        <p class=\"field__hint\" id=\"brief-reply-hint\">An email address or a phone number.</p>\n        <input id=\"brief-reply\" type=\"text\" autocapitalize=\"none\" spellcheck=\"false\" required aria-describedby=\"brief-reply-hint\">\n        <p class=\"field__fault\" id=\"brief-reply-fault\" hidden></p>\n      </div>\n      <div class=\"field field--business across\">\n        <label for=\"brief-work\">What the business does</label>\n        <p class=\"field__hint\" id=\"brief-work-hint\">One plain sentence is enough to start.</p>\n        <div class=\"field-help\">\n          <p>If you want to say more, these help:</p>\n          <p><strong>Who is it for?</strong> Describe the customer you most want to hear from.</p>\n          <p><strong>Which pages do you need?</strong></p>\n          <p><strong>Which websites do you admire, and what do you like about them?</strong> They need not be in your trade.</p>\n          <p><strong>What do people get wrong about your business, or always ask first?</strong></p>\n          <p><strong>Which facts must be right?</strong> Include prices, opening hours and names. Anything you leave out will stay a visible gap.</p>\n        </div>\n        <textarea id=\"brief-work\" rows=\"8\" required aria-describedby=\"brief-work-hint\"></textarea>\n        <p class=\"field__fault\" id=\"brief-work-fault\" hidden></p>\n      </div>\n      <div class=\"action place\" style=\"--from:1;--span:7\">\n        <button class=\"button\" type=\"submit\" aria-describedby=\"brief-press\">Write your brief</button>\n        <p id=\"brief-press\">Pressing this checks the three fields. It sends nothing.</p>\n      </div>\n    </form>\n  </div>\n</section>\n\n<section class=\"section ground-chalk\" id=\"nothing-sent\" aria-labelledby=\"sent-title\" tabindex=\"-1\" hidden>\n  <div class=\"page-grid ns-grid\">\n    <h2 class=\"across type-giant\" id=\"sent-title\">Nothing was sent</h2>\n    <p class=\"place type-lead ns-first\" style=\"--from:1;--span:6\">Your three answers are complete, but this form is not connected. Nothing was sent or stored, and nobody has received your brief.</p>\n    <div class=\"place ns-copy\" style=\"--from:8;--span:5\">\n      <textarea class=\"ns-text\" id=\"copy-text\" aria-label=\"Your brief\" readonly hidden></textarea>\n      <button class=\"button\" id=\"copy-brief\" type=\"button\">Copy my brief</button>\n      <p class=\"ns-status\" id=\"copy-status\" role=\"status\"></p>\n    </div>\n    <p class=\"place type-lead ns-rest\" style=\"--from:1;--span:6\">Your words are still in the form. Copy them before you close this page.</p>\n    <p class=\"place ns-contact\" style=\"--from:8;--span:5\">Contact: <span class=\"gap-mark\">[contact email]</span></p>\n  </div>\n</section>",
+    "pageId": "write-your-brief"
+   }
+  ],
+  "footer": "<footer class=\"site-footer ground-deep\">\n  <div class=\"page-grid\">\n    <p class=\"place type-title\" style=\"--from:1;--span:5\">Early version, no public sign-up.</p>\n    <nav class=\"place\" style=\"--from:8;--span:5\" aria-label=\"Footer\">\n      <ul class=\"site-footer__links type-title\">\n        <li><a class=\"link\" href=\"/\">Home</a></li>\n        <li><a class=\"link\" href=\"/how-it-works\">How it works</a></li>\n        <li><a class=\"link\" href=\"/what-it-checks\">What it checks</a></li>\n        <li><a class=\"link\" href=\"/write-your-brief\">Write your brief</a></li>\n      </ul>\n    </nav>\n    <div class=\"across site-footer__contact gap-l\">\n      <p>PRISMIQ</p>\n      <p>Contact: <span class=\"gap-mark\">[contact email]</span></p>\n    </div>\n  </div>\n</footer>",
+  "header": "<a class=\"skip\" href=\"#main\">Skip to the main content</a>\n<header class=\"site-header\">\n  <div class=\"site-header__line\">\n    <a class=\"wordmark\" href=\"/\" aria-label=\"PRISMIQ, home\">PRISMIQ</a>\n    <nav aria-label=\"Main\">\n      <ul class=\"site-nav\">\n        <li><a href=\"/\">Home</a></li>\n        <li><a href=\"/how-it-works\">How it works</a></li>\n        <li><a href=\"/what-it-checks\">What it checks</a></li>\n        <li class=\"site-nav__action\"><a class=\"button\" href=\"/write-your-brief\">Write your brief</a></li>\n      </ul>\n    </nav>\n  </div>\n</header>",
+  "scenes": [
+   {
+    "js": "import * as THREE from \"three\";\nimport { calm, clamp, ease, part, between, stage } from \"kit\";\n\nconst canvas = document.getElementById(\"op-canvas\");\nconst section = document.getElementById(\"opening\");\nconst slider = document.getElementById(\"op-turn\");\nconst grip = document.getElementById(\"op-grip\");\nif (canvas && section && slider && grip && !calm()) start().catch((e) => { console.warn(\"The live prism did not start:\", e); fail(); });\n\nfunction fail() {\n  section.classList.remove(\"op-on\", \"op-seen\");\n  document.documentElement.classList.remove(\"is-live\");\n  for (const el of section.querySelectorAll(\".op-words, .op-tools, .op-stop, .op-note\")) { el.style.opacity = \"\"; el.style.pointerEvents = \"\"; }\n}\n\n// The three pages are drawn once, as SVG in the HTML, and printed on the paper here.\nfunction page(id, w, h) {\n  return new Promise((done, no) => {\n    const el = document.getElementById(id);\n    const src = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${w}\" height=\"${h}\" viewBox=\"${el.getAttribute(\"viewBox\")}\" preserveAspectRatio=\"none\">${el.innerHTML}</svg>`;\n    const img = new Image();\n    img.onload = () => {\n      const c = document.createElement(\"canvas\"); c.width = w; c.height = h;\n      c.getContext(\"2d\").drawImage(img, 0, 0, w, h);\n      const t = new THREE.CanvasTexture(c); t.anisotropy = 8; done(t);\n    };\n    img.onerror = () => no(new Error(\"page drawing \" + id));\n    img.src = \"data:image/svg+xml;charset=utf-8,\" + encodeURIComponent(src);\n  });\n}\n\n// ---------- the bench, in units: the prism is 3 wide ----------\nconst RAD = Math.PI / 180, RISE = 20 * RAD, PIVOT = 0.36, TALL = 1.5 * Math.sqrt(3), TURN = -0.3, SQUASH = Math.cos(TURN);\nconst AIM = [-0.726, 1.7], SLIT = [-4.5, 1.7 - 3.774 * Math.tan(RISE)], RIBBON = 0.6;\n// Red bends least. The range of n is wider than real glass so the colours can be seen; the caption says so.\nconst N_RED = 1.43, N_VIOLET = 1.62;\n// x, z, width, height, angle, page: nearest the glass first. A phone has its own, closer arrangement.\nconst SHEETS = innerWidth < 800 ? [\n  [2.08, 0.3, 0.72, 0.9, -0.45, \"op-page-c\", 800, 1000],\n  [3.13, 0.05, 1.22, 0.7625, -0.4, \"op-page-b\", 1280, 800],\n  [2.6, -0.3, 1.6, 2.4, -0.35, \"op-page-a\", 800, 1200],\n] : [\n  [2.14, 0.3, 0.92, 1.15, -0.45, \"op-page-c\", 800, 1000],\n  [3.56, 0.05, 1.7, 1.0625, -0.4, \"op-page-b\", 1280, 800],\n  [3.17, -0.3, 1.73, 2.6, -0.35, \"op-page-a\", 800, 1200],\n];\n\n// Snell's law at both faces, for a prism tilted by phi\nfunction ray(n, phi) {\n  const inn = -30 * RAD + phi, out = 30 * RAD + phi;\n  const a1 = inn + Math.asin(Math.sin(RISE - inn) / n);\n  const a2 = out - Math.asin(Math.min(0.9999, n * Math.sin(out - a1)));\n  const top = [-Math.sin(phi) * TALL, PIVOT + Math.cos(phi) * TALL];\n  const meet = (p, a, m) => {\n    const nx = Math.cos(m), ny = Math.sin(m), dx = Math.cos(a), dy = Math.sin(a);\n    const s = ((top[0] - p[0]) * nx + (top[1] - p[1]) * ny) / (dx * nx + dy * ny);\n    return [p[0] + dx * s, p[1] + dy * s];\n  };\n  const p1 = meet(AIM, RISE, Math.PI + inn * -1 === 0 ? inn : faceIn(phi)), p2 = meet(p1, a1, out);\n  return { p1, p2, a2 };\n}\n// The left face looks up and to the left: its normal stands at 150 degrees plus the tilt.\nfunction faceIn(phi) { return 150 * RAD + phi; }\n\n// How far a ray travels before paper or ledge stops it\nfunction reach(p, a, z) {\n  const dx = Math.cos(a), dy = Math.sin(a);\n  let far = dy < 0 ? Math.min(9, -p[1] / dy) : 9;\n  for (const [x, sz, w, h, th] of SHEETS) {\n    const nx = Math.sin(th), nz = Math.cos(th), s = ((x - p[0]) * nx + (sz - z) * nz) / (dx * nx);\n    if (s <= 0 || s >= far) continue;\n    const u = (p[0] + dx * s - x) * Math.cos(th) - (z - sz) * Math.sin(th), y = p[1] + dy * s;\n    if (Math.abs(u) < w / 2 && y > 0 && y < h) far = s;\n  }\n  return far;\n}\n\nconst VERT = `\nvarying vec3 vP; varying vec3 vN; varying vec3 vL; varying vec3 vLN; varying vec3 vCam; varying vec2 vUv;\nvoid main(){\n  vec4 w = modelMatrix * vec4(position, 1.);\n  vP = w.xyz; vN = mat3(modelMatrix) * normal; vL = position; vLN = normal; vUv = uv;\n  vCam = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz;\n  gl_Position = projectionMatrix * viewMatrix * w;\n}`;\n\nconst SHARED = `\nvarying vec3 vP; varying vec3 vN; varying vec3 vL; varying vec3 vLN; varying vec3 vCam; varying vec2 vUv;\nuniform vec2 E; uniform vec2 fan; uniform vec3 sc[3]; uniform vec3 ss[3];\nfloat grain(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nvec3 spec(float t){\n  vec3 c = mix(vec3(.88,.20,.14), vec3(.96,.51,.16), smoothstep(0., .18, t));\n  c = mix(c, vec3(.97,.84,.29), smoothstep(.18, .36, t));\n  c = mix(c, vec3(.25,.68,.37), smoothstep(.36, .54, t));\n  c = mix(c, vec3(.18,.47,.80), smoothstep(.54, .76, t));\n  return mix(c, vec3(.43,.27,.70), smoothstep(.76, .98, t));\n}\n// Colour and strength of the light that has passed the glass, at any point\nvec4 thrown(vec3 p, int me){\n  vec2 d = p.xy - E;\n  if (d.x < .02) return vec4(0.);\n  float t = (atan(d.y, d.x) - fan.x) / (fan.y - fan.x);\n  float w = smoothstep(-.07, .02, t) * (1. - smoothstep(.98, 1.07, t)) * (1. - smoothstep(.54, .64, abs(p.z)));\n  if (w <= 0.) return vec4(0.);\n  for (int i = 0; i < 3; i++) {\n    if (i == me) continue;\n    float a = ss[i].z; vec3 n = vec3(sin(a), 0., cos(a));\n    float s = ((sc[i].x - E.x) * n.x + (sc[i].z - p.z) * n.z) / (d.x * n.x);\n    if (s > 0. && s < .995) {\n      vec2 q = E + d * s;\n      float u = (q.x - sc[i].x) * cos(a) - (p.z - sc[i].z) * sin(a);\n      if (abs(u) < ss[i].x * .5 && q.y > 0. && q.y < ss[i].y) w = 0.;\n    }\n  }\n  return vec4(spec(clamp(t, 0., 1.)), w);\n}\nfloat boxShade(vec2 p, vec2 c, vec2 h, float soft){\n  vec2 q = max(abs(p - c) - h, 0.);\n  return exp(-dot(q, q) / (soft * soft));\n}\nvec3 wallC(vec2 p){\n  vec2 q = (p - vec2(-1.6, 4.)) / vec2(5.4, 3.8);\n  vec3 c = mix(vec3(.118,.302,.251), vec3(.180,.392,.333), exp(-dot(q, q)) * .85);\n  c *= 1. - .16 * boxShade(p, vec2(3.8, .7), vec2(1.2, 1.), 1.2);\n  return c + (grain(floor(p * 90.)) - .5) * .006;\n}\nvec3 ledgeC(vec3 p){\n  vec3 c = mix(vec3(.15,.345,.29), vec3(.215,.44,.375), exp(-abs(p.x + 1.4) * .22));\n  float k = .62 * boxShade(p.xz, vec2(.45, -.12), vec2(1.35, .6), .34);\n  k = max(k, .6 * boxShade(p.xz, vec2(-5.0, -.1), vec2(.6, .5), .3));\n  for (int i = 0; i < 3; i++) {\n    float a = ss[i].z; vec2 v = p.xz - sc[i].xz - vec2(.12, -.1);\n    vec2 g = vec2(v.x * cos(a) - v.y * sin(a), v.x * sin(a) + v.y * cos(a));\n    k = max(k, .55 * boxShade(g, vec2(0.), vec2(ss[i].x * .46, .02), .22));\n  }\n  c *= 1. - k;\n  // glass gathers lamp light into a bright streak inside its own shadow\n  float strip = p.z - .78 + (p.x - .3) * .16;\n  float streak = exp(-strip * strip * 260.) * smoothstep(.1, .5, p.x) * (1. - smoothstep(1.2, 1.75, p.x));\n  c += vec3(.92,.86,.66) * streak * .75;\n  vec4 l = thrown(p, -1);\n  return mix(c, l.rgb * .85 + .08, l.a * .6);\n}\nfloat lamp(vec3 d){\n  vec3 f = normalize(vec3(-.62,.62,.48)), r = normalize(cross(vec3(0.,1.,0.), f)), u = cross(f, r);\n  float k = dot(d, f); if (k <= .05) return 0.;\n  vec2 q = abs(vec2(dot(d, r), dot(d, u)) / k);\n  return (1. - smoothstep(.42, .6, q.x)) * (1. - smoothstep(.5, .7, q.y));\n}\nvec3 room(vec3 o, vec3 d){\n  float l = lamp(d);\n  vec3 c;\n  float tl = d.y < -.001 ? -o.y / d.y : 1e5, tw = d.z < -.001 ? (-2.4 - o.z) / d.z : 1e5;\n  vec3 p = o + d * min(tl, tw);\n  if (tl < tw && p.z < .95) c = ledgeC(p);\n  else if (tw < 1e4) c = wallC(p.xy);\n  else c = mix(vec3(.05,.12,.10), vec3(.23,.34,.30), smoothstep(-.3, .9, d.y));\n  return mix(c, vec3(1.,.985,.93), l);\n}`;\n\nconst ROOM = SHARED + `\nvoid main(){\n  vec3 c;\n  if (vN.y > .5) c = ledgeC(vP);\n  else if (vP.z > 0.) c = mix(vec3(.09,.239,.2), vec3(.42,.6,.54), smoothstep(-.022, -.004, vP.y));\n  else c = wallC(vP.xy);\n  gl_FragColor = vec4(c, 1.);\n}`;\nconst PAPER = SHARED + `\nuniform sampler2D map; uniform int own;\nvoid main(){\n  vec3 c = vLN.z > .5 ? texture2D(map, vUv).rgb : vec3(.93,.91,.85);\n  c *= mix(.86, .98, smoothstep(0., 1.6, vP.y)) * (vLN.z > .5 ? 1. : .84);\n  c += (grain(floor(vUv * 420.)) - .5) * .018;\n  // ink stays dark under coloured light, white paper takes the colour\n  if (vLN.z > .5) { vec4 l = thrown(vP, own); c = mix(c, c * l.rgb * .85 + l.rgb * .2, l.a * .9); }\n  gl_FragColor = vec4(c, 1.);\n}`;\nconst BRASS = SHARED + `\nvoid main(){\n  vec3 n = normalize(vN), r = reflect(normalize(vP - cameraPosition), n);\n  float g = clamp(.42 + r.y * .42 - r.x * .22 + sin(vP.y * 3. + vP.x * 1.3) * .08, 0., 1.);\n  vec3 c = mix(vec3(.30,.205,.085), vec3(.80,.62,.33), g);\n  c += lamp(r) * vec3(.32,.29,.2) + (grain(floor(vec2(vP.x * 4., vP.y * 160.))) - .5) * .03;\n  gl_FragColor = vec4(c, 1.);\n}`;\n// Solid glass: every pixel is followed through the block, with reflection inside it and rounded edges.\nconst GLASS = SHARED + `\nuniform mat4 mm;\nconst vec3 PN[5] = vec3[5](vec3(-.8660254,.5,0.), vec3(.8660254,.5,0.), vec3(0.,-1.,0.), vec3(0.,0.,1.), vec3(0.,0.,-1.));\nconst float PD[5] = float[5](1.2990381, 1.2990381, 0., .7, .7);\nvec3 face(vec3 p){\n  vec3 n = vec3(0.);\n  for (int i = 0; i < 5; i++) n += PN[i] * (1. - smoothstep(0., .06, PD[i] - dot(p, PN[i])));\n  return normalize(n + vec3(1e-5));\n}\nvec3 outside(vec3 p, vec3 d){ return room((mm * vec4(p, 1.)).xyz, normalize(mat3(mm) * d)); }\nvec3 through(vec3 o, vec3 d, vec3 n0, float n){\n  vec3 p = o, r = refract(d, n0, 1. / n); float len = 0.;\n  for (int b = 0; b < 4; b++) {\n    float t = 1e4;\n    for (int i = 0; i < 5; i++) { float k = dot(r, PN[i]); if (k > 1e-4) t = min(t, (PD[i] - dot(p, PN[i])) / k); }\n    t = clamp(t, .0005, 6.); p += r * t; len += t;\n    vec3 m = face(p); if (dot(r, m) < 0.) m = -m;\n    vec3 q = refract(r, -m, n);\n    if (dot(q, q) > .01) {\n      vec3 c = p.y < .004 ? vec3(.62,.46,.22) : outside(p, q);\n      return c * exp(-len * vec3(.075,.025,.045));\n    }\n    r = reflect(r, -m);\n  }\n  return outside(p, r) * exp(-len * vec3(.075,.025,.045));\n}\nvoid main(){\n  vec3 d = normalize(vL - vCam), n = face(vL);\n  if (dot(n, d) > -.02) n = normalize(vLN);\n  float f = .04 + .96 * pow(1. - clamp(-dot(n, d), 0., 1.), 5.);\n  vec3 c = vec3(through(vL, d, n, 1.475).r, through(vL, d, n, 1.5).g, through(vL, d, n, 1.525).b);\n  vec3 r = reflect(d, n), wr = normalize(mat3(mm) * r);\n  c = mix(c, outside(vL, r), f);\n  // the lamp seen in the polished end, on the long left face, and along the bevels\n  float slant = wr.x / max(wr.z, .2) + wr.y * .6;\n  float sheen = smoothstep(-.42, -.12, slant) * (1. - smoothstep(-.02, .1, slant));\n  c += vec3(.9,1.,.95) * sheen * step(.5, wr.z) * .13;\n  float high = smoothstep(.2, 2.3, vL.y);\n  c = mix(c, vec3(.94,.985,.96), step(.5, -vLN.x) * (.12 + .62 * high) * (1. - .35 * smoothstep(.3, .55, abs(vL.z))));\n  float edge = 1. - abs(dot(n, normalize(vLN)));\n  c += vec3(1.,.99,.94) * smoothstep(.015, .13, edge) * (.16 + .55 * max(dot(normalize(mat3(mm) * n), normalize(vec3(-.6,.65,.45))), 0.));\n  gl_FragColor = vec4(c, 1.);\n}`;\nconst BEAM_V = `attribute vec3 info; varying vec3 vI; void main(){ vI = info; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;\nconst BEAM_F = SHARED.slice(SHARED.indexOf(\"vec3 spec\"), SHARED.indexOf(\"// Colour and strength\")) + `\nvarying vec3 vI;\nvoid main(){\n  vec3 white = vec3(1.,.985,.93); float t = clamp(vI.x, 0., 1.), rim = smoothstep(0., .3, t) * (1. - smoothstep(.7, 1., t));\n  vec3 c; float a;\n  if (vI.z < .5) { c = white; a = .2 * rim; }\n  else if (vI.z < 1.5) { c = mix(white, spec(t), smoothstep(.35, 1., vI.y) * .7); a = .15; }\n  else { c = spec(t); a = .085 * (1. - .35 * vI.y); }\n  gl_FragColor = vec4(c, a);\n}`;\n\nasync function start() {\n  const maps = await Promise.all(SHEETS.map((p) => page(p[5], p[6], p[7])));\n  const root = document.documentElement, stageEl = section.querySelector(\".op-stage\");\n  const words = section.querySelector(\".op-words\"), tools = section.querySelector(\".op-tools\"), note = section.querySelector(\".op-note\");\n  const stops = [...section.querySelectorAll(\".op-stop\")];\n\n  // Someone who has already scrolled past must not be moved by the taller section.\n  const place = section.getBoundingClientRect().bottom;\n  section.classList.add(\"op-on\");\n  if (place < innerHeight * 0.5) scrollBy({ top: section.getBoundingClientRect().bottom - place, behavior: \"instant\" });\n\n  let ready = false, frames = 0, still = 0, q = 0, phi = 0, drawn = 99, shots = [];\n  layout();\n  const s = stage(canvas, { view: () => shots[0], mood: \"studio\", lens: 22, background: \"#1E4D40\", frame });\n  if (!s) { fail(); return; }\n\n  // ---------- build ----------\n  const U = {\n    E: { value: new THREE.Vector2(0.726, 1.7) }, fan: { value: new THREE.Vector2(-0.2, -0.5) },\n    sc: { value: SHEETS.map((p) => new THREE.Vector3(p[0], 0, p[1])) }, ss: { value: SHEETS.map((p) => new THREE.Vector3(p[2], p[3], p[4])) },\n  };\n  const make = (fragmentShader, more = {}) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader, uniforms: { ...U, ...more } });\n  const put = (geo, mat, x, y, z, parent = s.scene) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.frustumCulled = false; parent.add(m); return m; };\n  const roomMat = make(ROOM), brass = make(BRASS);\n  const wall = put(new THREE.PlaneGeometry(80, 50), roomMat, 0, 10, -2.4);\n  put(new THREE.PlaneGeometry(80, 3.35).rotateX(-Math.PI / 2), roomMat, 0, 0, -0.725);\n  put(new THREE.PlaneGeometry(80, 20), roomMat, 0, -10, 0.95);\n  wall.onBeforeRender = (renderer) => {\n    if (renderer.debug) renderer.debug.onShaderError = (gl, program, vs, fs) => { console.warn(\"The live prism did not start:\", gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs)); ready = false; fail(); };\n    wall.onBeforeRender = () => {};\n  };\n\n  SHEETS.forEach(([x, z, w, h, th], i) => {\n    const m = put(new THREE.BoxGeometry(w, h, 0.018), make(PAPER, { map: { value: maps[i] }, own: { value: i } }), x, h / 2 + 0.004, z);\n    m.rotation.y = th;\n    const foot = put(new THREE.BoxGeometry(w * 0.42, 0.07, 0.12), brass, x, 0.035, z); foot.rotation.y = th;\n  });\n  // lamp house with its slit, and the tilting table\n  put(new THREE.BoxGeometry(1.2, 0.76, 1.3), brass, -5.1, 0.38, 0);\n  put(new THREE.BoxGeometry(1.28, 0.05, 1.38), brass, -5.1, 0.785, 0);\n  put(new THREE.BoxGeometry(0.02, 0.08, 1.24), new THREE.MeshBasicMaterial({ color: \"#fffdf2\", toneMapped: false }), SLIT[0] + 0.005, SLIT[1], 0);\n  put(new THREE.BoxGeometry(0.6, 0.31, 0.9), brass, 0, 0.155, 0);\n  const table = new THREE.Group(); table.position.y = PIVOT; s.scene.add(table);\n  put(new THREE.BoxGeometry(3.1, 0.06, 1.5), brass, 0, -0.032, 0, table);\n  const tri = new THREE.Shape(); tri.moveTo(-1.5, 0); tri.lineTo(1.5, 0); tri.lineTo(0, TALL); tri.closePath();\n  const mm = { value: new THREE.Matrix4() };\n  const glass = put(new THREE.ExtrudeGeometry(tri, { depth: 1.4, bevelEnabled: false }).translate(0, 0, -0.7), make(GLASS, { mm }), 0, 0, 0, table);\n  mm.value = glass.matrixWorld;\n\n  // ---------- the light, drawn as thin slices across the width of the ribbon ----------\n  const SLICES = 13, FAN = 40, INNER = 8;\n  const beam = (rows, depthTest, order) => {\n    const g = new THREE.BufferGeometry(), n = SLICES * rows * 6;\n    g.setAttribute(\"position\", new THREE.BufferAttribute(new Float32Array(n * 3), 3));\n    g.setAttribute(\"info\", new THREE.BufferAttribute(new Float32Array(n * 3), 3));\n    const m = put(g, new THREE.ShaderMaterial({ vertexShader: BEAM_V, fragmentShader: BEAM_F, transparent: true, depthWrite: false, depthTest, side: THREE.DoubleSide }), 0, 0, 0);\n    m.renderOrder = order; return m;\n  };\n  const outer = beam(FAN + 1, true, 2), inner = beam(INNER, false, 3);\n  // rows: [start, end, t]; neighbours are joined into a strip\n  function fill(target, state, z, rows, kind) {\n    const pos = target.geometry.attributes.position.array, info = target.geometry.attributes.info.array;\n    for (let i = 0; i < rows.length - 1; i++) {\n      const a = rows[i], b = rows[i + 1];\n      for (const [row, end] of [[a, 0], [a, 1], [b, 0], [b, 0], [a, 1], [b, 1]]) {\n        pos[state.i] = row[end][0]; pos[state.i + 1] = row[end][1]; pos[state.i + 2] = z;\n        info[state.i] = row[2]; info[state.i + 1] = end; info[state.i + 2] = kind; state.i += 3;\n      }\n    }\n  }\n  function light() {\n    const red = ray(N_RED, phi), violet = ray(N_VIOLET, phi), mid = ray((N_RED + N_VIOLET) / 2, phi), H = 0.036;\n    U.E.value.set(mid.p2[0], mid.p2[1]); U.fan.value.set(red.a2, violet.a2);\n    const o = { i: 0 }, n = { i: 0 };\n    const rays = Array.from({ length: FAN + 1 }, (_, k) => {\n      const r = ray(N_RED + (N_VIOLET - N_RED) * k / FAN, phi), off = (0.5 - k / FAN) * H * 2;\n      return { a: r.a2, p1: [r.p1[0], r.p1[1] + off], p2: [r.p2[0], r.p2[1] + off], t: (r.a2 - red.a2) / (violet.a2 - red.a2) };\n    });\n    for (let j = 0; j < SLICES; j++) {\n      const z = (j / (SLICES - 1) * 2 - 1) * RIBBON;\n      fill(outer, o, z, [[[SLIT[0], SLIT[1] + H], [mid.p1[0], mid.p1[1] + H], 0], [[SLIT[0], SLIT[1] - H], [mid.p1[0], mid.p1[1] - H], 1]], 0);\n      fill(outer, o, z, rays.map((r) => { const l = reach(r.p2, r.a, z); return [r.p2, [r.p2[0] + Math.cos(r.a) * l, r.p2[1] + Math.sin(r.a) * l], r.t]; }), 2);\n      fill(inner, n, z, rays.filter((_, k) => k % (FAN / INNER) === 0).map((r) => [r.p1, r.p2, r.t]), 1);\n    }\n    for (const m of [outer, inner]) { m.geometry.attributes.position.needsUpdate = true; m.geometry.attributes.info.needsUpdate = true; }\n  }\n\n  // ---------- five camera positions, measured from the real layout ----------\n  function layout() {\n    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, seen = Math.min(h, innerHeight), phone = innerWidth < 800;\n    let px, base, mid; // pixels per unit, height of the ledge, and the middle of the picture\n    if (phone) {\n      const top = stageEl.getBoundingClientRect().top;\n      base = h - 134; mid = 0.95;\n      px = clamp((base - (words.getBoundingClientRect().bottom - top) - 12) / 3.02, w / 8, w / 5.46);\n    } else {\n      px = Math.min(w * (w <= 1100 ? 0.88 : 1) / 9.6, h / 6);\n      base = Math.min(h - 0.66 * px, w * 0.93); mid = 4.35 - w / px / 2;\n    }\n    const view = (x, k, b, turn, tilt) => ({ at: [x, (b - h / 2) / k, 0], width: w / k, height: h / k, turn, tilt });\n    const share = phone ? 0.56 : 0.62, line = h - seen + share * seen;\n    const shot = (x, wide, tall, turn) => view(x, Math.min(w / wide, share * seen * 0.94 / tall), line, turn, 0.06);\n    const [c, b] = SHEETS;\n    shots = [\n      view(mid / SQUASH, px, base, TURN, 0.07),\n      phone ? shot(0.1, 3.5, 3.1, -0.28) : shot(0.5, 5.2, 3.1, -0.28),\n      phone ? shot(c[0], 1.2, 1.2, -0.26) : shot(c[0] + 0.1, 3.2, 1.4, -0.26),\n      phone ? shot(b[0], 1.5, 1.4, -0.3) : shot(b[0] - 0.1, 3.2, 1.4, -0.3),\n      phone ? shot(2.75, 2.5, 2.55, -0.3) : shot(3.1, 4, 2.75, -0.3),\n    ];\n    Object.assign(grip.style, { left: `${w / 2 + (-1.7 - mid) * px}px`, width: `${3.4 * px}px`, top: `${base - 3.05 * px}px`, height: `${2.8 * px}px` });\n  }\n\n  const goal = () => {\n    const r = section.getBoundingClientRect(), h = stageEl.offsetHeight;\n    return clamp((Math.min(0, innerHeight - h) - r.top) / Math.max(1, r.height - h), 0, 1);\n  };\n  const show = (el, a) => { el.style.opacity = a.toFixed(3); };\n\n  function frame(t, dt) {\n    if (!ready) return;\n    const step = Math.min(dt || 0.016, 0.05), aim = goal(), want = -slider.value * RAD;\n    q += (aim - q) * (1 - Math.exp(-step * 10)); if (Math.abs(aim - q) < 0.0002) q = aim;\n    phi += (want - phi) * (1 - Math.exp(-step * 9)); if (Math.abs(want - phi) < 0.0002) phi = want;\n    if (phi !== drawn) { drawn = phi; table.rotation.z = phi; light(); }\n\n    const x = q * 4, i = Math.min(3, Math.floor(x));\n    s.point(between(shots[i], shots[i + 1], ease(part(x - i, 0.2, 0.8))));\n    const first = 1 - part(x, 0.28, 0.43);\n    show(words, first); show(tools, first);\n    const live = first > 0.5 ? \"\" : \"none\"; words.style.pointerEvents = tools.style.pointerEvents = grip.style.pointerEvents = live;\n    stops.forEach((el, k) => show(el, part(x, k + 0.5, k + 0.65) * (k === 3 ? 1 : 1 - part(x, k + 1.3, k + 1.45))));\n    show(note, part(x, 1.5, 1.65));\n\n    // The drawn picture leaves only after the live one is really there.\n    if (++frames === 3) { section.classList.add(\"op-seen\"); root.classList.add(\"is-live\"); requestAnimationFrame(() => { layout(); wake(); }); }\n    still = q === aim && phi === want ? still + 1 : 0;\n    if (frames > 20 && still > 12) return false;\n  }\n  const wake = () => { still = 0; s.wake(); };\n\n  // ---------- the visitor's hand ----------\n  const say = () => { const v = +slider.value; slider.setAttribute(\"aria-valuetext\", v === 0 ? \"Level\" : `${Math.abs(v)} degrees to the ${v < 0 ? \"left\" : \"right\"}`); };\n  slider.addEventListener(\"input\", () => { say(); wake(); }); say();\n  let held = null;\n  grip.addEventListener(\"pointerdown\", (e) => { held = { x: e.clientX, v: +slider.value }; grip.setPointerCapture(e.pointerId); });\n  grip.addEventListener(\"pointermove\", (e) => { if (!held) return; slider.value = held.v + (e.clientX - held.x) / grip.clientWidth * 20; say(); wake(); });\n  for (const k of [\"pointerup\", \"pointercancel\", \"lostpointercapture\"]) grip.addEventListener(k, () => { held = null; });\n  // Keyboard focus on a control of the first stop brings that stop back.\n  section.querySelector(\".op-first\").addEventListener(\"focusin\", () => { if (q > 0.07) scrollTo({ top: section.getBoundingClientRect().top + scrollY, behavior: \"instant\" }); });\n\n  addEventListener(\"scroll\", wake, { passive: true });\n  new ResizeObserver(() => { layout(); wake(); }).observe(stageEl);\n  if (document.fonts) document.fonts.ready.then(() => { layout(); wake(); });\n  canvas.addEventListener(\"webglcontextlost\", () => { ready = false; fail(); });\n\n  q = goal(); ready = true; wake();\n}",
+    "pageId": "home"
+   }
+  ]
+ }
+}

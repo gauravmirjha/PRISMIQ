@@ -1,6 +1,6 @@
 # The kit: what a page script can import
 
-Each entry in `scenes` is one ES module for one page. It may import only from "kit", "three", "cannon-es" and "planck". Put `const canvas = document.getElementById(...)` first and stop quietly if something is missing. Words, links and forms stay in the HTML.
+Each entry in `scenes` is one ES module for one page. It may import only from "kit", "three", "cannon-es" and "planck". Put `const canvas = document.getElementById(...)` first and stop quietly if something is missing. Words, links and forms stay in the HTML. Start the scene on the last line: constants further down do not exist yet when an earlier line runs. If a scene fails, show the still and report it with console.error, never quietly.
 
 ## Motion
 - `clamp(x,a,b)`, `mix(a,b,t)`, `part(x,a,b)` (0 to 1 between a and b), `ease(t)`, `random(seed)` returns `r(a,b)`, `calm()` is true with reduced motion.

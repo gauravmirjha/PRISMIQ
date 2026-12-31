@@ -1,4 +1,5 @@
-import type { Concept, ConceptSet, ContentPlan, KnowledgeSet, Requirements, ResearchSynthesis, SeoPlan, SiteBundle, SitePlan, SiteReview, Ux } from "@prismiq/schemas";
+import { OPENING_MARK } from "@prismiq/schemas";
+import type { Concept, ConceptSet, ContentPlan, KnowledgeSet, Motion, Opening, Requirements, ResearchSynthesis, SeoPlan, SiteBundle, SitePlan, SiteReview, Stitch, Structure, Ux } from "@prismiq/schemas";
 
 // Written by hand for tests, about an invented pottery studio. Not output from any model.
 export const REQUIREMENTS: Requirements = {
@@ -51,7 +52,7 @@ const items = [
 const shared = { audienceFit: "Beginners who want to book and collectors who want to look.", threeD: "None. The real pieces are better than a model of one.", evidence: [{ sourceId: "S1", takeaway: "Dates come before the story" }] };
 export const CONCEPTS: ConceptSet = {
   concepts: [
-    { ...shared, key: "A", name: "Kiln log", moment: { what: "The log fills in as classes sell out", without: "This week's places, in order, with a button" }, scores: { clear: 5, fitting: 4, distinctive: 3, buildable: 5 }, thesis: "The site is the studio's logbook, open at this week's page.", brandFit: "The studio already runs on a paper log by the kiln.",
+    { ...shared, key: "A", name: "Kiln log", shows: "Which classes and pieces there are this week", moment: { what: "The log fills in as classes sell out", without: "This week's places, in order, with a button" }, scores: { clear: 5, fitting: 4, distinctive: 3, buildable: 5 }, thesis: "The site is the studio's logbook, open at this week's page.", brandFit: "The studio already runs on a paper log by the kiln.",
       medium: "tool", composition: "index", layoutPrinciples: ["Every page opens with a dated list", "Pictures sit beside entries, never above them"],
       imagery: "Plain daylight photographs of single pieces on the workbench", motion: "Entries mark themselves full as places go",
       opening: { headline: "What the kiln is doing this week", support: "Classes, firings and openings at the harbour, written up every Monday.", action: "Book a class", items },
@@ -59,7 +60,7 @@ export const CONCEPTS: ConceptSet = {
       tokens: { color: { canvas: "#dce9e4", surface: "#eef5f2", ink: "#10261f", inkSoft: "#3f5a51", accent: "#1b3fae", accentInk: "#ffffff", line: "#9db8ae" },
         type: { display: "Bricolage Grotesque", text: "Hanken Grotesk", displayWeight: 600, displayTracking: -0.03, displayLeading: 1, baseSize: 17, ratio: 1.33 },
         space: { unit: 6, section: 96 }, grid: { columns: 12, maxWidth: 1280, gutter: 24 }, shape: { radius: 0, border: 1, shadow: "none" }, motion: { energy: "restrained", duration: 220, easing: "ease-out" } } },
-    { ...shared, key: "B", name: "Harbour signal", moment: { what: "A departure board that changes over", without: "One large line saying what is free" }, scores: { clear: 4, fitting: 3, distinctive: 4, buildable: 4 }, thesis: "Class times shouted like ferry departures.", brandFit: "The studio stands on the quay and people walk past it.",
+    { ...shared, key: "B", name: "Harbour signal", shows: "Which classes and pieces there are this week", moment: { what: "A departure board that changes over", without: "One large line saying what is free" }, scores: { clear: 4, fitting: 3, distinctive: 4, buildable: 4 }, thesis: "Class times shouted like ferry departures.", brandFit: "The studio stands on the quay and people walk past it.",
       medium: "type", composition: "poster", layoutPrinciples: ["One message to a screen", "Type runs to the edges"],
       imagery: "Hands and wet clay, very close, high contrast", motion: "Headlines change over like a departure board",
       opening: { headline: "Two wheels free on Tuesday", support: "Evening throwing on the quay. Come as you are, wear something old.", action: "Book a class", items },
@@ -67,7 +68,7 @@ export const CONCEPTS: ConceptSet = {
       tokens: { color: { canvas: "#14213d", surface: "#1f2f52", ink: "#f4f6fb", inkSoft: "#b9c4dd", accent: "#ffc21a", accentInk: "#14213d", line: "#42557f" },
         type: { display: "Big Shoulders", text: "Archivo", displayWeight: 850, displayTracking: -0.01, displayLeading: 0.88, baseSize: 18, ratio: 1.5 },
         space: { unit: 8, section: 140 }, grid: { columns: 6, maxWidth: 1600, gutter: 32 }, shape: { radius: 0, border: 4, shadow: "hard" }, motion: { energy: "expressive", duration: 480, easing: "spring" } } },
-    { ...shared, key: "C", name: "One shelf", moment: { what: "One bowl turning slowly in side light", without: "A still photograph and two plain captions" }, scores: { clear: 2, fitting: 4, distinctive: 4, buildable: 3 }, thesis: "A single pot on a single shelf, with everything else in the margins.", brandFit: "The work is quiet, and so is the room it is made in.",
+    { ...shared, key: "C", name: "One shelf", shows: "Which classes and pieces there are this week", moment: { what: "One bowl turning slowly in side light", without: "A still photograph and two plain captions" }, scores: { clear: 2, fitting: 4, distinctive: 4, buildable: 3 }, thesis: "A single pot on a single shelf, with everything else in the margins.", brandFit: "The work is quiet, and so is the room it is made in.",
       medium: "photograph", composition: "stage", layoutPrinciples: ["One object to a screen", "Captions around the piece, never over it"],
       imagery: "One glazed bowl on a pale shelf, soft side light", motion: "None beyond a slow change between pieces",
       opening: { headline: "Pots made slowly, beside the sea", support: "See the latest firing, or come and make something yourself.", action: "Book a class", items },
@@ -110,9 +111,29 @@ export const BUNDLE: SiteBundle = {
   pages: CONTENT.pages.map((p) => ({ pageId: p.pageId, main: `<h1>${p.headline}</h1><p>${p.answer}</p><p><a class="go" href="/classes">Book a class</a></p>${p.sections.map((s) => `<section><h2>${s.heading}</h2><p>${s.copy}</p></section>`).join("")}` })),
   scenes: [], notes: ["The price of a class"],
 };
+/* The same site as BUNDLE, as the masters hand it over in parts. */
+const part = (id: string) => ({ id, job: "Answers one question", ground: "Pale green", layout: "One wide column", phone: "The same column, tighter", words: "The approved copy" });
+const partId = (heading: string) => heading.toLowerCase().replace(/[^a-z]+/g, "-");
+export const STRUCTURE: Structure = {
+  css: BUNDLE.css, header: BUNDLE.header, footer: BUNDLE.footer, opening: "Words on the left, the log on the right",
+  sample: `<section id="places-left"><h2>Places left</h2><p>Tuesday throwing has places.</p></section>`,
+  pages: CONTENT.pages.map((p) => ({ pageId: p.pageId, sections: [...(p.pageId === "home" ? [part("this-week")] : []), ...p.sections.map((s) => part(partId(s.heading)))] })),
+};
+export const OPENING: Opening = {
+  html: `<section id="this-week"><h1>${CONTENT.pages[0]!.headline}</h1><p>${CONTENT.pages[0]!.answer}</p><p><a class="go" href="/classes">Book a class</a></p></section>`,
+  css: "#this-week{padding-bottom:40px}", scene: "", still: "The same words", forTheStitcher: ["Keep the pale ground"],
+};
+export const MOTION: Motion = {
+  js: `const row = document.querySelector('[data-move="places"]'); row?.addEventListener("click", () => row.classList.toggle("open"));`, css: "",
+  hooks: [{ pageId: "home", sectionId: "places-left", name: "places", markup: "One element around the list", does: "Opens where it was touched" }],
+};
+export const STITCH: Stitch = {
+  idea: BUNDLE.idea, css: "", js: BUNDLE.js, scenes: [], notes: BUNDLE.notes,
+  pages: CONTENT.pages.map((p) => ({ pageId: p.pageId, main: `${p.pageId === "home" ? OPENING_MARK : `<h1>${p.headline}</h1><p>${p.answer}</p>`}${p.sections.map((s) => `<section id="${partId(s.heading)}"><h2>${s.heading}</h2><p${p.pageId === "home" ? ' data-move="places"' : ""}>${s.copy}</p></section>`).join("")}` })),
+};
 export const REVIEW: SiteReview = {
-  first_impression: "A working log that opens at this week.", marks: { idea: 4, craft: 4, type: 4, composition: 4, picture: 4, phone: 4 },
-  looks_generated: { yes: false, because: "It is built from the studio's own log" }, faults: [], keep: ["The dated list"],
+  first_impression: "A working log that opens at this week.", marks: { relevance: 4, idea: 4, craft: 4, type: 4, composition: 4, picture: 4, phone: 4 },
+  looks_generated: { yes: false, because: "It is built from the studio's own log" }, faults: [], still_open: [], keep: ["The dated list"],
 };
 
 export const SITE_PLAN: SitePlan = {
@@ -122,5 +143,7 @@ export const SITE_PLAN: SitePlan = {
 /** Every agent's prepared answer, picked by the first words of the prompt. */
 export const designAnswer = (prompt: string): unknown =>
   prompt.startsWith("Plan the pages") ? UX : prompt.startsWith("Propose three") ? CONCEPTS : prompt.startsWith("Extract reusable") ? KNOWLEDGE
-    : prompt.startsWith("Write the words") ? CONTENT : prompt.startsWith("Plan how each page") ? SEO : prompt.startsWith("Build the complete") ? BUNDLE
-      : prompt.startsWith("Decide which free pictures") ? { pictures: [] } : prompt.startsWith("Review the site") ? REVIEW : undefined;
+    : prompt.startsWith("Write the words") ? CONTENT : prompt.startsWith("Plan how each page") ? SEO : prompt.startsWith("Design the structure") ? STRUCTURE
+      : prompt.startsWith("Make the opening") ? OPENING
+        : prompt.startsWith("Design the movement") ? MOTION : prompt.startsWith("Stitch the site") ? STITCH
+      : prompt.startsWith("Decide which free pictures") ? { pictures: [] } : /^Review the (site|opening)/.test(prompt) ? REVIEW : undefined;

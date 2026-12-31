@@ -1,4 +1,4 @@
-import type { Brief, DesignTaste, TaskSpecInput } from "@prismiq/schemas";
+import { genreAgent, MEDIA, type Brief, type DesignTaste, type Medium, type TaskSpecInput } from "@prismiq/schemas";
 import { ConflictError, type TaskRow } from "@prismiq/workflow-engine";
 
 export const RESEARCH_RUN = "research";
@@ -102,13 +102,24 @@ export function planSeo(brief: Brief, options: { researchRunId: string; designRu
   return tasks;
 }
 
-/** One complete site: built, then judged by an agent that did not build it, then improved. */
-export function planBuild(brief: Brief, options: { researchRunId: string; designRunId: string; seoRunId: string }): TaskSpecInput[] {
-  const input = { ...options };
-  const build = { key: "build", title: "Build and test the site", agentId: "frontend-builder" };
+/**
+ * One complete site. Each master makes one part: pictures, structure, the opening, movement. The
+ * opening goes to the master of the kind of design that was chosen. An agent that made none of it
+ * judges that early draft before anything is built on it. The builder stitches the parts together,
+ * the same agent judges the result, and weak work is improved.
+ */
+export function planBuild(brief: Brief, options: { researchRunId: string; designRunId: string; seoRunId: string; medium: Medium }): TaskSpecInput[] {
+  const { medium, ...input } = options;
+  const build = { key: "build", title: "Stitch the parts together and test the site", agentId: "frontend-builder" };
   const improve = { key: "improve", title: "Work through the review", agentId: "frontend-builder" };
   const tasks: TaskSpecInput[] = [
-    { ...build, kind: "agent", input, timeoutMs: BUILD_TIMEOUT },
+    { key: "pictures", title: "Choose the pictures", kind: "agent", agentId: "picture-master", input, timeoutMs: 900_000 },
+    { key: "structure", title: "Design the structure", kind: "agent", agentId: "ui-designer", input, dependsOn: ["pictures"], timeoutMs: 900_000 },
+    { key: "opening", title: `Draft the opening: ${MEDIA[medium].toLowerCase()}`, kind: "agent", agentId: genreAgent(medium), input, dependsOn: ["structure"], timeoutMs: BUILD_TIMEOUT },
+    { key: "review-opening", title: "Judge the early draft", kind: "agent", agentId: "design-quality-director", input, dependsOn: ["opening"], timeoutMs: 600_000 },
+    { key: "fix-opening", title: "Correct the opening", kind: "agent", agentId: genreAgent(medium), input, dependsOn: ["review-opening"], timeoutMs: BUILD_TIMEOUT },
+    { key: "motion", title: "Design the movement", kind: "agent", agentId: "motion-master", input, dependsOn: ["structure"], timeoutMs: 900_000 },
+    { ...build, kind: "agent", input, dependsOn: ["fix-opening", "motion"], timeoutMs: BUILD_TIMEOUT },
     { key: "review", title: "Judge how it looks", kind: "agent", agentId: "design-quality-director", input, dependsOn: ["build"], timeoutMs: 600_000 },
     { ...improve, kind: "agent", input, dependsOn: ["review"], timeoutMs: BUILD_TIMEOUT },
     { key: "review-r2", title: "Judge it again", kind: "agent", agentId: "design-quality-director", input, dependsOn: ["improve"], timeoutMs: 600_000 },

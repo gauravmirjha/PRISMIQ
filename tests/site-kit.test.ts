@@ -54,7 +54,10 @@ describe("design taste", () => {
   it("sends directions back when they ignore what was asked for", () => {
     const ask = (t: object) => tasteProblems(CONCEPTS, designTasteSchema.parse(t)).join("\n");
     expect(ask({})).toBe("");
-    expect(ask({ depth: "3d" })).toMatch(/wants a 3D scene/);
+    expect(ask({ depth: "3d" })).toMatch(/likes 3D: at least one/);
+    // Liking 3D never decides what is recommended: the direction that shows the business best may be flat.
+    const one = { ...CONCEPTS, concepts: CONCEPTS.concepts.map((c) => (c.key === "C" ? { ...c, medium: "scene" as const } : c)) };
+    expect(tasteProblems(one, designTasteSchema.parse({ depth: "3d" }))).toEqual([]);
     expect(ask({ depth: "physics" })).toMatch(/real physics/);
     expect(ask({ pictures: "none" })).toMatch(/type and colour only/);
     expect(ask({ movement: "still" })).toMatch(/A: the client wants it still/);

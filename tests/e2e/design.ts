@@ -11,7 +11,7 @@ import { startPostgres } from "../../scripts/postgres";
 import { prepareDatabase } from "../../scripts/prepare-database";
 import { connect } from "@prismiq/database";
 import { seedResearch } from "../support/database";
-import { BUNDLE, CONCEPTS, designAnswer, REQUIREMENTS, SYNTHESIS } from "../support/design-fixtures";
+import { CONCEPTS, designAnswer, REQUIREMENTS, STRUCTURE, SYNTHESIS } from "../support/design-fixtures";
 import { standInModel } from "../support/model";
 
 // pnpm e2e:design: walks the design workflow in a browser. It has its own database, files, worker
@@ -24,8 +24,8 @@ await mkdir(out, { recursive: true });
 const dir = await mkdtemp(path.join(os.tmpdir(), "prismiq-design-"));
 // The person picks direction B below, so the prepared site has to use B's typefaces.
 const type = CONCEPTS.concepts[1]!.tokens.type;
-const inB = { ...BUNDLE, css: BUNDLE.css.replace("Bricolage Grotesque Variable", `${type.display} Variable`).replace("Hanken Grotesk Variable", `${type.text} Variable`) };
-const model = await standInModel((prompt) => (prompt.startsWith("Build the complete") ? inB : designAnswer(prompt)));
+const inB = { ...STRUCTURE, css: STRUCTURE.css.replace("Bricolage Grotesque Variable", `${type.display} Variable`).replace("Hanken Grotesk Variable", `${type.text} Variable`) };
+const model = await standInModel((prompt) => (prompt.startsWith("Design the structure") ? inB : designAnswer(prompt)));
 const pg = await startPostgres({ dir: path.join(dir, "pg"), port: PG_PORT, password: "test-owner-password", flags: ["-c", "fsync=off"] });
 // Set before .env is read: values that exist already are kept, even empty ones.
 Object.assign(process.env, model.env, {

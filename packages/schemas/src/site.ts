@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Direction, Ux } from "./design";
 import type { ContentPlan, SeoPlan } from "./seo";
+import { serious, SEVERITIES } from "./ticket";
 
 /** What the Frontend Builder writes. The code adds the head, fonts and security rules. */
 export const siteBundleSchema = z.object({
@@ -21,6 +22,7 @@ export const siteChangesSchema = z.object({
   edits: z.array(z.object({ part: partName, find: z.string().min(1).describe("Exact text that occurs once in that part"), replace: z.string() })),
   rewrites: z.array(z.object({ part: partName, content: z.string() })).describe("Only for a part that changes almost completely, or a scene that is new"),
   did: z.array(z.string()).describe("What was changed, one line each"),
+  solves: z.array(z.string()).describe("The ids of the tickets these changes solve. An empty list if there were no tickets"),
 });
 export type SiteChanges = z.infer<typeof siteChangesSchema>;
 
@@ -63,17 +65,19 @@ export interface SitePicture {
 const mark = z.number().int().min(1).max(5);
 export const siteReviewSchema = z.object({
   first_impression: z.string().describe("Two honest sentences, as a design director seeing it for the first time"),
-  marks: z.object({ idea: mark, craft: mark, type: mark, composition: mark, picture: mark, phone: mark }).describe("3 is acceptable, 4 is good enough to show a client, 5 is rare"),
+  marks: z.object({ relevance: mark.describe("Does the picture show what this business does and what its words say, or could it stand on any site?"), idea: mark, craft: mark, type: mark, composition: mark, picture: mark, phone: mark }).describe("3 is acceptable, 4 is good enough to show a client, 5 is rare"),
   looks_generated: z.object({ yes: z.boolean(), because: z.string() }),
   faults: z.array(z.object({
     where: z.string().describe("Page, size and place, such as: home at 390 px, second screen"),
+    part: z.string().describe("The part it belongs to, copied exactly from the list of parts"),
     seen: z.string().describe("What is visibly wrong"), fix: z.string().describe("The exact change that would solve it"),
-    weight: z.enum(["must", "should"]),
+    severity: z.enum(SEVERITIES).describe("critical: cannot be used. high: broken, unreadable or looks generated. medium: noticeable. low: polish"),
   })).max(12),
+  still_open: z.array(z.string()).describe("The ids of earlier tickets whose fault can still be seen. An empty list if none"),
   keep: z.array(z.string()).describe("What works and must not be lost"),
 });
 export type SiteReview = z.infer<typeof siteReviewSchema>;
-export const reviewPasses = (r: SiteReview) => !r.looks_generated.yes && Object.values(r.marks).every((m) => m >= 4) && !r.faults.some((f) => f.weight === "must");
+export const reviewPasses = (r: SiteReview) => !r.looks_generated.yes && Object.values(r.marks).every((m) => m >= 4) && !r.faults.some((f) => serious(f.severity));
 
 export interface SitePlan {
   name: string;

@@ -168,8 +168,8 @@ export function tasteProblems(set: ConceptSet, taste: DesignTaste): string[] {
   const out: string[] = [], count = (ok: (c: Concept) => boolean) => set.concepts.filter(ok).length;
   const pick = set.concepts.find((c) => c.key === set.recommendation.key);
   const is3d = (c: Concept) => THREE_D.includes(c.medium);
-  if (taste.depth === "3d" && (count(is3d) < 2 || (pick && !is3d(pick)))) out.push("The client wants a 3D scene: at least two directions, and the recommended one, must use the medium scene, journey or physics");
-  if (taste.depth === "physics" && (count((c) => c.medium === "physics") < 1 || pick?.medium !== "physics")) out.push("The client wants real physics: the recommended direction must use the medium physics");
+  if (taste.depth === "3d" && !count(is3d)) out.push("The client likes 3D: at least one direction must use the medium scene, journey or physics");
+  if (taste.depth === "physics" && !count((c) => c.medium === "physics")) out.push("The client likes real physics: at least one direction must use the medium physics");
   if (taste.depth === "flat" && count(is3d)) out.push("The client wants it flat: no direction may use the medium scene, journey or physics");
   if (taste.pictures === "photo" && pick && pick.medium !== "photograph" && !/photo/i.test(pick.imagery)) out.push("The client wants photographs: the recommended direction must be built on them");
   if (taste.pictures === "none" && count((c) => c.medium === "photograph" || c.medium === "prints")) out.push("The client wants type and colour only: no direction may use photographs or prints");
@@ -185,6 +185,7 @@ export const conceptSchema = z.object({
   key: z.enum(["A", "B", "C"]),
   name: z.string().describe("Two or three words"),
   thesis: z.string().describe("Finishes the sentence: it is the site where ..."),
+  shows: z.string().describe("What a stranger learns about what this business does from the first screen alone, with the headline covered up"),
   moment: z.object({
     what: z.string().describe("The one thing people would describe to a friend"),
     without: z.string().describe("What still persuades them if that effect is hidden or fails to load"),

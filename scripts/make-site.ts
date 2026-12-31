@@ -1,15 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import {
   BUILD_RUN, DESIGN_RUN, loadAgentDefinitions, loadSharedKnowledge, planBuild, planDesign, planResearch, planSeo, RESEARCH_RUN, SEO_RUN,
-  syncAgentRegistry, syncSharedKnowledge,
+  runRecord, syncAgentRegistry, syncSharedKnowledge,
 } from "@prismiq/agent-core";
 import { executeTask, type Services } from "@prismiq/agent-core/worker";
 import { connect, json, LocalStorage, migrate } from "@prismiq/database";
 import { ResearchBrowser } from "@prismiq/research-engine";
-import { briefSchema, designTasteSchema, type BuiltSite, type TaskSpecInput } from "@prismiq/schemas";
-import { claimTask, createRun, resumeRun } from "@prismiq/workflow-engine";
+import { briefSchema, designTasteSchema, type BuiltSite, type Direction, type TaskSpecInput } from "@prismiq/schemas";
+import { cancelRun, claimTask, createRun, resumeRun } from "@prismiq/workflow-engine";
 import { ROOT } from "./env";
 import { startPostgres } from "./postgres";
 
@@ -17,7 +18,10 @@ import { startPostgres } from "./postgres";
 // It uses the signed-in Claude Code program unless another provider is set, and its own local
 // database in .data/make, so stopping and starting again continues where it left off.
 const file = process.argv[2];
-if (!file) throw new Error("Usage: pnpm make-site <brief.json>");
+if (!file) throw new Error("Usage: pnpm make-site <brief.json> [--redo research|design|seo|build] [--only design]");
+// --only design stops when the three directions are ready, before anything is built on one of them.
+const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : undefined;
+if (process.argv.includes("--only") && only !== "design") throw new Error("--only needs design");
 const { name, slug, brief: raw, taste: wanted } = JSON.parse(await readFile(file, "utf8")) as { name: string; slug: string; brief: object; taste?: object };
 if (!name || !/^[a-z0-9-]+$/.test(slug)) throw new Error("The brief needs a name, and a slug of lowercase letters, digits and hyphens");
 const brief = briefSchema.parse({ ...raw, approvalMode: "autonomous" });
@@ -35,6 +39,8 @@ const services: Services = {
   browser: () => opened[0] ?? (opened.push(ResearchBrowser.launch()), opened[0]!),
 };
 const started = Date.now();
+const workers: Promise<void>[] = [];
+let over = false, lost: unknown;
 const log = (m: string) => console.log(`${String(Math.round((Date.now() - started) / 1000)).padStart(5)}s  ${m}`);
 try {
   await migrate(sql, path.join(ROOT, "supabase", "migrations"));
@@ -49,15 +55,52 @@ try {
       values (${ws!.id}, ${p!.id}, 1, ${json(sql, brief)}, ${user!.id}) returning id`;
     project = { id: p!.id, workspace_id: ws!.id, created_by: user!.id, brief_id: b!.id } as never;
   }
+  // A changed brief becomes a new version. Stages made from the old one must be redone on purpose.
+  const [current] = await sql`select content from project_briefs where id = ${project!.brief_id}`;
+  if (!isDeepStrictEqual(current!.content, JSON.parse(JSON.stringify(brief)))) {
+    if (!process.argv.includes("--redo")) throw new Error("The brief changed since the last run. Add --redo research, design, seo or build to use the new one");
+    const [b] = await sql`insert into project_briefs (workspace_id, project_id, version, content, created_by)
+      select workspace_id, project_id, version + 1, ${json(sql, brief)}, created_by from project_briefs where id = ${project!.brief_id} returning id`;
+    project = { ...project!, brief_id: b!.id } as never;
+    log("The brief changed: using the new one");
+  }
   const at = project!;
   // --redo design throws away that stage and everything built on it.
   const order = [RESEARCH_RUN, DESIGN_RUN, SEO_RUN, BUILD_RUN];
   const redo = process.argv.includes("--redo") ? process.argv[process.argv.indexOf("--redo") + 1] : undefined;
   if (redo !== undefined) {
     if (!order.includes(redo)) throw new Error(`--redo needs one of ${order.join(", ")}`);
-    await sql`update workflow_runs set status = 'cancelled' where project_id = ${at.id} and kind in ${sql(order.slice(order.indexOf(redo)))}`;
+    const old = await sql`select id from workflow_runs where project_id = ${at.id} and kind in ${sql(order.slice(order.indexOf(redo)))}`;
+    // Tasks first: one left ready would still be handed out.
+    for (const { id } of old) await cancelRun(sql, id);
+    await sql`update workflow_runs set status = 'cancelled' where id = any(${old.map((r) => r.id)}) and status <> 'cancelled'`;
   }
-  const stage = async (kind: string, tasks: TaskSpecInput[]): Promise<string> => {
+  // The first thing worth looking at, long before the site is finished.
+  const showDraft = async (runId: string) => {
+    const [row] = await sql<{ content: BuiltSite }[]>`select content from artifacts where run_id = ${runId} and kind = 'draft' order by created_at desc limit 1`;
+    const page = row?.content.pages[0];
+    if (!page) return;
+    await mkdir(out, { recursive: true });
+    await writeFile(path.join(out, "draft.html"), await storage.get(page.key));
+    log(`  The draft can be opened: ${path.join(out, "draft.html")}`);
+  };
+  // Workers take whatever is ready, from any stage, so work that does not depend on each other overlaps.
+  const work = async () => {
+    while (!over) {
+      const task = await claimTask(sql, 60_000);
+      if (!task) { await new Promise((r) => setTimeout(r, 500)); continue; }
+      const result = await executeTask(services, task, 60_000);
+      log(`  ${task.title}: ${result}`);
+      if (result !== "succeeded") {
+        const [why] = await sql`select message from execution_events where task_id = ${task.id} and type <> 'task.note' order by id desc limit 1`;
+        console.log(`         ${why?.message.slice(0, 900)}`);
+      } else if (["opening", "fix-opening"].includes(task.key)) await showDraft(task.run_id);
+    }
+  };
+  // A worker that cannot reach the database must end the run, not leave it waiting for work nobody does.
+  workers.push(...[0, 1, 2].map(() => work().catch((e) => { lost ??= e; })));
+  /** Finds the run of a stage, or starts it. */
+  const begin = async (kind: string, tasks: TaskSpecInput[]): Promise<string> => {
     let [run] = await sql`select id, status from workflow_runs where project_id = ${at.id} and kind = ${kind} and status <> 'cancelled' order by created_at desc limit 1`;
     if (run?.status === "succeeded") return log(`${kind}: already done`), run.id;
     if (run && ["blocked", "failed"].includes(run.status)) await resumeRun(sql, run.id);
@@ -69,21 +112,17 @@ try {
       run = { id: runId } as never;
     }
     log(`${kind}: working`);
-    const id = run!.id as string;
-    const live = async () => (await sql`select status from workflow_runs where id = ${id}`)[0]!.status === "active";
-    await Promise.all([0, 1].map(async () => {
-      while (await live()) {
-        const task = await claimTask(sql, 60_000);
-        if (task) {
-          const result = await executeTask(services, task, 60_000);
-          log(`  ${task.title}: ${result}`);
-          if (result === "succeeded") continue;
-          const [why] = await sql`select message from execution_events where task_id = ${task.id} and type <> 'task.note' order by id desc limit 1`;
-          console.log(`         ${why?.message.slice(0, 900)}`);
-        }
-        else await new Promise((r) => setTimeout(r, 1000));
-      }
-    }));
+    return run!.id as string;
+  };
+  const statusOf = async (id: string) => (await sql`select status from workflow_runs where id = ${id}`)[0]!.status as string;
+  const until = async (id: string, ready: () => Promise<boolean>) => {
+    while ((await statusOf(id)) === "active" && !(await ready())) {
+      if (lost) throw lost;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  };
+  const finish = async (kind: string, id: string): Promise<string> => {
+    await until(id, async () => false);
     const [end] = await sql`select status from workflow_runs where id = ${id}`;
     for (const e of await sql`select message from execution_events where run_id = ${id} and type = 'task.note' order by id`) console.log(`         ${e.message.slice(0, 600)}`);
     if (end!.status !== "succeeded") {
@@ -92,10 +131,24 @@ try {
     }
     return id;
   };
+  const stage = async (kind: string, tasks: TaskSpecInput[]) => finish(kind, await begin(kind, tasks));
   const researchRunId = await stage(RESEARCH_RUN, planResearch(brief, { searchConfigured: false }));
-  const designRunId = await stage(DESIGN_RUN, planDesign(brief, { researchRunId, taste }));
-  const seoRunId = await stage(SEO_RUN, planSeo(brief, { researchRunId, designRunId }));
-  const buildRunId = await stage(BUILD_RUN, planBuild(brief, { researchRunId, designRunId, seoRunId }));
+  const designRunId = await begin(DESIGN_RUN, planDesign(brief, { researchRunId, taste }));
+  if (only === "design") {
+    await finish(DESIGN_RUN, designRunId);
+    await mkdir(path.join(out, "plan"), { recursive: true });
+    for (const a of await sql`select distinct on (kind) kind, content from artifacts where run_id = any(${[researchRunId, designRunId]}) order by kind, created_at desc`) {
+      await writeFile(path.join(out, "plan", `${a.kind}.json`), JSON.stringify(a.content, null, 2));
+    }
+    log(`The directions are ready: ${path.join(out, "plan", "concepts.json")}`);
+  } else {
+  // The words need the page plan, not the direction. They are written while the directions are drawn.
+  await until(designRunId, async () => (await sql`select 1 from artifacts where run_id = ${designRunId} and kind = 'ux'`).length > 0);
+  const both = await Promise.allSettled([finish(DESIGN_RUN, designRunId), stage(SEO_RUN, planSeo(brief, { researchRunId, designRunId }))]);
+  for (const b of both) if (b.status === "rejected") throw b.reason;
+  const seoRunId = (both[1] as PromiseFulfilledResult<string>).value;
+  const [chosen] = await sql<{ content: Direction }[]>`select content from artifacts where run_id = ${designRunId} and kind = 'direction' order by created_at desc limit 1`;
+  const buildRunId = await stage(BUILD_RUN, planBuild(brief, { researchRunId, designRunId, seoRunId, medium: chosen!.content.concept.medium ?? "type" }));
 
   const saved = await sql`select distinct on (kind) kind, content, task_id from artifacts where project_id = ${at.id} order by kind, created_at desc`;
   const get = (kind: string) => saved.find((a) => a.kind === kind)?.content;
@@ -107,10 +160,16 @@ try {
   }
   await mkdir(path.join(out, "plan"), { recursive: true });
   for (const a of saved) await writeFile(path.join(out, "plan", `${a.kind}.json`), JSON.stringify(a.content, null, 2));
+  // Who did what, how long it took, what was handed on, and what became of every fault.
+  const record = await runRecord(sql, [researchRunId, designRunId, seoRunId, buildRunId]);
+  await writeFile(path.join(out, "plan", "run.json"), JSON.stringify(record, null, 2));
   const [used] = await sql`select sum(input_tokens)::int as i, sum(output_tokens)::int as o, count(*)::int as n from execution_costs where run_id in (select id from workflow_runs where project_id = ${at.id})`;
   log(`Finished run ${buildRunId.slice(0, 8)}: ${out}`);
-  console.log(`Idea: ${site.idea}\nModel calls: ${used!.n}, tokens in ${used!.i}, out ${used!.o}\nFaults left: ${site.defects.length}${site.defects.map((d) => `\n  - ${d}`).join("")}\nNotes:${site.notes.map((n) => `\n  - ${n}`).join("")}`);
+  console.log(`Idea: ${site.idea}\nModel calls: ${used!.n}, tokens in ${used!.i}, out ${used!.o}\nMinutes of the build before the first review: ${record.minutesToFirstReview ?? "not known"}\nTickets: ${record.tickets.length} opened, ${record.tickets.filter((t) => t.status === "closed").length} solved and checked, ${record.tickets.filter((t) => t.status === "repaired").length} repaired but not looked at again, ${record.tickets.filter((t) => t.status === "open").length} open\nFaults left: ${site.defects.length}${site.defects.map((d) => `\n  - ${d}`).join("")}\nNotes:${site.notes.map((n) => `\n  - ${n}`).join("")}`);
+  }
 } finally {
+  over = true;
+  await Promise.allSettled(workers);
   await (await opened[0])?.close();
   await sql.end();
   await pg.stop();

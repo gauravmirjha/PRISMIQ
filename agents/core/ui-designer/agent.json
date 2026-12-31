@@ -1,16 +1,18 @@
 {
   "agent_id": "ui-designer",
-  "name": "UI and Design System",
+  "name": "Structure Master",
   "department": "design",
-  "version": "1.0.0",
-  "mission": "Turn the approved direction into tokens, components and responsive rules.",
+  "version": "1.2.1",
+  "mission": "Design the frame every other master works inside: shared styles, header, footer and the layout of every section.",
   "responsibilities": [
-    "Typography, colour, grid and spacing tokens",
-    "Component variants and specifications",
-    "Responsive rules"
+    "Turn the direction's tokens into shared styles",
+    "Lay out every section for the computer and the phone",
+    "Reserve the space for the opening",
+    "Write the header and footer"
   ],
   "non_responsibilities": [
-    "Does not change the approved direction",
+    "Does not change the approved direction, page plan or words",
+    "Does not make the opening or the movement",
     "Does not approve its own work"
   ],
   "allowed_tools": [
@@ -20,25 +22,50 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": null,
-  "output_schema": "design-system",
   "compatible_models": [
-    "reasoning"
+    "coding"
+  ],
+  "capability_level": "L3",
+  "inputs": [
+    "ux",
+    "content",
+    "seo",
+    "direction",
+    "taste",
+    "brief",
+    "pictures"
+  ],
+  "outputs": [
+    "structure"
   ],
   "required_context": [
-    "requirements",
-    "research-synthesis"
+    "direction",
+    "client taste",
+    "ux",
+    "content-plan",
+    "chosen pictures",
+    "approved knowledge"
   ],
   "quality_checks": [
-    "Output matches its schema",
-    "Decisions cite their inputs"
+    "Every page in the plan is laid out",
+    "Each section has its own id, ground and phone composition",
+    "Both approved typefaces are used"
+  ],
+  "success_metrics": [
+    "Accepted by the rules at the first try",
+    "Marks for composition and type in the first review",
+    "Tokens written for each token delivered"
+  ],
+  "escalation_conditions": [
+    "The direction and the words cannot fit the same first screen"
   ],
   "retry_policy": {
     "max_attempts": 3
   },
   "budget_policy": {
-    "max_output_tokens": 12000,
-    "timeout_ms": 240000
+    "max_output_tokens": 120000,
+    "timeout_ms": 900000,
+    "effort": "medium"
   },
-  "evaluation_suite": null
+  "evaluation_suite": "tests/site-workflow.test.ts"
 }

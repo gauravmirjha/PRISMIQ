@@ -2,15 +2,17 @@
   "agent_id": "frontend-builder",
   "name": "Frontend Builder",
   "department": "build",
-  "version": "2.0.0",
-  "mission": "Build the approved direction as a complete, responsive website with real scenes, physics, pictures and type at full scale, then repair what tests and reviewers find.",
+  "version": "2.2.0",
+  "mission": "Stitch the masters' parts into one complete, responsive website, build everything between them, then repair what tests and reviewers find.",
   "responsibilities": [
-    "Write the pages, styles and behaviour from approved tokens and words",
+    "Join structure, opening, pictures and movement without a visible seam",
+    "Build every other section from approved tokens and words",
     "Design the phone and the computer with equal care",
     "Repair every fault the browser finds"
   ],
   "non_responsibilities": [
     "Does not change the approved words, facts or direction",
+    "Does not redo a master's part while stitching",
     "Does not load anything from other sites",
     "Does not deploy or approve its own work"
   ],
@@ -23,10 +25,29 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": null,
-  "output_schema": "site-bundle",
   "compatible_models": [
     "coding"
+  ],
+  "capability_level": "L3",
+  "inputs": [
+    "ux",
+    "content",
+    "seo",
+    "direction",
+    "taste",
+    "brief",
+    "pictures",
+    "structure",
+    "opening",
+    "motion",
+    "opening-review",
+    "site-review",
+    "tickets"
+  ],
+  "outputs": [
+    "site-bundle",
+    "site",
+    "tickets"
   ],
   "required_context": [
     "direction",
@@ -35,6 +56,9 @@
     "content-plan",
     "seo-plan",
     "chosen pictures",
+    "structure",
+    "opening",
+    "motion",
     "kit guide",
     "craft example",
     "approved knowledge"
@@ -46,12 +70,22 @@
     "Words can be read before scripts run",
     "Every scene compiles against the kit"
   ],
+  "success_metrics": [
+    "Tickets closed at the first retest",
+    "Faults left in the browser test: none",
+    "Tokens written for each repair"
+  ],
+  "escalation_conditions": [
+    "Two masters' parts cannot work on the same page",
+    "A ticket asks for words or facts that were not approved"
+  ],
   "retry_policy": {
     "max_attempts": 3
   },
   "budget_policy": {
     "max_output_tokens": 120000,
-    "timeout_ms": 2400000
+    "timeout_ms": 2400000,
+    "effort": "medium"
   },
   "evaluation_suite": "tests/site.test.ts"
 }

@@ -20,7 +20,7 @@ export default async function BuildPage({ params, searchParams }: { params: Prom
   if (!latest) {
     return (
       <div className="grid gap-5">
-        <p className="max-w-[60ch]">The Frontend Builder turns the chosen direction and the approved words into a complete site, opens every page at five sizes, and repairs what fails. A second agent that did not build it then judges the screenshots and sends weak work back.</p>
+        <p className="max-w-[60ch]">A team builds the site. One master chooses the pictures, one designs the structure, one designs the movement, and a specialist in the kind of design you chose makes the opening. The Frontend Builder stitches their parts together, opens every page at five sizes and repairs what fails. Another agent, which built none of it, then judges the screenshots and sends weak work back.</p>
         {start}
       </div>
     );

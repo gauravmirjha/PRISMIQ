@@ -74,7 +74,7 @@ it("takes the recommendation, and says so, when nobody is to be asked", async ()
   await drain();
   expect(await status(runId)).toBe("succeeded");
   const [d] = await db.service`select content, produced_by from artifacts where kind = 'direction'`;
-  expect(d).toMatchObject({ produced_by: "creative-director@1.3.0", content: { chosenBy: "agent", concept: { key: "A" } } });
+  expect(d).toMatchObject({ produced_by: "creative-director@1.5.0", content: { chosenBy: "agent", concept: { key: "A" } } });
 });
 
 it("asks about the page plan first when set to ask at every step", async () => {
@@ -118,7 +118,7 @@ it("offers only approved lessons, never another workspace's, and lets only edito
   const stranger = await seedProject(db.service);
   const find = (ws: string) => findKnowledge(db.service, { workspaceId: ws, industry: "Ceramics studio", categories: ["ux", "layout"], text: "booking availability classes" });
   const [k] = await db.service`select id, status, produced_by, sources from knowledge_items where run_id = ${runId}`;
-  expect(k).toMatchObject({ status: "candidate", produced_by: "design-intelligence@1.0.0", sources: [{ url: "https://studio.example/" }] });
+  expect(k).toMatchObject({ status: "candidate", produced_by: "design-intelligence@1.1.0", sources: [{ url: "https://studio.example/" }] });
   expect(await find(workspaceId)).toEqual([]);
 
   const review = (user: string) => asUser(user, (tx) => tx`update knowledge_items set status = 'approved', reviewed_by = ${user}, reviewed_at = now()

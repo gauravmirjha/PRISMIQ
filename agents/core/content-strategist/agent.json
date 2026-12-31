@@ -2,7 +2,7 @@
   "agent_id": "content-strategist",
   "name": "Content Strategist",
   "department": "content",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mission": "Write the real words of the site so each page answers the question its visitors bring.",
   "responsibilities": [
     "Find the main question behind each page",
@@ -20,10 +20,18 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": "ux",
-  "output_schema": "content-plan",
   "compatible_models": [
     "reasoning"
+  ],
+  "capability_level": "L3",
+  "inputs": [
+    "brief",
+    "requirements",
+    "research-synthesis",
+    "ux"
+  ],
+  "outputs": [
+    "content"
   ],
   "required_context": [
     "requirements",
@@ -35,6 +43,13 @@
     "Every page in the plan has words",
     "Every number came from the client",
     "Every placeholder is listed as a missing fact"
+  ],
+  "success_metrics": [
+    "Invented facts: none",
+    "Words accepted without a revision"
+  ],
+  "escalation_conditions": [
+    "A page cannot be written without facts the client has not given"
   ],
   "retry_policy": {
     "max_attempts": 3

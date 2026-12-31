@@ -2,7 +2,7 @@
   "agent_id": "design-intelligence",
   "name": "Design Intelligence",
   "department": "research",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mission": "Turn approved research into general design lessons the studio can reuse, each traceable to its sources.",
   "responsibilities": [
     "Extract lessons that hold beyond one project",
@@ -21,10 +21,16 @@
   "required_permissions": [
     "project.read"
   ],
-  "input_schema": "research-synthesis",
-  "output_schema": "knowledge-set",
   "compatible_models": [
     "reasoning"
+  ],
+  "capability_level": "L2",
+  "inputs": [
+    "research-synthesis",
+    "sources"
+  ],
+  "outputs": [
+    "knowledge"
   ],
   "required_context": [
     "research-synthesis",
@@ -33,6 +39,12 @@
   "quality_checks": [
     "Every item cites an inspected source",
     "No item names the client or project"
+  ],
+  "success_metrics": [
+    "Share of proposed lessons a person approves"
+  ],
+  "escalation_conditions": [
+    "A lesson would copy another site's look or words"
   ],
   "retry_policy": {
     "max_attempts": 3

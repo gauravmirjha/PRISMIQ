@@ -39,12 +39,12 @@ describe("rules for a generated site", () => {
     expect(report.shots[0]!.label).toBe("index.html at 1440 px, 0% down");
   }, 70_000);
   it("applies exact corrections and never guesses where one belongs", () => {
-    const good = applyChanges(BUNDLE, { edits: [{ part: "css", find: "#dce9e4", replace: "#ffcf3a" }], rewrites: [{ part: "scene:home", content: "export {}" }], did: [] });
+    const good = applyChanges(BUNDLE, { edits: [{ part: "css", find: "#dce9e4", replace: "#ffcf3a" }], rewrites: [{ part: "scene:home", content: "export {}" }], did: [], solves: [] });
     expect(good.problems).toEqual([]);
     expect(good.bundle.css).toContain("#ffcf3a");
     expect(good.bundle.scenes).toHaveLength(1);
     expect(BUNDLE.css).toContain("#dce9e4");
-    const bad = applyChanges(BUNDLE, { edits: [{ part: "css", find: "color", replace: "" }, { part: "main:attic", find: "x", replace: "" }], rewrites: [], did: [] });
+    const bad = applyChanges(BUNDLE, { edits: [{ part: "css", find: "color", replace: "" }, { part: "main:attic", find: "x", replace: "" }], rewrites: [], did: [], solves: [] });
     expect(bad.problems.join()).toMatch(/occurs \d+ times[^]*no part called "main:attic"/);
   });
   it("puts a 3D scene with physics and a picture into a page that still passes", async () => {
@@ -79,7 +79,8 @@ describe("rules for a generated site", () => {
 describe("using the Claude Code program", () => {
   const usage = { input_tokens: 2, output_tokens: 5, cache_creation_input_tokens: 100, cache_read_input_tokens: 10 };
   it("reads answers and explains problems", () => {
-    expect(readReply(`note\n${JSON.stringify({ structured_output: { a: 1 }, usage })}`, "")).toEqual({ value: { a: 1 }, usage: { inputTokens: 112, outputTokens: 5 } });
+    expect(readReply(`note\n${JSON.stringify({ structured_output: { a: 1 }, usage })}`, "")).toEqual({ value: { a: 1 }, usage: { inputTokens: 112, outputTokens: 5, thinkingTokens: 0, restarts: 0 } });
+    expect(readReply(JSON.stringify({ structured_output: 1, num_turns: 3, usage: { ...usage, output_tokens_details: { thinking_tokens: 4 } } }), "").usage).toMatchObject({ thinkingTokens: 4, restarts: 1 });
     expect(() => readReply("", "boom")).toThrow(/no usable answer. boom/);
     expect(() => readReply(JSON.stringify({ is_error: true, result: "Not logged in. Please run /login" }), "")).toThrow(ConfigurationError);
     expect(() => readReply(JSON.stringify({ is_error: true, result: "You've hit your session limit" }), "")).toThrow(/usage limit/);

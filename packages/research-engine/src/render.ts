@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { chromium } from "playwright";
+import { chromium, type Page } from "playwright";
 
 /** Real graphics hardware where there is some, so 3D pages are judged as a visitor sees them. */
 export const GRAPHICS = process.platform === "win32" ? ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--enable-unsafe-swiftshader"];
@@ -29,9 +29,20 @@ export const BROKEN_NUMBERS = `[...document.querySelectorAll('a[href^="tel:"]')]
 /** Text cut off or pushed outside the page, by element. */
 const CUT_OFF = `[...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main a, main button")].filter(${SEEN}).filter((e) => {
     const r = e.getBoundingClientRect(); return r.right > innerWidth + 2 || r.left < -2; }).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 4)`;
+/** Every canvas is really showing, not hidden behind its backup picture. */
+const LIVE = `[...document.querySelectorAll("canvas")].every((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))`;
 const FIRST_SCREEN = `(action) => { const h = document.querySelector("h1")?.getBoundingClientRect(); const seen = ${SEEN};
   return { heading: Boolean(h && h.top < innerHeight - 40 && seen(document.querySelector("h1"))),
     action: [...document.querySelectorAll("a, button")].some((e) => e.textContent.replace(/\\s+/g, " ").toLowerCase().includes(action.toLowerCase()) && seen(e)) }; }`;
+
+/** Asks again and again from outside. waitForFunction would ask from inside, where the page's own security rules refuse it. */
+async function comesAlive(page: Page): Promise<boolean> {
+  for (let i = 0; i < 25; i++) {
+    if (await page.evaluate(LIVE)) return true;
+    await page.waitForTimeout(200);
+  }
+  return false;
+}
 
 export interface RenderReport {
   defects: string[];
@@ -66,12 +77,14 @@ export async function renderSite(files: { path: string; html: string }[], option
         const page = await context.newPage();
         page.setDefaultTimeout(20_000);
         page.on("pageerror", (e) => defects.add(`${path} has a script error: ${e.message.slice(0, 160)}`));
-        page.on("console", (m) => m.type() === "error" && defects.add(`${path} logs an error: ${m.text().slice(0, 160)}`));
+        // A scene that catches its own failure only warns, and shows its backup picture as if nothing happened.
+        page.on("console", (m) => (m.type() === "error" || (m.type() === "warning" && /\b\w*Error\b|did not start/.test(m.text()))) && defects.add(`${path} logs an error: ${m.text().slice(0, 160)}`));
         page.on("dialog", (d) => void d.dismiss().catch(() => {}));
         try {
           await page.goto(`http://site.invalid/${path}`, { waitUntil: "load" });
           await page.evaluate("document.fonts.ready");
           await page.waitForTimeout(700);
+          if ((width === 1440 || width === 390) && !(await comesAlive(page))) defects.add(`${at}: a canvas never becomes visible, so its scene did not start`);
           const first = (await page.evaluate(`(${FIRST_SCREEN})(${JSON.stringify(options.action)})`)) as { heading: boolean; action: boolean };
           if (!first.heading) defects.add(`${at}: the main heading is not on the first screen`);
           if (path === "index.html" && !first.action) defects.add(`${at}: "${options.action}" is not on the first screen`);
