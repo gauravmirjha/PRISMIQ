@@ -34,7 +34,7 @@ limits, and is for your own use, not for hosting). Then restart. Without either,
 | `pnpm typecheck`, `pnpm typecheck:studio`, `pnpm lint` | Static checks |
 | `pnpm inspect <folder> <url>` | Runs the research browser on its own |
 | `pnpm seo <url>` | Checks how a live site looks to search engines and AI crawlers. Needs no model |
-| `pnpm make-site <brief.json>` | Runs every agent from brief to finished site, without the studio. Continues where it stopped; `--redo design` starts again from a stage |
+| `pnpm make-site <brief.json>` | Runs every agent from brief to finished site, without the studio. Continues where it stopped; `--redo design` starts again from a stage. Each result goes to a new folder in `output/sites/<slug>`; nothing already there is changed or deleted |
 | `pnpm shoot <folder or file>` | Renders and checks a finished static design |
 | `pnpm import-site <project id> <page.html>` | Checks a finished one-page site and puts it in a project's Site section |
 | `pnpm styles [names]` | Rebuilds the style templates shown in the Design section, and photographs them |

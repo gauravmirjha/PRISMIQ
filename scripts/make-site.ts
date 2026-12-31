@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -12,11 +12,13 @@ import { ResearchBrowser } from "@prismiq/research-engine";
 import { briefSchema, designTasteSchema, type BuiltSite, type Direction, type TaskSpecInput } from "@prismiq/schemas";
 import { cancelRun, claimTask, createRun, resumeRun } from "@prismiq/workflow-engine";
 import { ROOT } from "./env";
+import { newFolder, saveNew } from "./output";
 import { startPostgres } from "./postgres";
 
 // pnpm make-site <brief.json>: runs every agent from brief to finished site without the studio.
 // It uses the signed-in Claude Code program unless another provider is set, and its own local
 // database in .data/make, so stopping and starting again continues where it left off.
+// Results go to a new folder in output/sites/<slug> every time. Nothing that is already there is changed or deleted.
 const file = process.argv[2];
 if (!file) throw new Error("Usage: pnpm make-site <brief.json> [--redo research|design|seo|build] [--only design]");
 // --only design stops when the three directions are ready, before anything is built on one of them.
@@ -28,7 +30,11 @@ const brief = briefSchema.parse({ ...raw, approvalMode: "autonomous" });
 const taste = designTasteSchema.parse(wanted ?? {});
 if (!process.env.MODEL_ROUTES) process.env.CLAUDE_CODE ||= "1";
 const home = path.join(ROOT, ".data", "make", slug);
-const out = path.join(ROOT, "output", "sites", slug);
+/** One new folder for everything this run saves: the website in "site", and how it was made in "plan". */
+let folder: Promise<string> | undefined;
+const out = () => (folder ??= newFolder(path.join(ROOT, "output", "sites", slug), new Date().toLocaleString("sv").slice(0, 16).replace(" ", "-").replace(":", "")));
+const asJson = (name: string, value: unknown) => ({ path: `plan/${name}.json`, bytes: JSON.stringify(value, null, 2) });
+let drafts = 0;
 await mkdir(home, { recursive: true });
 const pg = await startPostgres({ dir: path.join(home, "pg"), port: 54_391, password: "local-make-password" });
 const sql = connect(pg.url(), 4);
@@ -80,9 +86,9 @@ try {
     const [row] = await sql<{ content: BuiltSite }[]>`select content from artifacts where run_id = ${runId} and kind = 'draft' order by created_at desc limit 1`;
     const page = row?.content.pages[0];
     if (!page) return;
-    await mkdir(out, { recursive: true });
-    await writeFile(path.join(out, "draft.html"), await storage.get(page.key));
-    log(`  The draft can be opened: ${path.join(out, "draft.html")}`);
+    const file = `draft-${++drafts}.html`;
+    await saveNew(await out(), [{ path: file, bytes: await storage.get(page.key) }]);
+    log(`  The draft can be opened: ${path.join(await out(), file)}`);
   };
   // Workers take whatever is ready, from any stage, so work that does not depend on each other overlaps.
   const work = async () => {
@@ -136,11 +142,9 @@ try {
   const designRunId = await begin(DESIGN_RUN, planDesign(brief, { researchRunId, taste }));
   if (only === "design") {
     await finish(DESIGN_RUN, designRunId);
-    await mkdir(path.join(out, "plan"), { recursive: true });
-    for (const a of await sql`select distinct on (kind) kind, content from artifacts where run_id = any(${[researchRunId, designRunId]}) order by kind, created_at desc`) {
-      await writeFile(path.join(out, "plan", `${a.kind}.json`), JSON.stringify(a.content, null, 2));
-    }
-    log(`The directions are ready: ${path.join(out, "plan", "concepts.json")}`);
+    const made = await sql`select distinct on (kind) kind, content from artifacts where run_id = any(${[researchRunId, designRunId]}) order by kind, created_at desc`;
+    await saveNew(await out(), made.map((a) => asJson(a.kind, a.content)));
+    log(`The directions are ready: ${path.join(await out(), "plan", "concepts.json")}`);
   } else {
   // The words need the page plan, not the direction. They are written while the directions are drawn.
   await until(designRunId, async () => (await sql`select 1 from artifacts where run_id = ${designRunId} and kind = 'ux'`).length > 0);
@@ -153,18 +157,12 @@ try {
   const saved = await sql`select distinct on (kind) kind, content, task_id from artifacts where project_id = ${at.id} order by kind, created_at desc`;
   const get = (kind: string) => saved.find((a) => a.kind === kind)?.content;
   const site = get("site") as BuiltSite;
-  await rm(out, { recursive: true, force: true });
-  for (const p of site.pages) {
-    await mkdir(path.dirname(path.join(out, p.path)), { recursive: true });
-    await writeFile(path.join(out, p.path), await storage.get(p.key));
-  }
-  await mkdir(path.join(out, "plan"), { recursive: true });
-  for (const a of saved) await writeFile(path.join(out, "plan", `${a.kind}.json`), JSON.stringify(a.content, null, 2));
+  await saveNew(await out(), await Promise.all(site.pages.map(async (p) => ({ path: `site/${p.path}`, bytes: await storage.get(p.key) }))));
   // Who did what, how long it took, what was handed on, and what became of every fault.
   const record = await runRecord(sql, [researchRunId, designRunId, seoRunId, buildRunId]);
-  await writeFile(path.join(out, "plan", "run.json"), JSON.stringify(record, null, 2));
+  await saveNew(await out(), [...saved.map((a) => asJson(a.kind, a.content)), asJson("run", record)]);
   const [used] = await sql`select sum(input_tokens)::int as i, sum(output_tokens)::int as o, count(*)::int as n from execution_costs where run_id in (select id from workflow_runs where project_id = ${at.id})`;
-  log(`Finished run ${buildRunId.slice(0, 8)}: ${out}`);
+  log(`Finished run ${buildRunId.slice(0, 8)}: ${path.join(await out(), "site")}`);
   console.log(`Idea: ${site.idea}\nModel calls: ${used!.n}, tokens in ${used!.i}, out ${used!.o}\nMinutes of the build before the first review: ${record.minutesToFirstReview ?? "not known"}\nTickets: ${record.tickets.length} opened, ${record.tickets.filter((t) => t.status === "closed").length} solved and checked, ${record.tickets.filter((t) => t.status === "repaired").length} repaired but not looked at again, ${record.tickets.filter((t) => t.status === "open").length} open\nFaults left: ${site.defects.length}${site.defects.map((d) => `\n  - ${d}`).join("")}\nNotes:${site.notes.map((n) => `\n  - ${n}`).join("")}`);
   }
 } finally {
