@@ -3,3 +3,5 @@ export * from "./registry";
 export * from "./plan";
 export * from "./knowledge";
 export * from "./handoff";
+export * from "./evidence";
+export * from "./gate";

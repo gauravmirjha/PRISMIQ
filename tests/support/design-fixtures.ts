@@ -133,7 +133,8 @@ export const STITCH: Stitch = {
 };
 export const REVIEW: SiteReview = {
   first_impression: "A working log that opens at this week.", marks: { relevance: 4, idea: 4, craft: 4, type: 4, composition: 4, picture: 4, phone: 4 },
-  looks_generated: { yes: false, because: "It is built from the studio's own log" }, faults: [], still_open: [], keep: ["The dated list"],
+  looks_generated: { yes: false, because: "It is built from the studio's own log" }, faults: [], earlier: [], keep: ["The dated list"],
+  pages: UX.sitemap.map((p) => ({ pageId: p.id, seen: "It opens on its own subject" })),
 };
 
 export const SITE_PLAN: SitePlan = {

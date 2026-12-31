@@ -3,7 +3,7 @@ import type { RunStatus, TaskStatus } from "@prismiq/schemas";
 export const RUN_LABEL: Record<RunStatus, string> = {
   active: "Working",
   waiting_for_approval: "Waiting for your approval",
-  blocked: "Needs setup",
+  blocked: "Needs you before it can go on",
   succeeded: "Finished",
   failed: "Stopped by a problem",
   cancelled: "Cancelled",
@@ -18,7 +18,7 @@ export const TASK_LABEL: Record<TaskStatus, string> = {
   failed: "Failed",
   cancelled: "Cancelled",
   retrying: "Trying again soon",
-  blocked: "Needs setup",
+  blocked: "Needs you",
 };
 export const ACCESS_LABEL: Record<string, string> = {
   inspected: "Inspected",

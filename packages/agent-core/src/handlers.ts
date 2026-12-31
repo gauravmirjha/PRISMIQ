@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Sql, Tx } from "@prismiq/database";
-import { ModelError } from "@prismiq/model-providers";
+import { ModelError, type ModelImage } from "@prismiq/model-providers";
 import type { RenderReport } from "@prismiq/research-engine";
 import { BundleError, bundleScript } from "@prismiq/site-kit/bundle";
 import {
@@ -17,12 +17,14 @@ import {
   FONTS,
   genreAgent,
   homeId,
+  joinReviews,
   markRepaired,
   knowledgeProblems,
   knowledgeSetSchema,
   MEDIA,
   motionProblems,
   motionSchema,
+  needsLook,
   NO_MOTION,
   OPENING_MARK,
   openingAsSite,
@@ -31,19 +33,25 @@ import {
   openingProblems,
   openingSchema,
   openTickets,
+  pageOf,
   partsOf,
   requirementsSchema,
   researchSynthesisSchema,
   retest,
+  reviewGaps,
+  reviewGroups,
   reviewPasses,
   seoPlanSchema,
   seoProblems,
   serious,
+  SEVERITIES,
+  shotsOf,
   siteBundleSchema,
   siteChangesSchema,
   siteFindings,
   siteProblems,
   siteReviewSchema,
+  siteVersion,
   stitch,
   stitchProblems,
   stitchSchema,
@@ -68,6 +76,7 @@ import {
   type PageFacts,
   type PictureSet,
   type Requirements,
+  type SavedReview,
   type SeoPlan,
   type SiteBundle,
   type SiteCheck,
@@ -82,6 +91,8 @@ import {
   type Ux,
 } from "@prismiq/schemas";
 import { z } from "zod";
+import { faultShots, pageShots, ticketShots } from "./evidence";
+import { checkDelivery } from "./gate";
 import { findKnowledge } from "./knowledge";
 import { assembleSite } from "./site";
 import type { Toolbox } from "./toolbox";
@@ -94,6 +105,8 @@ export type Handler = (tools: Toolbox, sql: Sql) => Promise<HandlerResult>;
 
 /** Work that cannot succeed by trying again. */
 export class PermanentError extends Error {}
+/** Work that is done, but may not go on before somebody has dealt with what was found. */
+export class BlockedError extends Error {}
 
 /** Data for a prompt. Escaping "<" means the content can never close its own block. */
 const block = (tag: string, value: unknown, attributes = "") =>
@@ -216,6 +229,7 @@ const synthesis: Handler = async (tools, sql) => {
   );
   const invented = unsupportedCitations(report, new Set(sources.map((s) => s.ref)));
   if (invented.length) {
+    await tools.refuse("The report", [`It cited sources that were not inspected: ${invented.join(", ")}`]);
     throw new ModelError(`The report cited sources that were not inspected (${invented.join(", ")}), so it was rejected`, true);
   }
   return {
@@ -224,20 +238,28 @@ const synthesis: Handler = async (tools, sql) => {
   };
 };
 
+/** Why an earlier attempt at this task was refused, so a new attempt does not end the same way. */
+async function refusals(tools: Toolbox): Promise<string> {
+  const before = await tools.refusedBefore();
+  return before.length ? `\n\nAn earlier answer to this same task was refused for these reasons. Make sure none of them is true this time.\n${block("refused_before", before)}` : "";
+}
+
 /** Asks again, once, when an answer breaks a rule the code can check. */
 async function generateChecked<T extends z.ZodType>(
-  tools: Toolbox, what: string, prompt: string, schema: T, check: (value: z.infer<T>) => string[] | Promise<string[]>, capability: "reasoning" | "coding" = "reasoning",
+  tools: Toolbox, what: string, question: string, schema: T, check: (value: z.infer<T>) => string[] | Promise<string[]>, capability: "reasoning" | "coding" = "reasoning", images?: ModelImage[],
 ): Promise<z.infer<T>> {
-  const first = await tools.generate(capability, prompt, schema);
+  const prompt = `${question}${await refusals(tools)}`;
+  const first = await tools.generate(capability, prompt, schema, images);
   const problems = await check(first);
   if (!problems.length) return first;
   await tools.note(`${what} sent back: ${problems.slice(0, 4).join("; ")}`, { problems });
   const second = await tools.generate(
     capability,
     `${prompt}\n\nYour previous answer broke these rules. Fix every one and return the complete answer again.\n${block("problems", problems)}\n${block("previous_answer", first)}`,
-    schema,
+    schema, images,
   );
   const left = await check(second);
+  if (left.length) await tools.refuse(what, left);
   if (left.length) throw new ModelError(`${what} still broke the rules after a second try: ${left.slice(0, 4).join("; ")}`, true);
   return second;
 }
@@ -453,8 +475,9 @@ async function finishSite(tools: Toolbox, r: SiteContext, pictures: SitePicture[
   let best = await open(start);
   for (let round = 0; round < rounds && best.report.defects.length; round++) {
     await tools.note(`The browser found ${best.report.defects.length} faults. Correcting them`, { defects: best.report.defects });
-    const fixed = await correct(tools, r, names, best.bundle, `${repairPrompt(r, pictures)}\n\nYou already built this site. It was opened in a real browser and these faults were found. Fix the cause of each one and change nothing that works.\n${block("faults", best.report.defects.slice(0, 60))}`);
-    if (!fixed) break;
+    const fixed = await correct(tools, r, names, best.bundle, `${repairPrompt(r, pictures)}\n\nYou already built this site. It was opened in a real browser and these faults were found. The screenshots show the pages they are on. Fix the cause of each one and change nothing that works.\n${block("faults", best.report.defects.slice(0, 60))}`,
+      fresh(faultShots(best.report.defects, best.report.shots, 8)));
+    if (!fixed.bundle) break;
     const next = await open(fixed.bundle);
     // A correction that makes things worse is not a correction.
     if (next.report.defects.length > best.report.defects.length) break;
@@ -468,29 +491,35 @@ const siteCheckFor = (plan: SitePlan, names: string[]) => async (b: SiteBundle) 
   ...(await Promise.all((b.scenes ?? []).map((s) => bundleScript(s.js).then(() => [], (e) => { if (!(e instanceof BundleError)) throw e; return [`The scene for "${s.pageId}" does not compile: ${e.message}`]; })))).flat(),
 ];
 
-interface Repaired { bundle: SiteBundle; solves: string[] }
+/** Without a bundle, the changes broke the rules in "refused" twice and nothing was changed. */
+interface Repaired { bundle?: SiteBundle; solves: string[]; refused: string[] }
 
-/** Asks for exact edits and applies them. Gives back null when they still break a rule after a second try. */
-async function repair(tools: Toolbox, bundle: SiteBundle, prompt: string, check: (b: SiteBundle) => Promise<string[]>): Promise<Repaired | null> {
+/** Screenshots as a model is shown them: from storage, or fresh from the browser. */
+const stored = (tools: Toolbox, shots: readonly { key: string; label: string }[]): Promise<ModelImage[]> =>
+  Promise.all(shots.map(async (s) => ({ label: `Screenshot: ${s.label}`, bytes: await tools.readFile(s.key), type: "image/jpeg" as const })));
+const fresh = (shots: readonly { label: string; bytes: Uint8Array }[]): ModelImage[] => shots.map((s) => ({ label: `Screenshot: ${s.label}`, bytes: s.bytes, type: "image/jpeg" as const }));
+
+/** Asks for exact edits and applies them. Whoever repairs is shown what is wrong, not only told. */
+async function repair(tools: Toolbox, bundle: SiteBundle, prompt: string, images: ModelImage[], check: (b: SiteBundle) => Promise<string[]>): Promise<Repaired> {
   let problems: string[] = [];
   for (let i = 0; i < 2; i++) {
     const changes = await tools.generate("coding",
       `${prompt}\nReturn only the changes. In an edit, "find" is copied exactly from that part, long enough to occur once. Use a rewrite for a scene or section that changes almost completely.${problems.length ? `\nYour last changes could not be used. Return all changes again, corrected.\n${block("problems", problems)}` : ""}`,
-      siteChangesSchema);
+      siteChangesSchema, images);
     const next = applyChanges(bundle, changes);
     problems = [...next.problems, ...(await check(next.bundle))];
-    if (!problems.length) return { bundle: next.bundle, solves: changes.solves };
+    if (!problems.length) return { bundle: next.bundle, solves: changes.solves, refused: [] };
   }
   await tools.note(`The corrections broke a rule, so the version before them was kept: ${problems.slice(0, 3).join("; ")}`);
-  return null;
+  return { solves: [], refused: problems.slice(0, 12) };
 }
 
 /** Shows only the pages in question. The styles and the shared script always come along, because edits reach them too. */
 const scoped = (b: SiteBundle, only?: { pages: ReadonlySet<string>; scenes: ReadonlySet<string> }) =>
   only ? { ...b, idea: undefined, notes: undefined, pages: b.pages.filter((p) => only.pages.has(p.pageId)), scenes: (b.scenes ?? []).filter((s) => only.scenes.has(s.pageId)) } : b;
 
-const correct = (tools: Toolbox, r: SiteContext, names: string[], bundle: SiteBundle, why: string, only?: Parameters<typeof scoped>[1]) =>
-  repair(tools, bundle, `Correct the site built for "${r.name}".\n${why}\n${block("built_site", scoped(bundle, only))}${only ? "\nOnly the pages and scenes with a ticket are shown. The others exist and stay as they are." : ""}`, siteCheckFor(r.plan, names));
+const correct = (tools: Toolbox, r: SiteContext, names: string[], bundle: SiteBundle, why: string, images: ModelImage[], only?: Parameters<typeof scoped>[1]) =>
+  repair(tools, bundle, `Correct the site built for "${r.name}".\n${why}\n${block("built_site", scoped(bundle, only))}${only ? "\nOnly the pages and scenes with a ticket are shown. The others exist and stay as they are." : ""}`, images, siteCheckFor(r.plan, names));
 
 const storePages = (tools: Toolbox, pages: { path: string; html: string }[], report: RenderReport) => tools.storeFiles([
   ...pages.map((p) => ({ path: p.path, bytes: new TextEncoder().encode(p.html) })),
@@ -575,10 +604,10 @@ Rules for your part
   };
   type Tried = Awaited<ReturnType<typeof open>>;
   /** Exact edits, tried in a browser. A version with more faults than the one before is not an improvement. */
-  const fix = async (from: Tried, why: string): Promise<{ next: Tried; solves: string[] } | null> => {
-    const done = await repair(tools, openingAsSite(home, from.part), `Correct the opening of the site for "${r.name}".\n${why}\n${prompt}\n${block("your_opening", openingAsSite(home, from.part))}\nThe parts you may change are "css", "main:${home}" and "scene:${home}".`,
+  const fix = async (from: Tried, why: string, shots: RenderReport["shots"]): Promise<{ next: Tried; solves: string[] } | null> => {
+    const done = await repair(tools, openingAsSite(home, from.part), `Correct the opening of the site for "${r.name}".\n${why}\n${prompt}\n${block("your_opening", openingAsSite(home, from.part))}\nThe parts you may change are "css", "main:${home}" and "scene:${home}".`, fresh(shots),
       async (b) => (b.header || b.footer || b.js ? ["The header, the footer and the shared script are not part of the opening"] : check(openingFromSite(from.part, b))));
-    if (!done) return null;
+    if (!done.bundle) return null;
     const next = await open(openingFromSite(from.part, done.bundle));
     if (next.report.defects.length <= from.report.defects.length) return { next, solves: done.solves };
     await tools.note("The browser found more faults after the correction, so the version before it was kept");
@@ -605,7 +634,8 @@ const opening: Handler = async (tools, sql) => {
     `Make the opening of the site for "${r.name}".\n${b.prompt}\n${lessons}\n${team}\nThe example below was made by this studio for another client. Study how it is made. Never reuse its subject, layout, colours or words.\n${example}`, openingSchema, b.check, "coding"));
   if (best.report.defects.length) {
     await tools.note(`The browser found ${best.report.defects.length} faults. Correcting them`, { defects: best.report.defects });
-    best = (await b.fix(best, `It was opened in a real browser and these faults were found. Fix the cause of each one and change nothing that works.\n${block("faults", best.report.defects.slice(0, 40))}`))?.next ?? best;
+    best = (await b.fix(best, `It was opened in a real browser and these faults were found. The screenshots show the draft as it is. Fix the cause of each one and change nothing that works.\n${block("faults", best.report.defects.slice(0, 40))}`,
+      faultShots(best.report.defects, best.report.shots, 8)))?.next ?? best;
   }
   return { output: { faults: best.report.defects.length }, persist: await b.store(best) };
 };
@@ -620,7 +650,7 @@ const fixOpening: Handler = async (tools, sql) => {
     return { output: { changed: false } };
   }
   const b = await openingBench(tools, sql), before = await b.open(part);
-  const done = await b.fix(before, `A design director who did not make it looked at the draft and opened these tickets. Solve every critical and high one, and the others where a small change does it. If the first impression says the idea does not work, rebuild that part instead of polishing it. Do not lose what they want to keep.\n${block("first_impression", verdict.first_impression)}\n${block("keep", verdict.keep)}\n${forMaker(mine)}${before.report.defects.length ? `\n${block("faults_the_browser_found", before.report.defects.slice(0, 40))}` : ""}`);
+  const done = await b.fix(before, `A design director who did not make it looked at the draft and opened these tickets. The screenshots show the draft they looked at. Solve every critical and high one, and the others where a small change does it. If the first impression says the idea does not work, rebuild that part instead of polishing it. Do not lose what they want to keep.\n${block("first_impression", verdict.first_impression)}\n${block("keep", verdict.keep)}\n${forMaker(mine)}${before.report.defects.length ? `\n${block("faults_the_browser_found", before.report.defects.slice(0, 40))}` : ""}`, before.report.shots.slice(0, 16));
   if (!done) return { output: { changed: false } };
   const store = await b.store(done.next), after = markRepaired(tickets, mine.map((t) => t.id).filter((id) => done.solves.includes(id)), tools.signature, now());
   return {
@@ -648,6 +678,7 @@ const build: Handler = async (tools, sql) => {
   const prompt = await builderPrompt(tools, sql, r, pictures), tickets = await loadTickets(tools, sql);
   // The opening is not the builder's to change, so its tickets wait for the whole site to be reviewed.
   const mine = unsolved(tickets).filter((t) => t.part !== "opening");
+  const draft = mine.length ? ((await latestArtifact(sql, tools.task.run_id, "draft")) as BuiltSite | undefined) : undefined;
   if (parts.structure && parts.opening && parts.motion) {
     const team: Team = { structure: parts.structure, opening: parts.opening, motion: parts.motion }, check = siteCheckFor(r.plan, pictures.map((p) => p.id));
     const rest = await generateChecked(tools, "The site",
@@ -657,9 +688,10 @@ const build: Handler = async (tools, sql) => {
 - Give every other section in the structure its id, and follow its layout, ground and phone composition.
 - Put each data-move name on the element its hook describes, with the markup it expects.
 - The structure's sample is the second section of the home page. A director has already seen it with the opening. Keep it, except where a ticket or a movement needs a change.
-- Solve the tickets listed, if there are any. They were opened on the early draft.
+- Solve the tickets listed, if there are any. They were opened on the early draft, and the screenshots show it.
 - Make the seams disappear: use the shared classes and properties, continue the opening's colours and materials, and respect its notes to you.\n${prompt}\n${block("structure", team.structure)}\n${block("finished_opening", team.opening)}\n${block("movement", team.motion)}\n${forMaker(mine)}`,
-      stitchSchema, async (v) => [...stitchProblems(v, r.plan, team), ...(await check(stitch(r.plan, team, v)))], "coding");
+      stitchSchema, async (v) => [...stitchProblems(v, r.plan, team), ...(await check(stitch(r.plan, team, v)))], "coding",
+      draft && await stored(tools, ticketShots(mine, draft, homeId(r.plan), 12)));
     // The builder had to work on all of them. The next review says which ones are really gone.
     const handed = markRepaired(tickets, mine.map((t) => t.id), tools.signature, now());
     return storeSite(tools, await finishSite(tools, r, pictures, stitch(r.plan, team, rest), 1), pictures, tickets.length ? (tx) => saveTickets(tools, tx, handed) : undefined);
@@ -669,28 +701,64 @@ const build: Handler = async (tools, sql) => {
   return storeSite(tools, await finishSite(tools, r, pictures, bundle, 1), pictures);
 };
 
-/** An independent look at the screenshots, by an agent that did not make what it sees. */
+/** Said by code, not by a model, when the browser could not photograph a page. */
+const NOT_SEEN = "No screenshot could be taken of this page, so nobody has seen it";
+
+/**
+ * An independent look at the screenshots, by an agent that did not make what it sees. Every page is looked
+ * at. Pages that do not fit in one call get their own, and the weakest page decides the marks.
+ */
 const reviewer = (o: { seen: "draft" | "site"; saves: "opening-review" | "site-review"; opens: string; shots: number; owner: (part: string, medium: Medium) => string }): Handler => async (tools, sql) => {
-  const r = await loadSitePlan(tools, sql);
-  const [site, { structure }, earlier] = await Promise.all([latestArtifact(sql, tools.task.run_id, o.seen) as Promise<BuiltSite | undefined>, loadParts(tools, sql), loadTickets(tools, sql)]);
-  if (!site?.shots?.length) throw new PermanentError("There are no screenshots to review");
-  const level = [EXAMPLES[r.medium], ...r.taste.like].filter((s, i, a) => a.indexOf(s) === i).slice(0, o.seen === "draft" ? 1 : 3);
-  const shots = site.shots.slice(0, o.shots);
-  const images = await Promise.all([
-    ...level.map(async (id) => ({ label: `The level to reach: "${STYLES[id].name}", made by this studio for another client`, bytes: await readFile(path.join(ROOT, "apps", "studio", "public", "styles", id, "wide.webp")), type: "image/webp" as const })),
-    ...shots.map(async (s) => ({ label: `Under review: ${s.label}`, bytes: await tools.readFile(s.key), type: "image/jpeg" as const })),
+  const r = await loadSitePlan(tools, sql), home = homeId(r.plan);
+  const [site, { structure }, earlier, last] = await Promise.all([
+    latestArtifact(sql, tools.task.run_id, o.seen) as Promise<BuiltSite | undefined>, loadParts(tools, sql), loadTickets(tools, sql), latestArtifact(sql, tools.task.run_id, o.saves) as Promise<SavedReview | undefined>,
   ]);
+  if (!site?.shots?.length) throw new PermanentError("There are no screenshots to review");
+  const { groups, unseen } = reviewGroups(site, o.shots), seenBefore = (id: string) => last?.pages?.some((p) => p.pageId === id);
+  if (last && last.site === siteVersion(site) && groups.every((g) => g.pages.every(seenBefore)) && !earlier.some(needsLook)) {
+    await tools.note("Nothing changed since the last review, so it still counts");
+    return { output: { passes: reviewPasses(last), unchanged: true, open: unsolved(earlier).length } };
+  }
   const parts = structure ? partsOf(r.plan, structure) : ["shared"], waiting = earlier.filter((t) => t.status !== "closed");
-  const result = await tools.generate("vision",
-    `${o.opens} "${r.name}". Look at every screenshot before you write.\n${r.about}\n${await teamGuide()}\n${block("parts", parts)}\n${block("faults_the_browser_found", site.defects)}${waiting.length ? `\nThese tickets were opened earlier. Look for each one again. Name the ids you can still see in still_open, and do not report the same fault a second time.\n${forMaker(waiting)}` : ""}`, siteReviewSchema, images);
-  const passes = reviewPasses(result), by = tools.signature, at = now();
-  const looked = retest(earlier, result.still_open, by, at);
-  const fresh = openTickets(earlier, result.faults, { parts, owner: (part) => o.owner(part, r.medium), foundBy: { task: tools.task.key, agent: by }, evidence: shots.map((s) => s.key), at });
-  const tickets = [...looked, ...fresh], open = unsolved(tickets).length;
-  await tools.note(passes ? "The review passed" : `The review leaves ${open} tickets open`, { marks: result.marks });
+  const level = [EXAMPLES[r.medium], ...r.taste.like].filter((s, i, a) => a.indexOf(s) === i).slice(0, o.seen === "draft" ? 1 : 3), guide = await teamGuide();
+  const placeOf = (t: Ticket) => { const p = pageOf(t, home); return p && site.pages.some((x) => x.pageId === p) ? p : home; };
+
+  const looks = await Promise.all(groups.map(async (group) => {
+    const withHome = group.pages.includes(home), asked = waiting.filter((t) => group.pages.includes(placeOf(t))), first = withHome ? undefined : site.shots![0];
+    const images: ModelImage[] = await Promise.all([
+      ...level.slice(0, withHome ? 3 : 1).map(async (id) => ({ label: `The level to reach: "${STYLES[id].name}", made by this studio for another client`, bytes: await readFile(path.join(ROOT, "apps", "studio", "public", "styles", id, "wide.webp")), type: "image/webp" as const })),
+      ...(first ? [first] : []).map(async (s) => ({ label: `For comparison only, reviewed separately: ${s.label}`, bytes: await tools.readFile(s.key), type: "image/jpeg" as const })),
+      ...group.shots.map(async (s, i) => ({ label: `Screenshot ${i + 1}, under review: ${s.label}`, bytes: await tools.readFile(s.key), type: "image/jpeg" as const })),
+    ]);
+    const pages = site.pages.filter((p) => group.pages.includes(p.pageId)).map(({ pageId, name, path: file }) => ({ pageId, name, file }));
+    const prompt = `${o.opens} "${r.name}". Look at every screenshot before you write.\n${r.about}\n${guide}\n${block("pages_to_review", pages)}\nWrite one line about each of these pages in "pages".${withHome ? "" : " The home page is reviewed separately, together with the header, the footer and the shared styles. Report a fault in those only when it can be seen on these pages and not on the home page."}\n${block("parts", parts)}\n${block("faults_the_browser_found", site.defects)}${asked.length ? `\nThese tickets were opened earlier, and somebody says they repaired some of them. Look for every one again and answer each in "earlier". Say solved only when you looked at the place and the fault is gone. If the screenshots do not show it, say cannot_tell. Do not report the same fault a second time.\n${forMaker(asked)}` : ""}`;
+    let result = await tools.generate("vision", prompt, siteReviewSchema, images);
+    const gaps = reviewGaps(result, { pages: group.pages, tickets: asked.map((t) => t.id) });
+    if (gaps.length) {
+      await tools.note(`The review left something out, so it was asked again: ${gaps.slice(0, 3).join("; ")}`, { gaps });
+      result = await tools.generate("vision", `${prompt}\n\nYour previous review was not complete. Return the whole review again with these added.\n${block("left_out", gaps)}\n${block("previous_review", result)}`, siteReviewSchema, images);
+    }
+    const keys = (numbers: number[]) => [...new Set(numbers)].flatMap((n) => group.shots[n - 1]?.key ?? []);
+    return {
+      result: { ...result, pages: result.pages.filter((p) => group.pages.includes(p.pageId)) },
+      faults: result.faults.map((f) => {
+        const page = group.pages.includes(f.page) ? f.page : group.pages[0]!, file = site.pages.find((p) => p.pageId === page)!.path, shown = keys(f.screenshots);
+        return { ...f, page, evidence: shown.length ? shown : shotsOf(group.shots, file).map((s) => s.key) };
+      }),
+      // Whatever is still not answered stays open. Silence never closes a ticket.
+      answers: asked.map((t) => { const a = result.earlier.find((x) => x.id === t.id); return { id: t.id, verdict: a?.verdict ?? "cannot_tell", seen: a?.seen ?? "The reviewer did not mention it", evidence: keys(a?.screenshots ?? []) }; }),
+    };
+  }));
+  const joined = joinReviews(looks.map((l) => l.result)), by = tools.signature, at = now(), looked = retest(earlier, looks.flatMap((l) => l.answers), by, at);
+  const unopened = unseen.filter((id) => !looked.some((t) => t.status !== "closed" && t.page === id && t.seen === NOT_SEEN))
+    .map((id) => ({ page: id, where: id, part: "shared", seen: NOT_SEEN, fix: "Find out why the page does not open, and solve the cause", severity: "critical" as const }));
+  const faults = [...unopened, ...looks.flatMap((l) => l.faults)].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity));
+  const fresh = openTickets(earlier, faults, { parts, owner: (part) => o.owner(part, r.medium), foundBy: { task: tools.task.key, agent: by }, evidence: [], at });
+  const tickets = [...looked, ...fresh], open = unsolved(tickets), passes = reviewPasses(joined) && !open.some((t) => serious(t.severity)), kept: SavedReview = { ...joined, site: siteVersion(site) };
+  await tools.note(passes ? `The review passed. ${joined.pages.length} of ${site.pages.length} pages were looked at` : `The review leaves ${open.length} tickets open. ${joined.pages.length} of ${site.pages.length} pages were looked at`, { marks: joined.marks });
   return {
-    output: { passes, faults: result.faults.length, open, closed: looked.filter((t, i) => t.status === "closed" && earlier[i]!.status !== "closed").length },
-    persist: async (tx) => { await tools.saveArtifact(tx, o.saves, result); await saveTickets(tools, tx, tickets); },
+    output: { passes, pages: joined.pages.length, of: site.pages.length, faults: faults.length, open: open.length, closed: looked.filter((t, i) => t.status === "closed" && earlier[i]!.status !== "closed").length },
+    persist: async (tx) => { await tools.saveArtifact(tx, o.saves, kept); await saveTickets(tools, tx, tickets); },
   };
 };
 const reviewOpening = reviewer({ seen: "draft", saves: "opening-review", shots: 16, owner: (part, medium) => (part === "opening" ? genreAgent(medium) : "frontend-builder"),
@@ -700,7 +768,7 @@ const review = reviewer({ seen: "site", saves: "site-review", shots: 22, owner: 
 /** Works through the open tickets, or a person's note. */
 const improve: Handler = async (tools, sql) => {
   const r = await loadSitePlan(tools, sql);
-  const [bundle, site, verdict] = (await Promise.all(["site-bundle", "site", "site-review"].map((k) => latestArtifact(sql, tools.task.run_id, k)))) as [SiteBundle | undefined, BuiltSite | undefined, SiteReview | undefined];
+  const [bundle, site, verdict] = (await Promise.all(["site-bundle", "site", "site-review"].map((k) => latestArtifact(sql, tools.task.run_id, k)))) as [SiteBundle | undefined, BuiltSite | undefined, SavedReview | undefined];
   if (!bundle || !site) throw new PermanentError("There is no site to improve");
   const note = typeof tools.task.input.note === "string" ? tools.task.input.note : "";
   const tickets = await loadTickets(tools, sql), open = unsolved(tickets);
@@ -709,21 +777,34 @@ const improve: Handler = async (tools, sql) => {
     return { output: { changed: false } };
   }
   const pictures = site.pictures ?? [], names = pictures.map((p) => p.id), home = homeId(r.plan);
-  // A person's note can be about anything. A ticket names its part, so only that part is sent along.
-  const opened = open.some((t) => t.part === "opening"), pages = open.map((t) => (t.part.includes("/") ? t.part.split("/")[0]! : home));
+  // A person's note can be about anything. A ticket names its part and its page, so only those are sent along.
+  const opened = open.some((t) => t.part === "opening"), pages = open.map((t) => pageOf(t, home) ?? home);
   const only = note || !open.length ? undefined : { pages: new Set(pages), scenes: new Set(pages.filter((p) => p !== home || opened)) };
   const guide = !only || bundle.scenes?.some((s) => only.scenes.has(s.pageId)) ? `\n${await kitGuide()}` : "";
+  // An earlier round of repairs may have been thrown away. This one is told why.
+  const [before] = await sql<{ refused: string[] | null }[]>`select output -> 'refused' as refused from agent_tasks where run_id = ${tools.task.run_id} and key like 'improve%' and status = 'succeeded' order by finished_at desc limit 1`;
+  const warned = before?.refused?.length ? `\nYour last changes were thrown away for these reasons. Do not repeat them.\n${block("refused_before", before.refused)}` : "";
   const ask = note ? `A person looked at the site and asked for this. Do all of it.\n${block("review_note", note)}\n${block("approved_words", r.plan.content)}`
-    : `A design director who did not build it looked at the screenshots and opened these tickets. Solve every critical and high one and as many of the others as you can. Where the idea itself is weak, rebuild that section or scene instead of polishing it. Do not lose what they want to keep.\n${block("first_impression", verdict?.first_impression)}\n${block("keep", verdict?.keep)}\n${forMaker(open)}`;
-  const better = await correct(tools, r, names, bundle, `${repairPrompt(r, pictures)}${guide}\n\nYou already built this site. ${ask}`, only);
-  if (!better) return { output: { changed: false } };
+    : `A design director who did not build it looked at the screenshots and opened these tickets. You are shown the screenshots the tickets are about. Solve every critical and high one and as many of the others as you can. Where the idea itself is weak, rebuild that section or scene instead of polishing it. Do not lose what they want to keep.\n${block("first_impression", verdict?.first_impression)}\n${block("keep", verdict?.keep)}\n${forMaker(open)}`;
+  const images = await stored(tools, note || !open.length ? pageShots(site, 16) : ticketShots(open, site, home, 16));
+  const better = await correct(tools, r, names, bundle, `${repairPrompt(r, pictures)}${guide}\n\nYou already built this site. ${ask}${warned}`, images, only);
+  if (!better.bundle) return { output: { changed: false, refused: better.refused } };
   const done = await finishSite(tools, r, pictures, better.bundle, 1);
   if (done.report.defects.length > site.defects.length) {
     await tools.note("The browser found more faults after the changes, so the site before them was kept", { defects: done.report.defects });
-    return { output: { changed: false } };
+    return { output: { changed: false, refused: done.report.defects.filter((d) => !site.defects.includes(d)).slice(0, 12) } };
   }
   const after = markRepaired(tickets, better.solves, tools.signature, now());
   return storeSite(tools, done, pictures, open.length ? (tx) => saveTickets(tools, tx, after) : undefined);
+};
+
+/** The last step of a build, done by code. With nobody to ask, a site that is not ready stops here. */
+const gate: Handler = async (tools, sql) => {
+  const found = await checkDelivery(sql, tools.task.run_id);
+  const [person] = await sql`select 1 from agent_tasks where run_id = ${tools.task.run_id} and kind = 'approval'`;
+  if (!found.ready && !person) throw new BlockedError(`The site is not ready to deliver. ${found.blocks.slice(0, 5).join(". ")}. Resume to have it repaired and reviewed again`);
+  await tools.note(found.ready ? "The site can be delivered" : `The site cannot be delivered yet: ${found.blocks.slice(0, 5).join(". ")}`, found);
+  return { output: { ready: found.ready, blocks: found.blocks.length }, persist: (tx) => tools.saveArtifact(tx, "delivery", found) };
 };
 
 const siteCheck: Handler = async (tools) => {
@@ -756,6 +837,7 @@ const byKey: Record<string, Handler> = {
   build,
   review,
   improve,
+  gate,
   "site-check": siteCheck,
 };
 

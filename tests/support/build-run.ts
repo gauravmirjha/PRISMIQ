@@ -26,7 +26,7 @@ export function buildRuns() {
   });
   beforeEach(async () => {
     at.answer = designAnswer;
-    at.model.prompts.length = 0;
+    at.model.prompts.length = at.model.pictures.length = 0;
     for (const [k, v] of Object.entries({ ANTHROPIC_API_KEY: "", GOOGLE_GENERATIVE_AI_API_KEY: "", OPENROUTER_API_KEY: "", CLAUDE_CODE: "", ...at.model.env })) vi.stubEnv(k, v);
     await at.db.service`delete from projects`;
   });
@@ -47,9 +47,13 @@ export function buildRuns() {
   }
   async function go(seed: Awaited<ReturnType<typeof seedProject>>, kind: string, tasks: TaskSpecInput[]) {
     const { runId } = await createRun(at.db.service, { ...seed, kind, idempotencyKey: kind, tokenBudget: 100_000, costBudgetUsd: null, tasks });
+    return { runId, log: await drain() };
+  }
+  /** Does everything that is ready, and says how each task ended. */
+  async function drain() {
     const log: string[] = [];
     for (let t; (t = await claimTask(at.db.service, 60_000)); ) log.push(`${t.key}:${await executeTask(at.services, t, 60_000)}`);
-    return { runId, log };
+    return log;
   }
-  return Object.assign(at, { begin, go });
+  return Object.assign(at, { begin, go, drain });
 }

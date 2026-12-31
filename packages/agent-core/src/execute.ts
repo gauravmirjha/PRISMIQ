@@ -1,7 +1,7 @@
-import { ConfigurationError } from "@prismiq/model-providers";
+import { ConfigurationError, ModelError } from "@prismiq/model-providers";
 import type { AgentDefinition } from "@prismiq/schemas";
 import { blockTask, completeTask, failTask, heartbeat, LeaseLostError, type ClaimedTask } from "@prismiq/workflow-engine";
-import { handlerFor, PermanentError, type Handler } from "./handlers";
+import { BlockedError, handlerFor, PermanentError, type Handler } from "./handlers";
 import { PermissionError, Toolbox, type Services } from "./toolbox";
 
 export type { Services } from "./toolbox";
@@ -31,11 +31,12 @@ export async function executeTask(
       .catch(() => {}) // A missed beat is survivable; the lease covers several.
       .finally(() => (beating = false));
   }, leaseMs / 4);
+  let tools: Toolbox | undefined;
   try {
     const [row] = await sql<{ definition: AgentDefinition }[]>`select definition from agent_versions
       where agent_id = ${task.agent_id} and version = ${task.agent_version}`;
     if (!row) throw new PermanentError(`${task.agent_id}@${task.agent_version} is not registered`);
-    const tools = new Toolbox(task, row.definition, controller.signal, services);
+    tools = new Toolbox(task, row.definition, controller.signal, services);
     const aborted = new Promise<never>((_, reject) =>
       controller.signal.addEventListener("abort", () => reject(controller.signal.reason), { once: true }),
     );
@@ -46,11 +47,13 @@ export async function executeTask(
   } catch (e) {
     if (e instanceof LeaseLostError) return "superseded";
     try {
-      if (e instanceof ConfigurationError) {
+      if (e instanceof ConfigurationError || e instanceof BlockedError) {
         await blockTask(sql, task, e.message);
         return "blocked";
       }
       const message = e instanceof Error ? e.message : String(e);
+      // Answers are kept when the work was only interrupted. After any other fault they are the likely cause.
+      if (!(e instanceof TimeoutError || e instanceof ModelError)) await tools?.discard(message.slice(0, 200)).catch(() => {});
       const retryable =
         e instanceof PermanentError || e instanceof PermissionError
           ? false

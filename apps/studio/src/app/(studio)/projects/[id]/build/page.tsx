@@ -5,6 +5,8 @@ import { Decision, StartRun } from "@/components/run-controls";
 import { RunActivity, RunOverview } from "@/components/run-overview";
 import { finishedRun, getProject, latestBrief, latestRun, query } from "@/lib/data";
 
+const Points = ({ of }: { of: string[] }) => <ul className="mt-1 grid list-disc gap-1 pl-5">{of.map((x) => <li key={x} className="break-words">{x}</li>)}</ul>;
+
 export default async function BuildPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string; size?: string }> }) {
   const { id } = await params;
   const { page, size } = await searchParams;
@@ -25,7 +27,8 @@ export default async function BuildPage({ params, searchParams }: { params: Prom
       </div>
     );
   }
-  const { site, siteId, tasks, review } = latest;
+  const { site, siteId, tasks, review, delivery } = latest;
+  const left = latest.tickets?.filter((t) => t.status !== "closed") ?? [], solved = (latest.tickets?.length ?? 0) - left.length;
   const gate = tasks.find((t) => t.status === "waiting_for_approval");
   const shown = site?.pages.find((p) => p.pageId === page) ?? site?.pages[0];
   const phone = size === "phone";
@@ -48,20 +51,26 @@ export default async function BuildPage({ params, searchParams }: { params: Prom
             </div>
             <iframe key={`${siteId}-${shown.path}-${phone}`} title={`${shown.name}, preview`} src={`/sites/${siteId}/${shown.path}`} sandbox="allow-scripts" className={`h-[820px] max-w-full border border-line bg-white ${phone ? "mx-auto w-[390px]" : "w-full"}`} />
           </section>
-          {gate && project.can_edit && <Decision key={gate.id} taskId={gate.id} title={gate.title} />}
+          {gate && project.can_edit && (
+            <Decision key={gate.id} taskId={gate.id} title={gate.title} mayApprove={delivery?.ready ?? true}>
+              {delivery && !delivery.ready && <div className="rounded-control bg-alert-soft px-4 py-3 text-alert"><p className="font-[600]">It cannot be approved yet</p><Points of={delivery.blocks} /></div>}
+              {Boolean(delivery?.warnings.length) && <div><p className="font-[600]">Know this before you approve</p><Points of={delivery!.warnings} /></div>}
+            </Decision>
+          )}
           {review && (
             <section className="sheet grid gap-6 p-5 sm:p-8 md:grid-cols-[1.2fr_1fr]">
               <div className="grid content-start gap-3">
                 <h2>What the reviewing agent saw</h2>
                 <p className="max-w-[62ch] text-[16px]">{review.first_impression}</p>
-                {review.faults.length > 0 && <details><summary className="font-[580]">Changes it asked for ({review.faults.length})</summary><ul className="mt-3 grid list-disc gap-2 pl-5">{review.faults.map((f) => <li key={f.where + f.seen}><b className="font-[620]">{f.where}:</b> {f.seen} {f.fix}</li>)}</ul></details>}
+                {latest.tickets && <p>{solved === 1 ? "1 fault was" : `${solved} faults were`} repaired and checked. {left.length ? `${left.length} still open.` : "None is open."}</p>}
+                {left.length > 0 && <details><summary className="font-[580]">Faults still open ({left.length})</summary><ul className="mt-3 grid list-disc gap-2 pl-5">{left.map((t) => <li key={t.id}><b className="font-[620]">{t.id}, {t.severity}. {t.where}:</b> {t.seen} {t.fix}</li>)}</ul></details>}
               </div>
               <dl className="grid content-start gap-1.5">{Object.entries(review.marks).map(([name, mark]) => <div key={name} className="flex justify-between border-b border-line py-1.5"><dt className="first-letter:uppercase">{name}</dt><dd>{mark} of 5</dd></div>)}</dl>
             </section>
           )}
           <section className="sheet grid gap-8 p-5 sm:p-8 md:grid-cols-2">
             <div>
-              <h2 className="mb-2">{site.defects.length ? `Faults still open (${site.defects.length})` : "No faults found"}</h2>
+              <h2 className="mb-2">{site.defects.length ? `Faults the browser finds (${site.defects.length})` : "No faults found"}</h2>
               {site.defects.length > 0 && <ul className="grid list-disc gap-1.5 pl-5">{site.defects.map((d) => <li key={d} className="break-words">{d}</li>)}</ul>}
               <p className="mt-3 text-[14px] text-graphite">Checked: {site.checks.join("; ")}. A person still has the last word on how it looks.</p>
             </div>

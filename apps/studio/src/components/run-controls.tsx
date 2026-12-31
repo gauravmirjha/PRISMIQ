@@ -57,8 +57,8 @@ export function RunControls({ runId, canResume, live }: { runId: string; canResu
   );
 }
 
-export function Decision({ taskId, title, approve = "Approve", change = "Request changes", hint = "Needed only when you request changes", children }: {
-  taskId: string; title: string; approve?: string; change?: string; hint?: string; children?: ReactNode;
+export function Decision({ taskId, title, approve = "Approve", change = "Request changes", hint = "Needed only when you request changes", mayApprove = true, children }: {
+  taskId: string; title: string; approve?: string; change?: string; hint?: string; mayApprove?: boolean; children?: ReactNode;
 }) {
   return (
     <ActionForm
@@ -66,7 +66,7 @@ export function Decision({ taskId, title, approve = "Approve", change = "Request
       className="sheet grid gap-4 border-l-4 border-ink p-5"
       foot={(pending) => (
         <div className="flex flex-wrap gap-3">
-          <button className="button" data-kind="primary" name="decision" value="approved" disabled={pending}>{approve}</button>
+          {mayApprove && <button className="button" data-kind="primary" name="decision" value="approved" disabled={pending}>{approve}</button>}
           <button className="button" name="decision" value="changes_requested" disabled={pending}>{change}</button>
         </div>
       )}

@@ -102,49 +102,94 @@ export function planSeo(brief: Brief, options: { researchRunId: string; designRu
   return tasks;
 }
 
+/** Writing a whole site, testing it and repairing it takes far longer than other work. */
+const BUILD_TIMEOUT = 2_400_000;
+const REVIEW_TIMEOUT = 900_000;
+const numbered = (base: string, n: number) => (n === 1 ? base : `${base}-r${n}`);
+const highest = (keys: readonly string[], base: string) => Math.max(0, ...keys.map((k) => (k === base ? 1 : k.startsWith(`${base}-r`) ? Number(k.slice(base.length + 2)) || 0 : 0)));
+
+/** A repair is never the last word: every round ends with another look. */
+const repairRound = (n: number, input: Record<string, unknown>, dependsOn: string[] = [], title = "Work through the review"): TaskSpecInput[] => [
+  { key: numbered("improve", n), title, kind: "agent", agentId: "frontend-builder", input, dependsOn, timeoutMs: BUILD_TIMEOUT },
+  { key: numbered("review", n + 1), title: "Judge it again", kind: "agent", agentId: "design-quality-director", input: { ...input, note: undefined }, dependsOn: [numbered("improve", n)], timeoutMs: REVIEW_TIMEOUT },
+];
+const gateTask = (n: number, input: Record<string, unknown>, after: string): TaskSpecInput =>
+  ({ key: numbered("gate", n), title: "Check that it can be delivered", kind: "agent", agentId: "design-quality-director", input, dependsOn: [after] });
+/** The number the next repair round gets. Runs planned earlier numbered their tasks a little differently. */
+const nextRound = (keys: readonly string[]) => Math.max(highest(keys, "improve") + 1, highest(keys, "review"));
+
 /**
  * One complete site. Each master makes one part: pictures, structure, the opening, movement. The
  * opening goes to the master of the kind of design that was chosen. An agent that made none of it
  * judges that early draft before anything is built on it. The builder stitches the parts together,
- * the same agent judges the result, and weak work is improved.
+ * the same agent judges every page, and weak work is improved and judged again. A gate has the last word.
+ * Rounds that are not needed cost nothing: a repair without tickets and a review without changes do no work.
  */
 export function planBuild(brief: Brief, options: { researchRunId: string; designRunId: string; seoRunId: string; medium: Medium }): TaskSpecInput[] {
   const { medium, ...input } = options;
-  const build = { key: "build", title: "Stitch the parts together and test the site", agentId: "frontend-builder" };
-  const improve = { key: "improve", title: "Work through the review", agentId: "frontend-builder" };
+  const director = { kind: "agent", agentId: "design-quality-director", input, timeoutMs: REVIEW_TIMEOUT } as const;
   const tasks: TaskSpecInput[] = [
     { key: "pictures", title: "Choose the pictures", kind: "agent", agentId: "picture-master", input, timeoutMs: 900_000 },
     { key: "structure", title: "Design the structure", kind: "agent", agentId: "ui-designer", input, dependsOn: ["pictures"], timeoutMs: 900_000 },
     { key: "opening", title: `Draft the opening: ${MEDIA[medium].toLowerCase()}`, kind: "agent", agentId: genreAgent(medium), input, dependsOn: ["structure"], timeoutMs: BUILD_TIMEOUT },
-    { key: "review-opening", title: "Judge the early draft", kind: "agent", agentId: "design-quality-director", input, dependsOn: ["opening"], timeoutMs: 600_000 },
+    { ...director, key: "review-opening", title: "Judge the early draft", dependsOn: ["opening"] },
     { key: "fix-opening", title: "Correct the opening", kind: "agent", agentId: genreAgent(medium), input, dependsOn: ["review-opening"], timeoutMs: BUILD_TIMEOUT },
     { key: "motion", title: "Design the movement", kind: "agent", agentId: "motion-master", input, dependsOn: ["structure"], timeoutMs: 900_000 },
-    { ...build, kind: "agent", input, dependsOn: ["fix-opening", "motion"], timeoutMs: BUILD_TIMEOUT },
-    { key: "review", title: "Judge how it looks", kind: "agent", agentId: "design-quality-director", input, dependsOn: ["build"], timeoutMs: 600_000 },
-    { ...improve, kind: "agent", input, dependsOn: ["review"], timeoutMs: BUILD_TIMEOUT },
-    { key: "review-r2", title: "Judge it again", kind: "agent", agentId: "design-quality-director", input, dependsOn: ["improve"], timeoutMs: 600_000 },
-    { ...improve, key: "improve-r2", title: "Work through the second review", kind: "agent", input, dependsOn: ["review-r2"], timeoutMs: BUILD_TIMEOUT },
+    { key: "build", title: "Stitch the parts together and test the site", kind: "agent", agentId: "frontend-builder", input, dependsOn: ["fix-opening", "motion"], timeoutMs: BUILD_TIMEOUT },
+    { ...director, key: "review", title: "Judge every page", dependsOn: ["build"] },
+    ...repairRound(1, input, ["review"]),
+    ...repairRound(2, input, ["review-r2"], "Work through the second review"),
+    gateTask(1, input, "review-r3"),
   ];
-  if (brief.approvalMode !== "autonomous") tasks.push(approval("approve-build", "Approve the site", { ...improve, key: "improve-r2" }, { ...input, firstRevision: 3 }));
+  if (brief.approvalMode !== "autonomous") tasks.push(approveBuild(1, input, "gate"));
   return tasks;
 }
-/** Writing a whole site, testing it and repairing it takes far longer than other work. */
-const BUILD_TIMEOUT = 2_400_000;
+const approveBuild = (revision: number, input: Record<string, unknown>, after: string): TaskSpecInput => ({
+  key: numbered("approve-build", revision), title: "Approve the site", kind: "approval", agentId: null, dependsOn: [after],
+  input: { ...input, redo: { key: "improve", title: "Work through the review", agentId: "frontend-builder" }, revision },
+});
+/** Approving this task is what delivers a site, so the gate is asked once more at that moment. */
+export const deliversSite = (task: Pick<TaskRow, "key">) => /^approve-build(-r\d+)?$/.test(task.key);
 
-/** After "changes requested": redo the work with the note, then ask again. */
-export function planRevision(task: TaskRow, note: string): TaskSpecInput[] {
-  const { redo, revision, firstRevision, ...context } = task.input as { redo: { key: string; title: string; agentId: string }; revision: number; firstRevision?: number };
-  const offset = (firstRevision ?? 1) - 1; // The planned improvements already used the first numbers.
-  if (revision > MAX_REVISIONS) {
+/** A site the gate refused gets one more repair and one more look before the gate is asked again. */
+export function planRepair(task: Pick<TaskRow, "key" | "status" | "input">, keys: readonly string[]): TaskSpecInput[] {
+  return /^gate(-r\d+)?$/.test(task.key) && task.status === "blocked" ? repairRound(nextRound(keys), task.input) : [];
+}
+/** What a build that was planned before the gate existed still needs: a look at its last state, and the gate. */
+export function planClosing(input: Record<string, unknown>, keys: readonly string[]): TaskSpecInput[] {
+  if (highest(keys, "gate") || !keys.includes("build")) return [];
+  const last = Math.max(highest(keys, "improve"), highest(keys, "review")), review = numbered("review", last + 1);
+  return [
+    { key: review, title: "Judge it again", kind: "agent", agentId: "design-quality-director", input, dependsOn: [numbered(highest(keys, "improve") === last ? "improve" : "review", last)], timeoutMs: REVIEW_TIMEOUT },
+    gateTask(1, input, review),
+  ];
+}
+
+/**
+ * After "changes requested": redo the work with the note, then ask again. The limit keeps a project from
+ * going round in circles. It does not count while a site may not be approved, or there would be no way on.
+ */
+export function planRevision(task: TaskRow, note: string, keys: readonly string[] = [], mayGoOn = false): TaskSpecInput[] {
+  const { redo, revision, ...context } = task.input as { redo: { key: string; title: string; agentId: string }; revision: number };
+  if (revision > MAX_REVISIONS && !mayGoOn) {
     throw new ConflictError(`This was already revised ${MAX_REVISIONS} times. Approve it, or cancel the run and change the brief.`);
   }
+  if (deliversSite(task)) {
+    const n = nextRound(keys), gate = highest(keys, "gate") + 1;
+    return [
+      ...repairRound(n, { ...context, note }, [], `Do what the note asks (revision ${revision})`),
+      ...repairRound(n + 1, context, [numbered("review", n + 1)]),
+      gateTask(gate, context, numbered("review", n + 2)),
+      approveBuild(highest(keys, "approve-build") + 1, context, numbered("gate", gate)),
+    ].map((t) => (t.kind === "approval" ? { ...t, input: { ...t.input, revision: revision + 1 } } : t));
+  }
   const base = redo.key.replace(/-r\d+$/, "");
-  const next = { key: `${base}-r${revision + offset}`, title: redo.title, agentId: redo.agentId };
+  const next = { key: `${base}-r${revision}`, title: redo.title, agentId: redo.agentId };
   return [
-    { ...next, title: `${redo.title} (revision ${revision})`, kind: "agent", input: { ...context, note }, timeoutMs: ["build", "improve"].includes(base) ? BUILD_TIMEOUT : 360_000 },
+    { ...next, title: `${redo.title} (revision ${revision})`, kind: "agent", input: { ...context, note }, timeoutMs: 360_000 },
     {
       key: `${task.key.replace(/-r\d+$/, "")}-r${revision}`, title: task.title, kind: "approval", agentId: null,
-      dependsOn: [next.key], input: { ...context, ...(firstRevision && { firstRevision }), redo: next, revision: revision + 1 },
+      dependsOn: [next.key], input: { ...context, redo: next, revision: revision + 1 },
     },
   ];
 }

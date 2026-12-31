@@ -247,21 +247,59 @@ export async function reapExpired(sql: Sql): Promise<number> {
   return reaped;
 }
 
-/** Puts blocked and failed tasks back in line with a fresh set of attempts. */
-export async function resumeRun(sql: Sql, runId: string): Promise<number> {
+const keysOf = async (tx: Tx, runId: string): Promise<string[]> => (await tx`select key from agent_tasks where run_id = ${runId} order by position`).map((r) => r.key);
+
+export interface ResumeOptions {
+  /** Today's limits. A run that used up its old limit can go on under a higher one; a limit is never lowered. */
+  tokenBudget?: number;
+  costBudgetUsd?: number;
+  /** Work to do before a stopped task is tried again. An empty list means: just try it again. */
+  before?: (task: TaskRow, keys: string[]) => TaskSpecInput[];
+}
+
+/** Puts blocked and failed tasks back in line with a fresh set of attempts. Everything that was finished stays finished. */
+export async function resumeRun(sql: Sql, runId: string, options: ResumeOptions = {}): Promise<number> {
   return sql.begin(async (tx) => {
     await lockRun(tx, runId);
-    const rows = await tx`update agent_tasks set status = 'ready', attempt = 0, run_after = now(), error = null,
-      dead_lettered_at = null, finished_at = null
-      where run_id = ${runId} and status in ('blocked', 'failed') returning workspace_id`;
-    if (rows[0]) {
-      await recordEvent(tx, {
-        workspaceId: rows[0].workspace_id, runId, type: "run.resumed",
-        message: `Resumed ${rows.length} ${rows.length === 1 ? "task" : "tasks"}`,
-      });
-      await settle(tx, runId);
+    const stopped = await tx<TaskRow[]>`select * from agent_tasks where run_id = ${runId} and status in ('blocked', 'failed') order by position for update`;
+    if (!stopped[0]) return 0;
+    const { workspace_id: workspaceId, project_id: projectId } = stopped[0];
+    if (options.tokenBudget) await tx`update workflow_runs set token_budget = greatest(token_budget, ${options.tokenBudget}) where id = ${runId}`;
+    if (options.costBudgetUsd !== undefined) {
+      // No limit at all is written as null, and stays that way.
+      await tx`update workflow_runs set cost_budget_usd = case when cost_budget_usd is null then null else greatest(cost_budget_usd, ${options.costBudgetUsd}::numeric) end where id = ${runId}`;
     }
-    return rows.length;
+    for (const task of stopped) {
+      const extra = options.before?.(task, await keysOf(tx, runId)) ?? [], last = extra.at(-1);
+      if (last) {
+        await insertTasks(tx, { id: runId, workspaceId, projectId }, extra, task.id);
+        await tx`insert into task_dependencies (task_id, depends_on, workspace_id)
+          select ${task.id}, id, workspace_id from agent_tasks where run_id = ${runId} and key = ${last.key}`;
+      }
+      await tx`update agent_tasks set status = ${last ? "queued" : "ready"}, attempt = 0, run_after = now(), error = null,
+        dead_lettered_at = null, finished_at = null where id = ${task.id}`;
+    }
+    await recordEvent(tx, {
+      workspaceId, runId, type: "run.resumed",
+      message: `Resumed ${stopped.length} ${stopped.length === 1 ? "task" : "tasks"}`,
+    });
+    await settle(tx, runId);
+    return stopped.length;
+  });
+}
+
+/** Adds work to the end of a run that was planned before that work existed. What is finished stays finished. */
+export async function extendRun(sql: Sql, runId: string, more: (keys: string[]) => TaskSpecInput[]): Promise<number> {
+  return sql.begin(async (tx) => {
+    await lockRun(tx, runId);
+    const [run] = await tx`select workspace_id, project_id, status from workflow_runs where id = ${runId}`;
+    if (!run || run.status === "cancelled") throw new ConflictError("This run was cancelled, so nothing can be added to it.");
+    const added = more(await keysOf(tx, runId));
+    if (!added.length) return 0;
+    await insertTasks(tx, { id: runId, workspaceId: run.workspace_id, projectId: run.project_id }, added);
+    await recordEvent(tx, { workspaceId: run.workspace_id, runId, type: "run.extended", message: `Added ${added.length} ${added.length === 1 ? "task" : "tasks"}` });
+    await settle(tx, runId);
+    return added.length;
   });
 }
 
@@ -283,7 +321,7 @@ export async function cancelRun(sql: Sql, runId: string): Promise<void> {
 export async function decideApproval(
   sql: Sql,
   input: { taskId: string; userId: string; decision: ApprovalDecision; note: string; choice?: string },
-  followUp?: (task: TaskRow) => TaskSpecInput[],
+  followUp?: (task: TaskRow, keys: string[]) => TaskSpecInput[],
   /** Saves what an approval decided, in the same transaction. */
   onApproved?: (tx: Tx, task: TaskRow) => Promise<void>,
 ): Promise<void> {
@@ -297,7 +335,7 @@ export async function decideApproval(
       values (${task.workspace_id}, ${task.id}, ${input.decision}, ${input.note}, ${input.userId})`;
     if (input.decision === "changes_requested" && followUp) {
       const run = { id: task.run_id, workspaceId: task.workspace_id, projectId: task.project_id };
-      const added = followUp(task);
+      const added = followUp(task, await keysOf(tx, task.run_id));
       await insertTasks(tx, run, added, task.id);
       // Anything that was waiting on this approval now waits on the last follow-up.
       const last = added.at(-1);

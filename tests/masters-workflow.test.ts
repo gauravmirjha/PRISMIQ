@@ -6,7 +6,7 @@ import { designAnswer, OPENING, REVIEW, STRUCTURE } from "./support/design-fixtu
 
 describe("the early draft", () => {
   const at = buildRuns();
-  const fault = (part: string, severity: string) => ({ where: "home at 390 px", part, seen: `Wrong in ${part}`, fix: "Make it larger", severity });
+  const fault = (part: string, severity: string) => ({ page: "home", screenshots: [1], where: "home at 390 px", part, seen: `Wrong in ${part}`, fix: "Make it larger", severity });
 
   it("is judged before anything is built on it, and only its own tickets go back to its master", async () => {
     const { seed, ...from } = await at.begin();

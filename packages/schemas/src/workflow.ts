@@ -34,9 +34,9 @@ export const TASK_TRANSITIONS: Record<TaskStatus, readonly TaskStatus[]> = {
   waiting_for_input: ["ready", "cancelled"],
   waiting_for_approval: ["succeeded", "cancelled"],
   retrying: ["ready", "running", "cancelled"],
-  blocked: ["ready", "cancelled"],
+  blocked: ["ready", "queued", "cancelled"],
   succeeded: [],
-  failed: ["ready"],
+  failed: ["ready", "queued"],
   cancelled: [],
 };
 

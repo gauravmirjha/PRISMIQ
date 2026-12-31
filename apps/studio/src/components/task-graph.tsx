@@ -10,18 +10,12 @@ export function TaskGraph({ tasks, label }: { tasks: TaskView[]; label: string }
   const rank = (t: TaskView): number => {
     const known = ranks.get(t.key);
     if (known !== undefined) return known;
-    const r = t.depends_on.length ? 1 + Math.max(...t.depends_on.map((k) => rank(byKey.get(k)!))) : revisionRank(t);
+    const r = t.depends_on.length ? 1 + Math.max(...t.depends_on.map((k) => rank(byKey.get(k)!))) : addedRank(t);
     ranks.set(t.key, r);
     return r;
   };
-  // A revision has no dependencies of its own; place it after the approval that asked for it.
-  const revisionRank = (t: TaskView): number => {
-    const n = Number(/-r(\d+)$/.exec(t.key)?.[1] ?? 0);
-    if (!n) return 0;
-    const base = t.key.replace(/-r\d+$/, "");
-    const before = byKey.get(n === 1 ? base : `${base}-r${n - 1}`);
-    return before ? rank(before) + 2 : 0;
-  };
+  // Work that was added later has no dependencies of its own; place it after everything it was added to.
+  const addedRank = (t: TaskView): number => (/-r\d+$/.test(t.key) ? 1 + Math.max(...tasks.slice(0, tasks.indexOf(t)).map(rank)) : 0);
   const columns: TaskView[][] = [];
   for (const t of tasks) (columns[rank(t)] ??= []).push(t);
   const place = new Map<string, { x: number; y: number }>();

@@ -21,11 +21,13 @@ describe("content, search and build runs", () => {
       // First what the browser found, then what the reviewing agent saw.
       if (p.startsWith("Correct the site") && p.includes("missing is not defined")) return { edits: [{ part: "js", find: "missing();", replace: "void 0;" }], rewrites: [], did: ["Removed the call"], solves: [] };
       if (p.startsWith("Correct the site")) return { edits: [{ part: "css", find: "#dce9e4", replace: "#ffd84a" }], rewrites: [], did: ["A real colour"], solves: ["T1"] };
-      if (p.startsWith("Review the site") && ++looks === 1) return { ...REVIEW, looks_generated: { yes: true, because: "Pale and flat" }, faults: [{ where: "home at 1440 px", seen: "Pale ground", part: "shared", fix: "Use #ffd84a", severity: "high" }] };
+      if (p.startsWith("Review the site") && ++looks === 1) return { ...REVIEW, looks_generated: { yes: true, because: "Pale and flat" }, faults: [{ page: "home", where: "home at 1440 px", seen: "Pale ground", part: "shared", fix: "Use #ffd84a", severity: "high", screenshots: [1] }] };
+      if (p.startsWith("Review the site")) return { ...REVIEW, earlier: [{ id: "T1", verdict: "solved", seen: "A strong yellow ground", screenshots: [1] }] };
       return designAnswer(p);
     };
     const built = await at.go(seed, BUILD_RUN, planBuild(brief, { ...from, seoRunId: seo.runId, medium: "tool" }));
-    expect(built.log).toEqual(["pictures:succeeded", "structure:succeeded", "opening:succeeded", "review-opening:succeeded", "fix-opening:succeeded", "motion:succeeded", "build:succeeded", "review:succeeded", "improve:succeeded", "review-r2:succeeded", "improve-r2:succeeded"]);
+    expect(built.log).toEqual(["pictures:succeeded", "structure:succeeded", "opening:succeeded", "review-opening:succeeded", "fix-opening:succeeded", "motion:succeeded", "build:succeeded", "review:succeeded", "improve:succeeded", "review-r2:succeeded", "improve-r2:succeeded", "review-r3:succeeded", "gate:succeeded"]);
+    // The second look passed and nothing changed after it, so the third review had nothing to do.
     expect([builds, looks]).toEqual([1, 2]);
     // The opening went to the master of the chosen kind of design, and no other genre was called in.
     const makers = await at.db.service`select key, agent_id from agent_tasks where run_id = ${built.runId} and key in ('opening', 'motion', 'structure') order by key`;

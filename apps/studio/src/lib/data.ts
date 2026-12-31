@@ -1,7 +1,7 @@
 import { asUser, type Tx } from "@prismiq/database";
 import {
-  briefSchema, designTasteSchema, emptyBrief, type Brief, type BuiltSite, type ConceptSet, type ContentPlan, type DesignTaste, type Direction, type PageFacts, type Requirements,
-  type ResearchSynthesis, type RunStatus, type SeoPlan, type SiteCheck, type SiteReview, type TaskStatus, type Ux,
+  briefSchema, designTasteSchema, emptyBrief, type Brief, type BuiltSite, type ConceptSet, type ContentPlan, type Delivery, type DesignTaste, type Direction, type PageFacts, type Requirements,
+  type ResearchSynthesis, type RunStatus, type SeoPlan, type SiteCheck, type SiteReview, type TaskStatus, type TicketSet, type Ux,
 } from "@prismiq/schemas";
 import { notFound } from "next/navigation";
 import { requireUser } from "./auth";
@@ -106,6 +106,8 @@ export async function latestRun(tx: Tx, projectId: string, kind: string) {
     content: artifact("content") as ContentPlan | undefined,
     seo: artifact("seo") as SeoPlan | undefined,
     review: artifact("site-review") as SiteReview | undefined,
+    tickets: (artifact("tickets") as TicketSet | undefined)?.tickets,
+    delivery: artifact("delivery") as Delivery | undefined,
     site: artifact("site") as BuiltSite | undefined,
     siteId: artifacts.find((a) => a.kind === "site")?.id as string | undefined,
   };

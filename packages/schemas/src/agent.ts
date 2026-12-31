@@ -31,7 +31,7 @@ export type ModelCapability = (typeof MODEL_CAPABILITIES)[number];
 /** Everything one agent can hand to another. "brief", "taste" and "sources" come from people and the browser. */
 export const ARTIFACT_KINDS = [
   "brief", "taste", "sources", "requirements", "discovery", "research-synthesis", "ux", "concepts", "direction", "knowledge", "content", "seo", "site-check",
-  "pictures", "structure", "opening", "draft", "opening-review", "motion", "site-bundle", "site", "site-review", "tickets",
+  "pictures", "structure", "opening", "draft", "opening-review", "motion", "site-bundle", "site", "site-review", "tickets", "delivery",
 ] as const;
 export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
 

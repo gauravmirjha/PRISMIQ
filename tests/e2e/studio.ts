@@ -73,7 +73,7 @@ try {
   await page.getByRole("button", { name: "Cancel run" }).waitFor();
   await shot("3-working");
   await page.getByRole("heading", { name: "Sources" }).waitFor({ timeout: 90_000 });
-  await page.getByRole("status").getByText(/Needs setup|Waiting for your approval/).waitFor({ timeout: 240_000 });
+  await page.getByRole("status").getByText(/Needs you|Waiting for your approval/).waitFor({ timeout: 240_000 });
   check(await page.getByText("unsafe address").isVisible(), "a private address in the brief is refused");
   const images = page.locator("article img");
   check((await images.count()) === 4, "both public sites have desktop and phone images");

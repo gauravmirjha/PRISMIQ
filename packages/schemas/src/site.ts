@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { Direction, Ux } from "./design";
 import type { ContentPlan, SeoPlan } from "./seo";
-import { serious, SEVERITIES } from "./ticket";
+import { SEVERITIES, serious, VERDICTS, type Ticket } from "./ticket";
 
 /** What the Frontend Builder writes. The code adds the head, fonts and security rules. */
 export const siteBundleSchema = z.object({
@@ -65,19 +65,89 @@ export interface SitePicture {
 const mark = z.number().int().min(1).max(5);
 export const siteReviewSchema = z.object({
   first_impression: z.string().describe("Two honest sentences, as a design director seeing it for the first time"),
+  pages: z.array(z.object({ pageId: z.string(), seen: z.string().describe("What you saw on this page, in one sentence") })).describe("One line for every page you were shown, so none is passed over"),
   marks: z.object({ relevance: mark.describe("Does the picture show what this business does and what its words say, or could it stand on any site?"), idea: mark, craft: mark, type: mark, composition: mark, picture: mark, phone: mark }).describe("3 is acceptable, 4 is good enough to show a client, 5 is rare"),
   looks_generated: z.object({ yes: z.boolean(), because: z.string() }),
   faults: z.array(z.object({
+    page: z.string().describe("The id of the page where it is seen best"),
     where: z.string().describe("Page, size and place, such as: home at 390 px, second screen"),
     part: z.string().describe("The part it belongs to, copied exactly from the list of parts"),
     seen: z.string().describe("What is visibly wrong"), fix: z.string().describe("The exact change that would solve it"),
     severity: z.enum(SEVERITIES).describe("critical: cannot be used. high: broken, unreadable or looks generated. medium: noticeable. low: polish"),
+    screenshots: z.array(z.number().int()).describe("The numbers of the screenshots that show it"),
   })).max(12),
-  still_open: z.array(z.string()).describe("The ids of earlier tickets whose fault can still be seen. An empty list if none"),
+  earlier: z.array(z.object({
+    id: z.string(), verdict: z.enum(VERDICTS).describe("solved: you looked at the place and the fault is gone. still_there: you can still see it. cannot_tell: the screenshots do not show it clearly"),
+    seen: z.string().describe("What you see there now"), screenshots: z.array(z.number().int()).describe("The numbers of the screenshots you judged it by"),
+  })).describe("One answer for every earlier ticket you were given. An empty list if there were none"),
   keep: z.array(z.string()).describe("What works and must not be lost"),
 });
 export type SiteReview = z.infer<typeof siteReviewSchema>;
+/** The review as it is kept. "site" is the version that was looked at, so a later change is never taken for reviewed. */
+export type SavedReview = SiteReview & { site: string };
+/** Tells one stored version of a site from another. Every attempt stores its files under a name of its own. */
+export const siteVersion = (site: Pick<BuiltSite, "pages">) => site.pages[0]?.key ?? "";
+
+type Shot = NonNullable<BuiltSite["shots"]>[number];
+/** The screenshots of one page. A label starts with the page's file, as the test browser wrote it. */
+export const shotsOf = <T extends { label: string }>(shots: readonly T[], path: string) => shots.filter((s) => s.label.startsWith(`${path} at `));
+
+/**
+ * Splits the screenshots so that every page is looked at, and each page is seen whole.
+ * One model call can only take so many pictures; pages that do not fit get a call of their own.
+ */
+export function reviewGroups(site: Pick<BuiltSite, "pages" | "shots">, max: number): { groups: { pages: string[]; shots: Shot[] }[]; unseen: string[] } {
+  const groups: { pages: string[]; shots: Shot[] }[] = [], unseen: string[] = [];
+  for (const p of site.pages) {
+    const shots = shotsOf(site.shots ?? [], p.path), last = groups.at(-1);
+    if (!shots.length) unseen.push(p.pageId);
+    else if (last && last.shots.length + shots.length <= max) { last.pages.push(p.pageId); last.shots.push(...shots); }
+    else groups.push({ pages: [p.pageId], shots });
+  }
+  return { groups, unseen };
+}
+
+/** What a reviewer passed over: a page, or a ticket it was asked about. */
+export const reviewGaps = (r: SiteReview, asked: { pages: readonly string[]; tickets: readonly string[] }): string[] => [
+  ...asked.pages.filter((id) => !r.pages.some((p) => p.pageId === id)).map((id) => `The page "${id}" is missing from "pages". Look at its screenshots and say what you saw`),
+  ...asked.tickets.filter((id) => !r.earlier.some((t) => t.id === id)).map((id) => `The ticket ${id} is missing from "earlier". Look for it and give a verdict`),
+];
+
+/** One review out of several. The weakest page decides each mark, so a good home page cannot hide a poor one. */
+export function joinReviews(parts: readonly SiteReview[]): SiteReview {
+  const [first] = parts;
+  if (!first) throw new Error("There is no review to join");
+  const names = Object.keys(first.marks) as (keyof SiteReview["marks"])[];
+  return {
+    first_impression: parts.map((p) => p.first_impression).join(" "), pages: parts.flatMap((p) => p.pages),
+    marks: Object.fromEntries(names.map((n) => [n, Math.min(...parts.map((p) => p.marks[n]))])) as SiteReview["marks"],
+    looks_generated: parts.find((p) => p.looks_generated.yes)?.looks_generated ?? first.looks_generated,
+    faults: parts.flatMap((p) => p.faults).sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity)),
+    earlier: parts.flatMap((p) => p.earlier), keep: [...new Set(parts.flatMap((p) => p.keep))],
+  };
+}
+
 export const reviewPasses = (r: SiteReview) => !r.looks_generated.yes && Object.values(r.marks).every((m) => m >= 4) && !r.faults.some((f) => serious(f.severity));
+
+/** Whether a site may be handed to the client. "blocks" must be empty; "warnings" are for a person to weigh. */
+export interface Delivery { ready: boolean; blocks: string[]; warnings: string[] }
+
+/** What must be true before a site is delivered, judged only from what was recorded. */
+export function deliveryProblems({ site, review, tickets }: { site?: BuiltSite; review?: SavedReview; tickets: readonly Ticket[] }): Delivery {
+  if (!site?.pages.length) return { ready: false, blocks: ["There is no finished site"], warnings: [] };
+  const blocks: string[] = [], left = tickets.filter((t) => t.status !== "closed");
+  if (!review) blocks.push("Nobody has reviewed the site");
+  else if (review.site !== siteVersion(site)) blocks.push("The site was changed after its last review");
+  else for (const p of site.pages) if (!review.pages.some((x) => x.pageId === p.pageId)) blocks.push(`The page "${p.name}" was not reviewed`);
+  for (const t of left) if (t.severity === "critical") blocks.push(`Critical fault ${t.id} is not solved. ${t.where}: ${t.seen}`);
+  const high = left.filter((t) => t.severity === "high"), rest = left.length - high.length - left.filter((t) => t.severity === "critical").length;
+  const warnings = [
+    ...high.map((t) => `Serious fault ${t.id} is not solved. ${t.where}: ${t.seen}`),
+    ...(rest ? [`${rest} smaller ${rest === 1 ? "fault is" : "faults are"} not solved`] : []),
+    ...(site.defects.length ? [`The test browser still finds ${site.defects.length} ${site.defects.length === 1 ? "fault" : "faults"}`] : []),
+  ];
+  return { ready: !blocks.length, blocks, warnings };
+}
 
 export interface SitePlan {
   name: string;

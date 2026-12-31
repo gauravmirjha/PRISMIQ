@@ -1,7 +1,7 @@
 "use server";
 
 import {
-  BUILD_RUN, DESIGN_RUN, planBuild, planDesign, planResearch, planRevision, planSeo, planSiteCheck, PlanError, RESEARCH_RUN, SEO_RUN, SITE_CHECK_RUN,
+  BUILD_RUN, checkDelivery, deliversSite, DESIGN_RUN, planBuild, planDesign, planRepair, planResearch, planRevision, planSeo, planSiteCheck, PlanError, RESEARCH_RUN, SEO_RUN, SITE_CHECK_RUN,
 } from "@prismiq/agent-core";
 import { json, serviceSql, type Tx } from "@prismiq/database";
 import {
@@ -217,16 +217,18 @@ export async function startBuildAction(projectId: string, _: FormState, form: Fo
 const startRun = (project: Project, r: { userId: string; briefId: string; kind: string; key: string; tasks: TaskSpecInput[] }) =>
   createRun(serviceSql(), {
     workspaceId: project.workspace_id, projectId: project.id, briefId: r.briefId, userId: r.userId, kind: r.kind,
-    idempotencyKey: r.key, tokenBudget: Number(process.env.RUN_TOKEN_BUDGET || 200_000) * (r.kind === BUILD_RUN ? 7 : 1), // A whole site by several masters, two reviews and their corrections are far more to write.
-    costBudgetUsd: process.env.RUN_COST_BUDGET_USD ? Number(process.env.RUN_COST_BUDGET_USD) : null, tasks: r.tasks,
+    idempotencyKey: r.key, tokenBudget: tokenBudget(r.kind), costBudgetUsd: costBudget(), tasks: r.tasks,
   });
+/** A whole site by several masters, its reviews and their corrections are far more to write than anything else. */
+const tokenBudget = (kind: string) => Number(process.env.RUN_TOKEN_BUDGET || 200_000) * (kind === BUILD_RUN ? 7 : 1);
+const costBudget = () => (process.env.RUN_COST_BUDGET_USD ? Number(process.env.RUN_COST_BUDGET_USD) : null);
 
 /** Confirms, under row level security, that this person may act on the run. */
 async function editableRun(tx: Tx, where: { runId: string } | { taskId: string }) {
   const [row] = "runId" in where
-    ? await tx`select id as run_id, project_id from workflow_runs where id = ${where.runId} and app.can_edit(workspace_id)`
-    : await tx`select run_id, project_id from agent_tasks where id = ${where.taskId} and kind = 'approval' and app.can_edit(workspace_id)`;
-  return row as { run_id: string; project_id: string } | undefined;
+    ? await tx`select id as run_id, project_id, kind from workflow_runs where id = ${where.runId} and app.can_edit(workspace_id)`
+    : await tx`select run_id, project_id, key from agent_tasks where id = ${where.taskId} and kind = 'approval' and app.can_edit(workspace_id)`;
+  return row as { run_id: string; project_id: string; kind: string; key: string } | undefined;
 }
 
 export async function controlRunAction(_: FormState, form: FormData): Promise<FormState> {
@@ -234,7 +236,8 @@ export async function controlRunAction(_: FormState, form: FormData): Promise<Fo
   const run = await query((tx) => editableRun(tx, { runId }));
   if (!run) return { error: "You can view this run but not change it." };
   if (intent === "cancel") await cancelRun(serviceSql(), run.run_id);
-  else if (!(await resumeRun(serviceSql(), run.run_id))) return { error: "Nothing is waiting to be resumed." };
+  // Today's limits count, so raising them in .env is enough to let a stopped run go on.
+  else if (!(await resumeRun(serviceSql(), run.run_id, { tokenBudget: tokenBudget(run.kind), costBudgetUsd: costBudget() ?? undefined, before: planRepair }))) return { error: "Nothing is waiting to be resumed." };
   revalidatePath(`/projects/${run.project_id}`, "layout");
   return {};
 }
@@ -248,12 +251,23 @@ export async function decideAction(_: FormState, form: FormData): Promise<FormSt
   const run = await query((tx) => editableRun(tx, { taskId: input.taskId }));
   if (!run) return { error: "You can view this run but not approve it." };
   try {
-    await decideApproval(serviceSql(), { ...input, userId: user.id }, (task) => planRevision(task, input.note), saveChoice(input.choice, input.note));
+    const mayGoOn = deliversSite(run) && !(await checkDelivery(serviceSql(), run.run_id)).ready;
+    await decideApproval(serviceSql(), { ...input, userId: user.id }, (task, keys) => planRevision(task, input.note, keys, mayGoOn), async (tx, task) => {
+      await guardDelivery(tx, task);
+      await saveChoice(input.choice, input.note)(tx, task);
+    });
   } catch (e) {
     return known(e);
   }
   revalidatePath(`/projects/${run.project_id}`, "layout");
   return {};
+}
+
+/** Approving a site delivers it. The gate decides here again, so no button can get past it. */
+async function guardDelivery(tx: Tx, task: TaskRow): Promise<void> {
+  if (!deliversSite(task)) return;
+  const { ready, blocks } = await checkDelivery(tx, task.run_id);
+  if (!ready) throw new ConflictError(`This site cannot be approved yet. ${blocks.slice(0, 5).join(". ")}. Request changes to have it repaired and reviewed again.`);
 }
 
 /** Records the chosen direction together with the approval, or refuses both. */
