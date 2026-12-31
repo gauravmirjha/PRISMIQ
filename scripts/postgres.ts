@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -48,11 +48,9 @@ export async function startPostgres(opts: {
   if (!(await status())) {
     const flags = ["-p", String(opts.port), "-c", "listen_addresses=127.0.0.1", ...(opts.flags ?? [])].join(" ");
     try {
-      // The server outlives pg_ctl, so it must not hold on to our output pipes.
+      // The server outlives pg_ctl, so it gets no pipes to hold on to. Closed pipes would not do: Linux ends a program that writes to one.
       await new Promise<void>((resolve, reject) => {
-        const child = execFile(bin.pg_ctl, ["start", "-w", "-t", "40", "-D", opts.dir, "-l", log, "-o", flags]);
-        child.stdout?.destroy();
-        child.stderr?.destroy();
+        const child = spawn(bin.pg_ctl, ["start", "-w", "-t", "40", "-D", opts.dir, "-l", log, "-o", flags], { stdio: "ignore", windowsHide: true });
         child.on("error", reject);
         child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`pg_ctl exited with ${code}`))));
       });
