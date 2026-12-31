@@ -23,7 +23,8 @@ export async function assembleSite(b: SiteBundle, plan: SitePlan, pictures: Read
 
   const urls = new Map([...pictures].map(([id, bytes]) => [id, `data:image/webp;base64,${Buffer.from(bytes).toString("base64")}`]));
   const inline = (s: string) => s.replace(/picture:([a-z0-9-]+)/g, (whole, id: string) => urls.get(id) ?? whole);
-  const css = inline(b.css);
+  const css = inline(b.css), { language } = plan.place;
+  const direction = (new Intl.Locale(language) as Intl.Locale & { getTextInfo(): { direction: string } }).getTextInfo().direction === "rtl" ? ' dir="rtl"' : "";
 
   return Promise.all(plan.ux.sitemap.map(async (entry) => {
     const { slug } = plan.seo.pages.find((p) => p.pageId === entry.id)!;
@@ -34,7 +35,7 @@ export async function assembleSite(b: SiteBundle, plan: SitePlan, pictures: Read
       const current = to === slug && !anchor ? ' aria-current="page"' : "";
       return `${attribute}${q}${"../".repeat(depth)}${pagePath(to!)}${anchor ? `#${anchor}` : ""}${q}${current}`;
     });
-    const head = pageHead(plan.seo, entry.id, plan.name);
+    const head = pageHead(plan.seo, entry.id, plan.name, plan.place);
     const data = [...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => sha(m[1]!));
     const js = b.js.trim();
     const scene = b.scenes?.find((s) => s.pageId === entry.id), code = scene ? await bundleScript(scene.js) : "";
@@ -43,7 +44,7 @@ export async function assembleSite(b: SiteBundle, plan: SitePlan, pictures: Read
     const main = b.pages.find((p) => p.pageId === entry.id)!.main;
     return {
       pageId: entry.id, name: entry.name, path: pagePath(slug),
-      html: `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${escape(policy)}">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n<style>${fonts}\n${css}</style>\n</head>\n<body data-page="${escape(entry.id)}">\n${inline(local(b.header))}\n<main id="main">\n${inline(local(main))}\n</main>\n${inline(local(b.footer))}\n${js ? `<script>${js}</script>\n` : ""}${code ? `<script>${code}</script>\n` : ""}</body>\n</html>\n`,
+      html: `<!doctype html>\n<html lang="${language}"${direction}>\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${escape(policy)}">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n<style>${fonts}\n${css}</style>\n</head>\n<body data-page="${escape(entry.id)}">\n${inline(local(b.header))}\n<main id="main">\n${inline(local(main))}\n</main>\n${inline(local(b.footer))}\n${js ? `<script>${js}</script>\n` : ""}${code ? `<script>${code}</script>\n` : ""}</body>\n</html>\n`,
     };
   }));
 }

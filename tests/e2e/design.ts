@@ -102,7 +102,7 @@ try {
 
   const projectId = project.split("/").at(-1)!;
   const [p] = await sql`select workspace_id, created_by from projects where id = ${projectId}`;
-  const brief = { ...emptyBrief(), industry: "Ceramics", primaryGoal: "Fill evening classes" };
+  const brief = { ...emptyBrief(), industry: "Ceramics", primaryGoal: "Fill evening classes", domain: "https://harbour-pottery.co.uk", location: "The Quay, Whitby" };
   const [b] = await sql`insert into project_briefs (workspace_id, project_id, version, content, created_by)
     values (${p!.workspace_id}, ${projectId}, 2, ${json(sql, brief)}, ${p!.created_by}) returning id`;
   await seedResearch(sql, { workspaceId: p!.workspace_id, projectId, briefId: b!.id, userId: p!.created_by }, { requirements: REQUIREMENTS, synthesis: SYNTHESIS });
@@ -166,6 +166,15 @@ try {
   await page.getByRole("link", { name: "Go to the site" }).click();
 
   // The site: built, tested in a browser by the worker, and shown sealed off from the studio.
+  const words = await sql`select content ->> 'language' as language from artifacts where project_id = ${projectId} and kind = 'content'`;
+  check(words.length > 0 && words.every((w) => w.language === "en"), "the words remember their language");
+  const newBrief = (language: string) => sql`insert into project_briefs (workspace_id, project_id, version, content, created_by)
+    select workspace_id, project_id, version + 1, jsonb_set(content, '{language}', to_jsonb(${language}::text)), created_by from project_briefs where project_id = ${projectId} order by version desc limit 1`;
+  await newBrief("de");
+  await page.getByRole("button", { name: "Build the site" }).click();
+  await page.getByRole("alert").getByText(/The words are in English, but the brief now asks for German/).waitFor();
+  check((await sql`select 1 from workflow_runs where project_id = ${projectId} and kind = 'build'`).length === 0, "a build in the wrong language does not start");
+  await newBrief("en");
   await page.getByRole("button", { name: "Build the site" }).click();
   await page.getByRole("heading", { name: "No faults found" }).or(page.getByText("Stopped by a problem")).first().waitFor({ timeout: 120_000 });
   check(await page.getByRole("heading", { name: "No faults found" }).isVisible(), "the site is built and passes its own checks");
@@ -192,6 +201,45 @@ try {
   check((await page.locator("iframe").boundingBox())!.width <= 392, "the phone view is phone sized");
   await page.setViewportSize({ width: 390, height: 844 });
   await sound(page, "9-site-phone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const [robots, sitemap] = await Promise.all(["robots.txt", "sitemap.xml"].map(async (f) => (await context.request.get(new URL(f, address).href)).text()));
+  check(robots!.includes("Sitemap: https://harbour-pottery.co.uk/sitemap.xml") && sitemap!.includes("<loc>https://harbour-pottery.co.uk/classes/</loc>"), "the site carries its own robots.txt and sitemap");
+
+  // Another domain in the brief: the old files may not be approved, and new ones are made without a model.
+  await page.goto(project);
+  await page.getByLabel("Domain of the site").fill("example.com");
+  await page.getByRole("button", { name: "Save brief" }).click();
+  await page.getByText("Enter only the real domain").waitFor();
+  await page.getByLabel("Domain of the site").fill("whitby-pots.co.uk");
+  await page.getByRole("button", { name: "Save brief" }).click();
+  await page.getByText(/Saved as version/).waitFor();
+  await sound(page, "9-brief");
+  await page.goto(`${project}/build`);
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByRole("alert").getByText(/cannot be approved yet/).waitFor();
+  check(true, "a site with an old domain cannot be approved");
+  const calls = model.prompts.length;
+  await page.getByRole("button", { name: "Use the new details" }).click();
+  // The button changes its words at once, so wait for the work itself: both new steps done, and the run waiting again.
+  const renewed = async () => (await sql`select r.status, (select count(*)::int from agent_tasks t where t.run_id = r.id and t.key in ('finish-r2', 'gate-r2') and t.status = 'succeeded') as done
+    from workflow_runs r where r.project_id = ${projectId} and r.kind = 'build' order by r.created_at desc limit 1`)[0]!;
+  for (let i = 0; i < 60 && !((await renewed()).done === 2 && (await renewed()).status === "waiting_for_approval"); i++) await page.waitForTimeout(500);
+  check((await renewed()).done === 2 && model.prompts.length === calls, "the new domain is written in without asking a model");
+  const newest = await sql`select content from artifacts where project_id = ${projectId} and kind = 'site' order by created_at desc limit 1`;
+  check(newest[0]!.content.place.domain === "https://whitby-pots.co.uk", "the newest site names the new domain");
+  await page.reload();
+  check((await page.getByRole("button", { name: "Use the new details" }).count()) === 0, "the notice goes away when the site is up to date");
+
+  // A critical fault holds the site back, on the screen and on the server.
+  const [b1] = await sql`select run_id, task_id, content from artifacts where project_id = ${projectId} and kind = 'tickets' order by created_at desc limit 1`;
+  const ticket = { id: "T1", part: "shared", page: "home", where: "home at 390 px", seen: "The words cannot be read", fix: "Use dark ink", severity: "critical", foundBy: { task: "review", agent: "x" }, evidence: [], owner: "frontend-builder", status: "repaired", history: [] };
+  const setTickets = (tickets: unknown[]) => sql`insert into artifacts (workspace_id, project_id, run_id, task_id, kind, content, produced_by) values (${p!.workspace_id}, ${projectId}, ${b1!.run_id}, ${b1!.task_id}, 'tickets', ${json(sql, { tickets })}, 'test')`;
+  await setTickets([ticket]);
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByRole("alert").getByText(/Critical fault T1 is not solved/).waitFor();
+  check((await sql`select status from agent_tasks where run_id = ${b1!.run_id} and kind = 'approval'`).every((t) => t.status === "waiting_for_approval"), "a critical fault cannot be approved away");
+  await setTickets([{ ...ticket, status: "closed" }]);
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByRole("status").getByText("Finished").waitFor({ timeout: 20_000 });
   check(true, "the site can be approved");

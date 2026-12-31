@@ -113,8 +113,11 @@ const repairRound = (n: number, input: Record<string, unknown>, dependsOn: strin
   { key: numbered("improve", n), title, kind: "agent", agentId: "frontend-builder", input, dependsOn, timeoutMs: BUILD_TIMEOUT },
   { key: numbered("review", n + 1), title: "Judge it again", kind: "agent", agentId: "design-quality-director", input: { ...input, note: undefined }, dependsOn: [numbered("improve", n)], timeoutMs: REVIEW_TIMEOUT },
 ];
-const gateTask = (n: number, input: Record<string, unknown>, after: string): TaskSpecInput =>
-  ({ key: numbered("gate", n), title: "Check that it can be delivered", kind: "agent", agentId: "design-quality-director", input, dependsOn: [after] });
+/** Code writes the page heads and the search files, then the gate reads them back. Neither asks a model. */
+const closing = (n: number, input: Record<string, unknown>, after: string[] = []): TaskSpecInput[] => [
+  { key: numbered("finish", n), title: "Write the page heads, robots.txt and sitemap", kind: "agent", agentId: "frontend-builder", input, dependsOn: after },
+  { key: numbered("gate", n), title: "Check that it can be delivered", kind: "agent", agentId: "design-quality-director", input, dependsOn: [numbered("finish", n)] },
+];
 /** The number the next repair round gets. Runs planned earlier numbered their tasks a little differently. */
 const nextRound = (keys: readonly string[]) => Math.max(highest(keys, "improve") + 1, highest(keys, "review"));
 
@@ -139,7 +142,7 @@ export function planBuild(brief: Brief, options: { researchRunId: string; design
     { ...director, key: "review", title: "Judge every page", dependsOn: ["build"] },
     ...repairRound(1, input, ["review"]),
     ...repairRound(2, input, ["review-r2"], "Work through the second review"),
-    gateTask(1, input, "review-r3"),
+    ...closing(1, input, ["review-r3"]),
   ];
   if (brief.approvalMode !== "autonomous") tasks.push(approveBuild(1, input, "gate"));
   return tasks;
@@ -153,15 +156,19 @@ export const deliversSite = (task: Pick<TaskRow, "key">) => /^approve-build(-r\d
 
 /** A site the gate refused gets one more repair and one more look before the gate is asked again. */
 export function planRepair(task: Pick<TaskRow, "key" | "status" | "input">, keys: readonly string[]): TaskSpecInput[] {
-  return /^gate(-r\d+)?$/.test(task.key) && task.status === "blocked" ? repairRound(nextRound(keys), task.input) : [];
+  if (!/^gate(-r\d+)?$/.test(task.key) || task.status !== "blocked") return [];
+  const n = nextRound(keys), [finish] = closing(highest(keys, "finish") + 1, task.input, [numbered("review", n + 1)]);
+  return [...repairRound(n, task.input), finish!];
 }
+/** After the domain or the location changed in the brief: new page heads and search files, checked again. No model is asked. */
+export const planNewPlace = (input: Record<string, unknown>, keys: readonly string[]): TaskSpecInput[] => closing(Math.max(highest(keys, "finish"), highest(keys, "gate")) + 1, input);
 /** What a build that was planned before the gate existed still needs: a look at its last state, and the gate. */
 export function planClosing(input: Record<string, unknown>, keys: readonly string[]): TaskSpecInput[] {
   if (highest(keys, "gate") || !keys.includes("build")) return [];
   const last = Math.max(highest(keys, "improve"), highest(keys, "review")), review = numbered("review", last + 1);
   return [
     { key: review, title: "Judge it again", kind: "agent", agentId: "design-quality-director", input, dependsOn: [numbered(highest(keys, "improve") === last ? "improve" : "review", last)], timeoutMs: REVIEW_TIMEOUT },
-    gateTask(1, input, review),
+    ...closing(1, input, [review]),
   ];
 }
 
@@ -175,11 +182,11 @@ export function planRevision(task: TaskRow, note: string, keys: readonly string[
     throw new ConflictError(`This was already revised ${MAX_REVISIONS} times. Approve it, or cancel the run and change the brief.`);
   }
   if (deliversSite(task)) {
-    const n = nextRound(keys), gate = highest(keys, "gate") + 1;
+    const n = nextRound(keys), gate = Math.max(highest(keys, "finish"), highest(keys, "gate")) + 1;
     return [
       ...repairRound(n, { ...context, note }, [], `Do what the note asks (revision ${revision})`),
       ...repairRound(n + 1, context, [numbered("review", n + 1)]),
-      gateTask(gate, context, numbered("review", n + 2)),
+      ...closing(gate, context, [numbered("review", n + 2)]),
       approveBuild(highest(keys, "approve-build") + 1, context, numbered("gate", gate)),
     ].map((t) => (t.kind === "approval" ? { ...t, input: { ...t.input, revision: revision + 1 } } : t));
   }

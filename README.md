@@ -28,13 +28,13 @@ limits, and is for your own use, not for hosting). Then restart. Without either,
 | --- | --- |
 | `pnpm dev` | Database, worker and studio together |
 | `pnpm build`, then `pnpm dev --prod` | The same, on a production build |
-| `pnpm test` | Unit and integration tests, on a throwaway PostgreSQL |
+| `pnpm test` | Unit and integration tests, on a throwaway PostgreSQL. GitHub runs them on every push |
 | `pnpm e2e` | Drives the running studio in a browser, then removes its data |
 | `pnpm e2e:design` | Drives design, content, SEO and the site build on its own throwaway database, after `pnpm build` |
 | `pnpm typecheck`, `pnpm typecheck:studio`, `pnpm lint` | Static checks |
 | `pnpm inspect <folder> <url>` | Runs the research browser on its own |
 | `pnpm seo <url>` | Checks how a live site looks to search engines and AI crawlers. Needs no model |
-| `pnpm make-site <brief.json>` | Runs every agent from brief to finished site, without the studio. Continues where it stopped; `--redo design` starts again from a stage. Each result goes to a new folder in `output/sites/<slug>`; nothing already there is changed or deleted |
+| `pnpm make-site <brief.json>` | Runs every agent from brief to finished site, without the studio. Continues where it stopped; `--redo design` starts again from a stage, and `--budget 4000000` raises the token limit of each stage. A site the gate refuses is saved as `site-not-ready`; run the same command again to have it repaired. Each result goes to a new folder in `output/sites/<slug>`; nothing already there is changed or deleted |
 | `pnpm shoot <folder or file>` | Renders and checks a finished static design |
 | `pnpm import-site <project id> <page.html>` | Checks a finished one-page site and puts it in a project's Site section |
 | `pnpm styles [names]` | Rebuilds the style templates shown in the Design section, and photographs them |

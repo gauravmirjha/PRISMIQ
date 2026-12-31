@@ -25,9 +25,12 @@ finishes the task. The studio only reads that state, so a refresh or restart los
 - **Directions** must differ in at least five visible ways, never share a composition or display
   typeface, keep text at a contrast of 4.5, and use the page plan's name for the main action.
 - **A choice** of direction is saved in the same transaction as the approval, or not at all.
-- **Broken rules** go back to the agent once with the reasons, before the attempt counts as failed.
-- **Words and sites** may not contain a number the client did not give. Missing facts stay in
-  [brackets] and are listed for a person.
+- **Broken rules** go back to the agent once with the reasons, before the attempt counts as failed. The next
+  attempt is told those reasons too.
+- **Words and sites** may not contain a number, a price or an email address the client did not give. Missing
+  facts stay in [brackets] and are listed for a person.
+- **Delivery** is decided in one place (`packages/agent-core/src/gate.ts`). See below.
+- **Output** is only ever added to. `make-site` uses a new folder each time and has no code that deletes.
 - **Unknown cost** is stored as unknown, never as zero.
 
 ## Design knowledge
@@ -62,7 +65,9 @@ A build is a team. Each master makes one part, and only the ones a project needs
 | 4 | Design Quality Director | A judgement of the early draft: the opening with the section after it |
 | 5 | The same Genre Master | Exact repairs to the opening, for the tickets it received |
 | 6 | Frontend Builder | Everything between the parts |
-| 7 | Design Quality Director, then Frontend Builder | A judgement of the whole site and the repairs, twice at most |
+| 7 | Design Quality Director, then Frontend Builder | A judgement of every page, and the repairs. Two rounds, each ending with another look |
+| 8 | Code, for the Frontend Builder | Page heads, robots.txt and the sitemap, from the newest brief |
+| 9 | Code, for the Design Quality Director | The gate |
 
 Code joins the parts (`packages/schemas/src/team.ts`), so no agent retypes another's work. A missing seam,
 such as a section or a movement with no element to act on, is found before the pages are opened. Nobody
@@ -70,8 +75,22 @@ judges their own work, and nothing is built on an opening before someone else ha
 
 **Tickets** (`packages/schemas/src/ticket.ts`). Every fault a reviewer reports gets an id, a part, a severity
 (critical, high, medium, low), an owner and the screenshots it was seen in. A maker can only mark a ticket as
-repaired. The next review closes it or opens it again. A repair is sent the parts its tickets name, not the whole
-site, and is dropped when the browser finds more faults than before.
+repaired. The next review looks at the same page again and must answer every earlier ticket. Only "solved" closes one:
+no answer, or "cannot tell", leaves it open and asks for another look. A repair is sent the parts its tickets name and
+the screenshots they were seen in, and is dropped when the browser finds more faults than before.
+
+**Reviews cover every page.** One model call takes 22 screenshots, so larger sites are reviewed in several calls that
+each see whole pages. The weakest page decides each mark. A reviewer that leaves out a page or a ticket is asked once
+more; a page that is still missing counts as not reviewed. A review without anything new to see is skipped.
+
+**The gate** refuses a site with a critical fault that is not closed, a page nobody reviewed, a change made after the
+last review, or search files that do not match the brief. It reads the files back from storage. The build, the studio's
+approval and `make-site` all ask the same function. When nobody is there to approve, a refused build waits, and
+resuming it adds one more repair and one more review.
+
+**Stopping and going on.** Finished tasks are never repeated. Inside a task, each model answer is kept in storage, so
+a crash, a time limit or a used-up budget does not cost the answers already paid for. Answers that were refused or that
+broke something are not used again. Resuming applies the limits that are in `.env` at that moment.
 
 **Contracts.** `agent.json` names what an agent needs (`inputs`) and the only artifacts it may save (`outputs`,
 enforced by the `Toolbox`), with its level, its success metrics and when it must stop and ask. `budget_policy.effort`
@@ -90,7 +109,7 @@ Repairs are exact replacements, not a second copy of the site, so a correction c
 something else. An edit whose text is missing or occurs twice is refused.
 
 The Design Quality Director then looks at the screenshots beside the studio's own templates. It did not
-build the site and cannot change it. Weak work goes back twice at most, then a person decides.
+build the site and cannot change it. Weak work goes back twice at most, then the gate and a person decide.
 
 **3D, physics and movement** come from `packages/site-kit`: three.js for scenes, cannon-es for solid
 physics, planck for flat physics. A page script may import the kit and those three, and nothing else on
@@ -110,6 +129,14 @@ The rules in `design-knowledge/search` come from the crawler owners' own documen
 addresses and the date they were read. Search crawlers and training crawlers are kept apart, so
 declining training never hides a site from search. robots.txt, the sitemap and each page's head
 are written by code from the plan, not by a model.
+
+The brief has a domain, a language and a location. The domain and the location are read from the newest version of the
+brief, because they can arrive late and change no design. The language is the one the words were written in: when the
+brief names another later, no build starts and nothing is delivered until the words are made again. Without a domain a page has no canonical address and the site has no sitemap: a wrong
+address is worse than none. A canonical address ends in "/", because each page is a folder and servers send visitors there.
+Structured data is made from the brief alone. A type that needs a fact nobody gave, such as a price, an author or a date,
+is left out and named for a person. Before delivery, code reads the finished pages, robots.txt and the sitemap as a search
+engine would and compares them with the brief.
 
 ## The Claude Code provider
 

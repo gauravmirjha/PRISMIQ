@@ -21,6 +21,7 @@ import {
   markRepaired,
   knowledgeProblems,
   knowledgeSetSchema,
+  languageName,
   MEDIA,
   motionProblems,
   motionSchema,
@@ -44,6 +45,7 @@ import {
   seoPlanSchema,
   seoProblems,
   serious,
+  seoFiles,
   SEVERITIES,
   shotsOf,
   siteBundleSchema,
@@ -92,7 +94,7 @@ import {
 } from "@prismiq/schemas";
 import { z } from "zod";
 import { faultShots, pageShots, ticketShots } from "./evidence";
-import { checkDelivery } from "./gate";
+import { checkDelivery, loadPlace } from "./gate";
 import { findKnowledge } from "./knowledge";
 import { assembleSite } from "./site";
 import type { Toolbox } from "./toolbox";
@@ -351,6 +353,8 @@ const knowledge: Handler = async (tools, sql) => {
   return { output: { proposed: set.items.length }, persist: (tx) => tools.proposeKnowledge(tx, set, r.sources) };
 };
 
+const inLanguage = (tag: string) => `Everything a visitor reads, and every title and description, is in ${languageName(tag)} (${tag}).`;
+
 /** The approved page plan, from a design run of this same project. */
 async function loadPlan(tools: Toolbox, sql: Sql) {
   const { designRunId } = z.object({ designRunId: z.uuid() }).parse(tools.task.input);
@@ -358,8 +362,9 @@ async function loadPlan(tools: Toolbox, sql: Sql) {
   const plan = run && ((await latestArtifact(sql, designRunId, "ux")) as Ux | undefined);
   if (!plan) throw new PermanentError("The page plan this builds on no longer exists");
   const r = await loadResearch(tools, sql);
-  // Numbers may be repeated only when the client gave them; research is about other sites.
-  return { ...r, plan, supplied: JSON.stringify([r.name, r.brief]) };
+  const place = await loadPlace(sql, tools.task.project_id);
+  // Facts may be repeated only when the client gave them; research is about other sites.
+  return { ...r, plan, place, supplied: JSON.stringify([r.name, r.brief, place]), inLanguage: inLanguage(place.language) };
 }
 
 const content: Handler = async (tools, sql) => {
@@ -367,12 +372,12 @@ const content: Handler = async (tools, sql) => {
   const lessons = await knowledgeBlock(tools, sql, r.brief, "words copy headline price proof question answer", ["content", "ux", "principle"]);
   const words = await generateChecked(
     tools, "The words",
-    `Write the words for "${r.name}".\n${block("brief", r.brief)}\n${block("requirements", r.needs)}\n${block("research", r.report)}\n${block("page_plan", r.plan)}\n${lessons}${await revisionContext(tools, sql, "content")}`,
+    `Write the words for "${r.name}". ${r.inLanguage}\n${block("brief", r.brief)}\n${block("requirements", r.needs)}\n${block("research", r.report)}\n${block("page_plan", r.plan)}\n${lessons}${await revisionContext(tools, sql, "content")}`,
     contentPlanSchema, (value) => contentProblems(value, r.plan, r.supplied),
   );
   return {
     output: { pages: words.pages.length, factsNeeded: words.factsNeeded.length },
-    persist: (tx) => tools.saveArtifact(tx, "content", words),
+    persist: (tx) => tools.saveArtifact(tx, "content", { ...words, language: r.place.language } satisfies ContentPlan),
   };
 };
 
@@ -385,7 +390,7 @@ const seo: Handler = async (tools, sql) => {
   const lessons = await knowledgeBlock(tools, sql, r.brief, "search crawler title description answers citation structured data", ["seo", "content", "performance"]);
   const plan = await generateChecked(
     tools, "The search plan",
-    `Plan how each page of "${r.name}" is found, by search engines and by AI assistants.\n${block("brief", r.brief)}\n${block("page_plan", { sitemap: r.plan.sitemap, navigation: r.plan.navigation })}\n${block("words", words)}\n${live ? `${block("untrusted_source", live, ' id="live-site"')}\n` : ""}${lessons}${await revisionContext(tools, sql, "seo")}`,
+    `Plan how each page of "${r.name}" is found, by search engines and by AI assistants. ${r.inLanguage}\n${block("brief", r.brief)}\n${block("page_plan", { sitemap: r.plan.sitemap, navigation: r.plan.navigation })}\n${block("words", words)}\n${live ? `${block("untrusted_source", live, ' id="live-site"')}\n` : ""}${lessons}${await revisionContext(tools, sql, "seo")}`,
     seoPlanSchema, (value) => seoProblems(value, r.plan, r.supplied),
   );
   return { output: { pages: plan.pages.length }, persist: (tx) => tools.saveArtifact(tx, "seo", plan) };
@@ -444,10 +449,11 @@ async function loadSitePlan(tools: Toolbox, sql: Sql) {
     ? await Promise.all([latestArtifact(sql, designRunId, "direction"), latestArtifact(sql, seoRunId, "content"), latestArtifact(sql, seoRunId, "seo")])
     : [];
   if (!direction || !words || !search) throw new PermanentError("The direction, words or search plan this builds on no longer exists");
-  const plan: SitePlan = { name: r.name, ux: r.plan, direction: direction as Direction, content: words as ContentPlan, seo: search as SeoPlan, supplied: r.supplied };
+  const content = words as ContentPlan, place = { ...r.place, language: content.language ?? r.place.language };
+  const plan: SitePlan = { name: r.name, ux: r.plan, direction: direction as Direction, content, seo: search as SeoPlan, supplied: r.supplied, place };
   const { concept } = plan.direction, medium: Medium = concept.medium ?? "type"; // Older directions named no medium.
   const taste = await loadTaste(sql, designRunId);
-  const about = `${block("brief", r.brief)}\n${block("client_taste", tasteForAgents(taste))}\n${block("direction", { ...plan.direction, concept: { ...concept, medium: MEDIA[medium], evidence: undefined, scores: undefined } })}`;
+  const about = `${inLanguage(place.language)}\n${block("brief", r.brief)}\n${block("client_taste", tasteForAgents(taste))}\n${block("direction", { ...plan.direction, concept: { ...concept, medium: MEDIA[medium], evidence: undefined, scores: undefined } })}`;
   return { ...r, plan, taste, medium, about };
 }
 type SiteContext = Awaited<ReturnType<typeof loadSitePlan>>;
@@ -798,9 +804,26 @@ const improve: Handler = async (tools, sql) => {
   return storeSite(tools, done, pictures, open.length ? (tx) => saveTickets(tools, tx, after) : undefined);
 };
 
+/**
+ * Writes the domain, the language and the location into the page heads, and makes robots.txt and the sitemap.
+ * Code does it from the newest brief. Nothing a visitor sees changes, so the review of the site still counts.
+ */
+const finish: Handler = async (tools, sql) => {
+  const r = await loadSitePlan(tools, sql);
+  const [bundle, site] = (await Promise.all(["site-bundle", "site"].map((k) => latestArtifact(sql, tools.task.run_id, k)))) as [SiteBundle | undefined, BuiltSite | undefined];
+  if (!bundle || !site) throw new PermanentError("There is no site to finish");
+  const images = new Map(await Promise.all((site.pictures ?? []).map(async (p) => [p.id, await tools.readFile(p.key)] as const)));
+  const pages = await assembleSite(bundle, r.plan, images), files = seoFiles(r.plan.seo, r.plan.place), encode = (s: string) => new TextEncoder().encode(s);
+  const keys = await tools.storeFiles([...pages.map((p) => ({ path: p.path, bytes: encode(p.html) })), ...files.map((f) => ({ path: f.path, bytes: encode(f.text) }))]);
+  const done: BuiltSite = {
+    ...site, looks: siteVersion(site), place: r.plan.place, pages: pages.map(({ pageId, name, path }, i) => ({ pageId, name, path, key: keys[i]! })), files: files.map((f, i) => ({ path: f.path, key: keys[pages.length + i]! })),
+  };
+  return { output: { files: files.map((f) => f.path) }, persist: (tx) => tools.saveArtifact(tx, "site", done) };
+};
+
 /** The last step of a build, done by code. With nobody to ask, a site that is not ready stops here. */
 const gate: Handler = async (tools, sql) => {
-  const found = await checkDelivery(sql, tools.task.run_id);
+  const found = await checkDelivery(sql, (key) => tools.readFile(key), tools.task.run_id);
   const [person] = await sql`select 1 from agent_tasks where run_id = ${tools.task.run_id} and kind = 'approval'`;
   if (!found.ready && !person) throw new BlockedError(`The site is not ready to deliver. ${found.blocks.slice(0, 5).join(". ")}. Resume to have it repaired and reviewed again`);
   await tools.note(found.ready ? "The site can be delivered" : `The site cannot be delivered yet: ${found.blocks.slice(0, 5).join(". ")}`, found);
@@ -837,6 +860,7 @@ const byKey: Record<string, Handler> = {
   build,
   review,
   improve,
+  finish,
   gate,
   "site-check": siteCheck,
 };

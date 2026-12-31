@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { languageName, type Place } from "./brief";
 import type { Ux } from "./design";
 
 /* --------------------------------------------------------- Crawlers */
@@ -106,10 +107,28 @@ export const contentPlanSchema = z.object({
   factsNeeded: z.array(fact).describe("Everything only the client can supply"),
   uncertainties: z.array(z.string()),
 });
-export type ContentPlan = z.infer<typeof contentPlanSchema>;
+/** The language is noted by code when the words are saved, because the brief may name another one later. */
+export type ContentPlan = z.infer<typeof contentPlanSchema> & { language?: string };
+
+/** Why these words cannot be used for this brief any more, or null. Marking a site with a language it is not in misleads everyone. */
+export const languageClash = (written: string | undefined, wanted: string): string | null =>
+  !written || written === wanted ? null : `The words are in ${languageName(written)}, but the brief now asks for ${languageName(wanted)}. Make the content and search plan again, or change the language in the brief back`;
 
 const PLACEHOLDER = /\[([^\]\n]{2,80})\]/g;
 const numbers = (s: string) => s.match(/\d+(?:[.,:]\d+)*/g) ?? [];
+const AMOUNT = "(\\d+(?:[.,]\\d+)*)", MONEY = "USD|EUR|GBP|INR|AUD|CAD";
+const PRICE = new RegExp(`(?:[£$€¥₹]|\\b(?:${MONEY}|Rs\\.?))\\s*${AMOUNT}|${AMOUNT}\\s*(?:[£€¥₹]|(?:${MONEY}|euros?|pounds?|dollars?|rupees?)\\b)`, "gi");
+const pricesIn = (s: string) => [...s.matchAll(PRICE)].map((m) => (m[1] ?? m[2])!);
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
+/** Prices and email addresses the client never gave. When the client spoke of no price at all, every price is made up. */
+export function inventedFacts(text: string, supplied: string): string[] {
+  const given = supplied.toLowerCase(), known = new Set(pricesIn(supplied).length || /\b(price|cost|fee|charge|tariff)/i.test(supplied) ? numbers(supplied) : []);
+  return [...new Set([
+    ...pricesIn(text).filter((p) => !known.has(p)).map((p) => `the price ${p}`),
+    ...(text.match(EMAIL) ?? []).filter((e) => !given.includes(e.toLowerCase())).map((e) => `the email address ${e}`),
+  ])];
+}
 const copyOf = (p: ContentPlan["pages"][number]) => [p.answer, p.headline, ...p.sections.flatMap((s) => [s.heading, s.copy])].join("\n");
 
 function coverage(ux: Ux, pageIds: string[], what: string): string[] {
@@ -131,6 +150,7 @@ export function contentProblems(plan: ContentPlan, ux: Ux, supplied: string): st
       const copy = copyOf(p);
       return [
         ...numbers(copy.replace(PLACEHOLDER, "")).filter((n) => !allowed.has(n)).map((n) => `"${p.pageId}" states the number ${n}, which the client did not give; use a [placeholder]`),
+        ...inventedFacts(copy, supplied).map((f) => `"${p.pageId}" states ${f}, which the client did not give; use a [placeholder]`),
         ...[...copy.matchAll(PLACEHOLDER)].map((m) => m[1]!.trim()).filter((f) => !listed.includes(f.toLowerCase())).map((f) => `[${f}] on "${p.pageId}" is not listed in factsNeeded`),
       ];
     }),
@@ -139,10 +159,13 @@ export function contentProblems(plan: ContentPlan, ux: Ux, supplied: string): st
 
 /* -------------------------------------------------------- SEO plan */
 
-/** Types that suit ordinary sites. FAQPage and HowTo are left out: they earn nothing now. */
+/**
+ * Types that suit ordinary sites, each with what it cannot do without. FAQPage and HowTo are left out: they earn nothing now.
+ * The brief can supply a domain and a location. Nobody supplies the others yet, so those types are never written.
+ */
 export const STRUCTURED_DATA = {
-  WebSite: [], Organization: [], LocalBusiness: ["address"], Service: ["provider"], Product: ["offers"], Article: ["author", "datePublished"],
-  Event: ["startDate", "location"], Person: [], BreadcrumbList: [],
+  WebSite: ["domain"], Organization: [], LocalBusiness: ["location"], Service: [], BreadcrumbList: ["domain"],
+  Product: ["price"], Article: ["author", "date"], Event: ["start date", "place"], Person: ["name"],
 } as const satisfies Record<string, readonly string[]>;
 export type StructuredDataType = keyof typeof STRUCTURED_DATA;
 
@@ -182,6 +205,8 @@ export function seoProblems(plan: SeoPlan, ux: Ux, supplied: string): string[] {
     for (const l of p.linksTo) if (!ids.includes(l) || l === p.pageId) problems.push(`"${p.pageId}" links to "${l}", which is not another page`);
     if (p.pageId !== home && !plan.pages.some((o) => o.linksTo.includes(p.pageId))) problems.push(`No page links to "${p.pageId}"`);
     for (const n of numbers(`${p.title} ${p.description}`)) if (!allowed.has(n)) problems.push(`"${p.pageId}" states the number ${n}, which the client did not give`);
+    if (/\[[^\]\n]{2,80}\]/.test(`${p.title} ${p.description}`)) problems.push(`"${p.pageId}" has a [placeholder] in its title or description. Search results would show it, so write it without that fact`);
+    for (const f of inventedFacts(`${p.title} ${p.description}`, supplied)) problems.push(`"${p.pageId}" states ${f}, which the client did not give`);
   }
   for (const a of plan.aiAnswers) if (!ids.includes(a.pageId)) problems.push(`An AI question points to "${a.pageId}", which is not a page`);
   return [...new Set(problems)];
@@ -189,41 +214,139 @@ export function seoProblems(plan: SeoPlan, ux: Ux, supplied: string): string[] {
 
 /* ------------------------------------------------- Files for a build */
 
-export const SITE = "https://your-domain.example";
+/** The address a page is served at. Each page is a folder with an index.html, and servers send "/classes" on to "/classes/". */
+export const pageUrl = (domain: string, slug: string) => domain + (slug === "/" ? "/" : `${slug}/`);
 
-export function robotsTxt(allowTraining: boolean): string {
+export function robotsTxt(allowTraining: boolean, domain: string): string {
   const training = CRAWLERS.filter((c) => c.purpose === "training").map((c) => `User-agent: ${c.agent}`);
   return [
     "# Search engines and AI search may read everything", "User-agent: *", "Allow: /", "",
     ...(allowTraining ? [] : ["# Please do not train AI models on this site", ...training, "Disallow: /", ""]),
-    `Sitemap: ${SITE}/sitemap.xml`, "",
+    ...(domain ? [`Sitemap: ${domain}/sitemap.xml`, ""] : []),
   ].join("\n");
 }
 
 const xml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-export const sitemapXml = (plan: SeoPlan) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${plan.pages.map((p) => `  <url><loc>${xml(SITE + p.slug)}</loc></url>`).join("\n")}\n</urlset>\n`;
+const unxml = (s: string) => s.replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)));
+export const sitemapXml = (plan: SeoPlan, domain: string) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${plan.pages.map((p) => `  <url><loc>${xml(pageUrl(domain, p.slug))}</loc></url>`).join("\n")}\n</urlset>\n`;
 
-/** The head of one page. Details nobody has given stay in [brackets]. */
-export function pageHead(plan: SeoPlan, pageId: string, businessName: string): string {
-  const p = plan.pages.find((x) => x.pageId === pageId)!;
-  const url = SITE + p.slug;
-  const parts = p.slug.split("/").filter(Boolean);
-  const graph = p.structuredData.map((type) => {
-    const crumbs = parts.map((_, i) => `/${parts.slice(0, i + 1).join("/")}`);
+/** The files a site carries for search engines. A sitemap needs full addresses, so without a domain there is none. */
+export const seoFiles = (plan: SeoPlan, place: Place): { path: string; text: string }[] => [
+  { path: "robots.txt", text: robotsTxt(plan.training.allow, place.domain) },
+  ...(place.domain ? [{ path: "sitemap.xml", text: sitemapXml(plan, place.domain) }] : []),
+];
+
+/**
+ * Structured data for one page, from facts the client gave and nothing else. A type that needs a fact
+ * nobody supplied is left out and named in "missing": search engines are never told something made up.
+ */
+export function structuredData(plan: SeoPlan, pageId: string, businessName: string, place: Place): { graph: Record<string, unknown>[]; missing: { type: StructuredDataType; needs: string[] }[] } {
+  const p = plan.pages.find((x) => x.pageId === pageId)!, { domain, location } = place, graph: Record<string, unknown>[] = [], missing: { type: StructuredDataType; needs: string[] }[] = [];
+  const given = new Set([...(domain ? ["domain"] : []), ...(location ? ["location"] : [])]), site = domain && { url: pageUrl(domain, "/") };
+  for (const type of new Set(p.structuredData)) {
+    const needs = STRUCTURED_DATA[type].filter((n) => !given.has(n));
+    if (needs.length) { missing.push({ type, needs }); continue; }
     if (type === "BreadcrumbList") {
-      return { "@type": type, itemListElement: ["/", ...crumbs].map((slug, i) => ({
-        "@type": "ListItem", position: i + 1, name: plan.pages.find((x) => x.slug === slug)?.title ?? `[name of ${slug}]`, item: SITE + slug,
-      })) };
-    }
-    const named = ["WebSite", "Organization", "LocalBusiness"].includes(type);
-    return {
-      "@type": type, [type === "Article" ? "headline" : "name"]: named ? businessName : p.title, url: named ? `${SITE}/` : url,
-      ...Object.fromEntries(STRUCTURED_DATA[type].map((k) => [k, `[${k}]`])),
-    };
-  });
+      const parts = p.slug.split("/").filter(Boolean), slugs = ["/", ...parts.map((_, i) => `/${parts.slice(0, i + 1).join("/")}`)];
+      const trail = slugs.flatMap((slug) => plan.pages.find((x) => x.slug === slug) ?? []); // A step without a page of its own is no step.
+      if (trail.length > 1) graph.push({ "@type": type, itemListElement: trail.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.title, item: pageUrl(domain, x.slug) })) });
+    } else if (type === "Service") {
+      graph.push({ "@type": type, name: p.title, ...(domain && { url: pageUrl(domain, p.slug) }), provider: { "@type": "Organization", name: businessName, ...site } });
+    } else graph.push({ "@type": type, name: businessName, ...site, ...(type === "LocalBusiness" && { address: location }) });
+  }
+  return { graph, missing };
+}
+
+/** The head of one page. Without a domain there is no canonical address, because a wrong one is worse than none. */
+export function pageHead(plan: SeoPlan, pageId: string, businessName: string, place: Place): string {
+  const p = plan.pages.find((x) => x.pageId === pageId)!, { graph } = structuredData(plan, pageId, businessName, place);
   return [
-    `<title>${xml(p.title)}</title>`, `<meta name="description" content="${xml(p.description)}">`, `<link rel="canonical" href="${xml(url)}">`,
+    `<title>${xml(p.title)}</title>`, `<meta name="description" content="${xml(p.description)}">`,
+    ...(place.domain ? [`<link rel="canonical" href="${xml(pageUrl(place.domain, p.slug))}">`] : []),
     ...(graph.length ? [`<script type="application/ld+json">\n${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replaceAll("<", "\\u003c")}\n</script>`] : []),
   ].join("\n");
+}
+
+/* ------------------------------------------- Checking finished files */
+
+/** Facts search engines would show as true. No agent may supply them, so finding one means it was made up. */
+const NEVER_GIVEN = /^(offers|price|pricerange|lowprice|highprice|aggregaterating|review|ratingvalue|reviewcount|telephone|email|openinghours|openinghoursspecification|geo|author|datepublished|startdate|sameas)$/i;
+
+function* entries(value: unknown): Generator<[string, unknown]> {
+  if (Array.isArray(value)) for (const v of value) yield* entries(v);
+  else if (value && typeof value === "object") for (const [k, v] of Object.entries(value)) { yield [k, v]; yield* entries(v); }
+}
+/** The rules robots.txt gives one crawler: its own group if it has one, otherwise the group for everyone. */
+function rulesFor(robots: string, agent: string): string[] {
+  const groups: { agents: string[]; rules: string[] }[] = [];
+  for (const line of robots.split(/\r?\n/)) {
+    const [, field, value] = /^\s*(user-agent|allow|disallow)\s*:\s*(.*?)\s*$/i.exec(line) ?? [], last = groups.at(-1);
+    if (!field) continue;
+    if (field.toLowerCase() !== "user-agent") last?.rules.push(`${field.toLowerCase()} ${value}`);
+    else if (last && !last.rules.length) last.agents.push(value!.toLowerCase());
+    else groups.push({ agents: [value!.toLowerCase()], rules: [] });
+  }
+  return (groups.find((g) => g.agents.includes(agent.toLowerCase())) ?? groups.find((g) => g.agents.includes("*")))?.rules ?? [];
+}
+
+/** Reads the finished files as a search engine would, and compares them with what the client gave. */
+export function seoFileProblems(o: { plan: SeoPlan; place: Place; pages: { pageId: string; name: string; html: string }[]; files: { path: string; text: string }[] }): string[] {
+  const { plan, place } = o, out: string[] = [], canonicals: string[] = [], titles: string[] = [];
+  for (const p of o.pages) {
+    const at = `"${p.name}"`, slug = plan.pages.find((x) => x.pageId === p.pageId)?.slug, head = p.html.slice(0, p.html.indexOf("</head>")).replace(/<style>[\s\S]*?<\/style>/g, "");
+    const all = (pattern: RegExp) => [...head.matchAll(pattern)].map((m) => unxml(m[1]!));
+    if (slug === undefined) { out.push(`${at} is not in the search plan`); continue; }
+    if (/<html\b[^>]*\blang="([^"]*)"/.exec(p.html)?.[1] !== place.language) out.push(`${at} does not say it is in ${place.language}`);
+    const title = all(/<title>([^<]*)<\/title>/g), description = all(/<meta name="description" content="([^"]*)">/g), canonical = all(/<link rel="canonical" href="([^"]*)">/g);
+    if (title.length !== 1 || !title[0]!.trim()) out.push(`${at} needs one title and has ${title.length}`);
+    if (description.length !== 1 || !description[0]!.trim()) out.push(`${at} needs one description and has ${description.length}`);
+    if (/<meta name="robots"[^>]*noindex/i.test(head)) out.push(`${at} asks search engines to leave it out`);
+    const right = place.domain ? [pageUrl(place.domain, slug)] : [];
+    if (canonical.join() !== right.join()) out.push(place.domain ? `${at} names ${canonical.join(" and ") || "no address"} as its address. It should be ${right[0]}` : `${at} names an address, but the brief has no domain`);
+    titles.push(...title); canonicals.push(...canonical);
+    if (/\sitem(scope|prop|type)\b/i.test(p.html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, ""))) out.push(`${at} has structured data that was not made from the brief`);
+    for (const [, code] of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      let data: unknown;
+      try { data = JSON.parse(code!); } catch { out.push(`The structured data of ${at} cannot be read`); continue; }
+      for (const [key, value] of entries(data)) {
+        if (NEVER_GIVEN.test(key)) out.push(`The structured data of ${at} states "${key}", which nobody supplied`);
+        if (key === "address" && (value !== place.location || !value)) out.push(`The structured data of ${at} has an address that is not the one in the brief`);
+        if ((key === "url" || key === "item") && !(place.domain && String(value).startsWith(`${place.domain}/`))) out.push(`The structured data of ${at} points to ${String(value)}, which is not on the site's domain`);
+        if (typeof value === "string" && /^\[.*\]$/.test(value.trim())) out.push(`The structured data of ${at} still has a gap: ${value}`);
+      }
+    }
+  }
+  if (new Set(titles).size !== titles.length) out.push("Two pages have the same title");
+  const file = (path: string) => o.files.find((f) => f.path === path)?.text, robots = file("robots.txt"), sitemap = file("sitemap.xml");
+  if (robots === undefined) out.push("There is no robots.txt");
+  else {
+    for (const c of CRAWLERS) {
+      const shut = rulesFor(robots, c.agent).includes("disallow /");
+      if (c.purpose === "search" && shut) out.push(`robots.txt keeps out ${c.agent}, so the site cannot be found there`);
+      if (c.purpose === "training" && shut === plan.training.allow) out.push(`robots.txt does not follow the choice about training for ${c.agent}`);
+    }
+    const named = [...robots.matchAll(/^Sitemap:\s*(\S+)/gim)].map((m) => m[1]);
+    if (named.join() !== (place.domain ? `${place.domain}/sitemap.xml` : "")) out.push("robots.txt does not name the right sitemap");
+  }
+  if (!place.domain) {
+    if (sitemap !== undefined) out.push("There is a sitemap, but the brief has no domain");
+  } else if (sitemap === undefined) out.push("There is no sitemap.xml");
+  else {
+    const listed = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => unxml(m[1]!));
+    if (!/^<\?xml [^>]*\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">(\s*<url><loc>[^<]*<\/loc><\/url>)+\s*<\/urlset>\s*$/.test(sitemap)) out.push("sitemap.xml is not well formed");
+    if ([...listed].sort().join("\n") !== [...canonicals].sort().join("\n")) out.push("sitemap.xml does not list exactly the addresses of the pages");
+  }
+  return [...new Set(out)];
+}
+
+/** What a person should know about the search files: what is missing because nobody gave it. */
+export function seoGaps(plan: SeoPlan, businessName: string, place: Place, pageName: (id: string) => string): string[] {
+  const left = plan.pages.flatMap((p) => structuredData(plan, p.pageId, businessName, place).missing.map((m) => `${m.type} on "${pageName(p.pageId)}" (needs ${m.needs.join(" and ")})`));
+  const latin = new Intl.Locale(place.language).maximize().script === "Latn";
+  return [
+    ...(place.domain ? [] : ["The brief has no domain, so the pages have no canonical address and there is no sitemap. Add the domain to the brief"]),
+    ...(left.length ? [`Left out of the structured data because nobody supplied the facts: ${left.join(", ")}`] : []),
+    ...(latin ? [] : [`The typefaces hold Latin letters only, so ${languageName(place.language)} is shown in the visitor's own typeface`]),
+  ];
 }

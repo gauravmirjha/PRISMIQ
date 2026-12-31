@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { BUILD_RUN, SEO_RUN } from "@prismiq/agent-core";
+import { placeOf } from "@prismiq/schemas";
 import Link from "next/link";
-import { Decision, StartRun } from "@/components/run-controls";
+import { Decision, StartRun, UseNewPlace } from "@/components/run-controls";
 import { RunActivity, RunOverview } from "@/components/run-overview";
 import { finishedRun, getProject, latestBrief, latestRun, query } from "@/lib/data";
 
@@ -15,7 +17,10 @@ export default async function BuildPage({ params, searchParams }: { params: Prom
     return { project, brief: await latestBrief(tx, project.id), seo: await finishedRun(tx, project.id, SEO_RUN, "seo"), latest: await latestRun(tx, project.id, BUILD_RUN) };
   });
   const start = !project.can_edit ? null : seo ? (
-    <StartRun kind="build" projectId={project.id} requestKey={randomUUID()} again={Boolean(latest)} />
+    <div className="grid justify-items-start gap-3">
+      <StartRun kind="build" projectId={project.id} requestKey={randomUUID()} again={Boolean(latest)} />
+      {!brief.content.domain && <p className="max-w-[56ch] text-graphite">The brief has no domain yet, so the site will have no canonical addresses and no sitemap. You can <Link className="link text-ink" href={`/projects/${id}`}>add it to the brief</Link> now or later.</p>}
+    </div>
   ) : (
     <p className="max-w-[56ch] text-graphite">The site is built from the approved words. <Link className="link text-ink" href={`/projects/${id}/seo`}>Go to content and SEO</Link></p>
   );
@@ -51,6 +56,7 @@ export default async function BuildPage({ params, searchParams }: { params: Prom
             </div>
             <iframe key={`${siteId}-${shown.path}-${phone}`} title={`${shown.name}, preview`} src={`/sites/${siteId}/${shown.path}`} sandbox="allow-scripts" className={`h-[820px] max-w-full border border-line bg-white ${phone ? "mx-auto w-[390px]" : "w-full"}`} />
           </section>
+          {site.place && !isDeepStrictEqual(site.place, { ...placeOf(brief.content), language: site.place.language }) && project.can_edit && ["succeeded", "waiting_for_approval"].includes(latest.run.status) && <UseNewPlace runId={latest.run.id} />}
           {gate && project.can_edit && (
             <Decision key={gate.id} taskId={gate.id} title={gate.title} mayApprove={delivery?.ready ?? true}>
               {delivery && !delivery.ready && <div className="rounded-control bg-alert-soft px-4 py-3 text-alert"><p className="font-[600]">It cannot be approved yet</p><Points of={delivery.blocks} /></div>}
@@ -74,7 +80,7 @@ export default async function BuildPage({ params, searchParams }: { params: Prom
               {site.defects.length > 0 && <ul className="grid list-disc gap-1.5 pl-5">{site.defects.map((d) => <li key={d} className="break-words">{d}</li>)}</ul>}
               <p className="mt-3 text-[14px] text-graphite">Checked: {site.checks.join("; ")}. A person still has the last word on how it looks.</p>
             </div>
-            <div><h2 className="mb-2">Left for you</h2><ul className="grid list-disc gap-1.5 pl-5">{site.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+            <div>{site.files && <><h2 className="mb-2">Files for search engines</h2><ul className="mb-6 grid list-disc gap-1.5 pl-5">{site.files.map((f) => <li key={f.path}><a className="link" href={`/sites/${siteId}/${f.path}`} target="_blank" rel="noreferrer">{f.path}</a></li>)}</ul></>}<h2 className="mb-2">Left for you</h2><ul className="grid list-disc gap-1.5 pl-5">{site.notes.map((n) => <li key={n}>{n}</li>)}</ul>
               {Boolean(site.pictures?.length) && <><h2 className="mt-6 mb-2">Pictures used</h2><ul className="grid list-disc gap-1.5 pl-5">{site.pictures!.map((p) => <li key={p.id}><a className="link" href={p.credit.page} target="_blank" rel="noreferrer">{p.credit.title}</a>{p.credit.author && `, ${p.credit.author}`}. {p.credit.license}</li>)}</ul></>}
             </div>
           </section>

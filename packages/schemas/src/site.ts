@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Direction, Ux } from "./design";
-import type { ContentPlan, SeoPlan } from "./seo";
+import type { Place } from "./brief";
+import { inventedFacts, type ContentPlan, type SeoPlan } from "./seo";
 import { SEVERITIES, serious, VERDICTS, type Ticket } from "./ticket";
 
 /** What the Frontend Builder writes. The code adds the head, fonts and security rules. */
@@ -85,8 +86,8 @@ export const siteReviewSchema = z.object({
 export type SiteReview = z.infer<typeof siteReviewSchema>;
 /** The review as it is kept. "site" is the version that was looked at, so a later change is never taken for reviewed. */
 export type SavedReview = SiteReview & { site: string };
-/** Tells one stored version of a site from another. Every attempt stores its files under a name of its own. */
-export const siteVersion = (site: Pick<BuiltSite, "pages">) => site.pages[0]?.key ?? "";
+/** Tells what a visitor sees in one version of a site from another. Every attempt stores its files under a name of its own. */
+export const siteVersion = (site: Pick<BuiltSite, "pages" | "looks">) => site.looks ?? site.pages[0]?.key ?? "";
 
 type Shot = NonNullable<BuiltSite["shots"]>[number];
 /** The screenshots of one page. A label starts with the page's file, as the test browser wrote it. */
@@ -157,6 +158,8 @@ export interface SitePlan {
   seo: SeoPlan;
   /** Everything the client told us, for checking numbers. */
   supplied: string;
+  /** The domain, language and location of the newest brief. */
+  place: Place;
 }
 /** The "site" artifact. Pages are kept in file storage. */
 export interface BuiltSite {
@@ -168,6 +171,11 @@ export interface BuiltSite {
   /** Absent on sites built before pictures and screenshots were kept. */
   shots?: { label: string; width: number; key: string }[];
   pictures?: SitePicture[];
+  /** robots.txt and sitemap.xml, once the site is finished, and what they and the page heads were made from. */
+  files?: { path: string; key: string }[];
+  place?: Place;
+  /** The version this one looks exactly like. Finishing changes only what search engines read. */
+  looks?: string;
 }
 
 export const pagePath = (slug: string) => (slug === "/" ? "index.html" : `${slug.slice(1)}/index.html`);
@@ -179,6 +187,7 @@ const FORBIDDEN_HTML: [RegExp, string][] = [
   [/<(video|audio|source|picture)\b/i, "uses a media tag that is not available; use img with picture:<id>, canvas or inline SVG"],
   [/\son[a-z]+\s*=/i, "has an inline event handler; attach it in js"],
   [/javascript:/i, "has a javascript: address"],
+  [/\sitem(scope|prop|type)\b/i, "has structured data in the HTML; the code writes it from the brief"],
 ];
 const FORBIDDEN_JS = /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts|eval|Function|localStorage|sessionStorage|indexedDB)\b|\bdocument\.(cookie|write)|\bimport\s*\(/;
 
@@ -191,12 +200,17 @@ export function siteProblems(b: SiteBundle, plan: SitePlan, pictures: readonly s
 
   const slugs = new Set(plan.seo.pages.map((p) => p.slug));
   const allowed = new Set(numbers(plan.supplied + JSON.stringify(plan.content)));
+  const digits = (s: string) => s.replace(/\D/g, ""), told = plan.supplied.toLowerCase(), toldDigits = digits(told);
+  /** An email address or phone number from the brief, or a gap that is still marked as one. */
+  const given = (to: string) => /\[|%5b/i.test(to) || (to.includes("@") ? told.includes(decodeURIComponent(to).toLowerCase()) : digits(to).length > 4 && toldDigits.includes(digits(to).slice(-9)));
   const parts: [string, string][] = [["header", b.header], ["footer", b.footer], ...b.pages.map((p): [string, string] => [p.pageId, p.main])];
   for (const [where, html] of parts) {
     for (const [pattern, why] of FORBIDDEN_HTML) if (pattern.test(html)) out.push(`"${where}" ${why}`);
     for (const [, href] of html.matchAll(/\bhref\s*=\s*["']([^"']*)["']/gi)) {
       if (!/^(#|tel:|mailto:)/.test(href!) && !slugs.has(href!.split("#")[0]!)) out.push(`"${where}" links to ${href}, which is not a page. Use the exact addresses from the search plan`);
     }
+    for (const f of inventedFacts(visibleText(html), plan.supplied)) out.push(`"${where}" shows ${f}, which the client did not give`);
+    for (const [, to] of html.matchAll(/\bhref\s*=\s*["'](?:mailto:|tel:)([^"'?]*)/gi)) if (!given(to!)) out.push(`"${where}" links to ${to}, which the client did not give`);
     for (const n of numbers(visibleText(html))) if (!allowed.has(n) && n.length > 1) out.push(`"${where}" shows the number ${n}, which is not in the approved words`);
   }
   for (const [where, html] of parts) for (const [tag] of html.matchAll(/<img\b[^>]*>/gi)) {

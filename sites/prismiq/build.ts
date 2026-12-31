@@ -7,6 +7,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { assembleSite } from "../../packages/agent-core/src/site";
+import { briefSchema, placeOf, seoFiles } from "../../packages/schemas/src/index";
 
 const here = import.meta.dirname, out = path.resolve(process.argv[2] ?? path.join(here, "../../output/prismiq-website"));
 const read = (f: string) => readFile(path.join(here, f), "utf8");
@@ -42,9 +43,12 @@ b.scenes = [{ pageId: "home", js: await read("scene.js") }];
 
 const pictures = new Map<string, Uint8Array>();
 for (const id of ["room", "chair", "still", "still-phone"]) pictures.set(id, await readFile(path.join(here, "photos", `${id}.webp`)).catch(() => new Uint8Array()));
-for (const page of await assembleSite(b, { name: made.name, brief: made.brief, ux: made.ux, direction: made.direction, content: made.content, seo: made.seo } as never, pictures)) {
+// PRISMIQ has no domain yet. Add "domain" to the brief in first-build.json when it has one.
+const place = placeOf(briefSchema.parse(made.brief));
+for (const page of await assembleSite(b, { name: made.name, place, brief: made.brief, ux: made.ux, direction: made.direction, content: made.content, seo: made.seo } as never, pictures)) {
   const to = path.join(out, page.path);
   await mkdir(path.dirname(to), { recursive: true });
   await writeFile(to, page.html);
   console.log(page.path, `${Math.round(page.html.length / 1024)} KB`);
 }
+for (const f of seoFiles(made.seo, place)) await writeFile(path.join(out, f.path), f.text);

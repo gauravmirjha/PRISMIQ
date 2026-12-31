@@ -1,6 +1,6 @@
 # Status
 
-Last updated 30 December 2026.
+Last updated 31 December 2026.
 
 | Phase | State |
 | --- | --- |
@@ -10,11 +10,12 @@ Last updated 30 December 2026.
 | 3. UX and creative direction | Built. Design preferences chosen from nine working templates, a page plan, three directions, choice or revision, and a library of lessons. Run with a real model |
 | Content and SEO (added) | Built. Words for every page, a plan for search engines and AI answers, and a check for any live site |
 | 4. Site build | Built for static sites, by a team: pictures, structure, one of eight genre masters, motion, then a stitcher. Includes 3D, physics, shaders and scroll from `packages/site-kit`, free pictures, browser tests, exact repairs, preview and approval. No code export to a framework |
-| 5. Visual QA | First part built: a second agent judges the screenshots and sends weak work back, twice at most. It does not press the controls |
+| 5. Visual QA | First part built: a second agent judges every page and sends weak work back, twice at most, and a gate holds back a site that is not ready. It does not press the controls |
 | 6 to 8 | Not started. The agents defined for them have no handler |
 
 ## Evidence
 
+- Every push to GitHub is checked: types, lint and `pnpm test` (`.github/workflows/checks.yml`). No keys are used there.
 - `pnpm test`: schemas, engine, row level security, research browser, and the whole research
   workflow against a stand-in model server.
 - `pnpm e2e`: 22 checks in a real browser against Supabase, including two public websites.
@@ -26,8 +27,8 @@ Last updated 30 December 2026.
   found one the checks had missed: a decoration covering a word.
 - Physics: free fall lands within 6 cm of the exact 4.91 m at 30, 60 and 144 frames a second, and eight
   stacked boxes stay standing and repeat exactly.
-- The first full site from the new builder was still being reviewed when this was written. Its quality
-  is not yet known.
+- The review of every page, the gate, repairs with screenshots and the search files are tested with prepared
+  answers only. No real model has been through them yet, so their effect on quality, time and tokens is not known.
 - PRISMIQ's own website is in `sites/prismiq`. The agents made its words and lower pages; its opening (glass that
   falls under real gravity while the light is traced through it) and the three designs below it were remade by hand
   after a person rejected the agents' version as cluttered. `pnpm tsx sites/prismiq/build.ts` writes it to
@@ -44,6 +45,13 @@ Last updated 30 December 2026.
   not press buttons. Look at every page and try every control before approving.
 - **Nobody can promise a ranking or an AI citation.** Suggested searches are guesses at wording,
   not measured demand. Rules for Bing and Copilot could not be confirmed, so they are left out.
+- **A build now uses more tokens**, because every page is reviewed and repairs see pictures. A studio build may use
+  seven times `RUN_TOKEN_BUDGET`. When that is not enough it stops, and goes on after the limit is raised.
+- A refused site has no "deliver anyway". If the reviewer is wrong about a critical fault, ask for changes and say so.
+- An invented street address without a number, or an invented name, is not found by code. Read the words before approving.
+- The typefaces hold Latin letters only. A site in Arabic or Hindi gets the right language and direction, but the
+  visitor's own typeface.
+- Structured data for prices, events, articles and people is left out, because the brief has no fields for those facts.
 - Generated contact forms check their fields but send nothing until they are connected.
 - **Lessons are matched by words**, not meaning, so a lesson phrased differently can be missed.
 - Direction previews show the opening only, and describe pictures and 3D instead of showing them.
@@ -58,6 +66,7 @@ Last updated 30 December 2026.
 
 ## Next
 
-1. Run several different briefs and compare the sites with each other, not only with the rules.
-2. Phase 5, the rest: press the controls, and test on a slow computer.
-3. Phase 4, the rest: export to a framework, and a contact form that sends.
+1. One complete real build, compared with the measurements from before.
+2. Run several different briefs and compare the sites with each other, not only with the rules.
+3. Phase 5, the rest: press the controls, and test on a slow computer.
+4. Phase 4, the rest: export to a framework, and a contact form that sends.

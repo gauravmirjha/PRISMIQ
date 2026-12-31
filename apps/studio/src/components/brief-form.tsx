@@ -68,6 +68,11 @@ export function BriefForm({ projectId, brief, version, canEdit, missing }: {
               {F("pages", "Pages needed", { rows: 4, hint: "One per line" })}
               {F("contentRequirements", "Content to include", { rows: 4 })}
             </Group>
+            <Group title="Facts for search engines" about="Used exactly as you write them. Anything you leave empty is left out of the site, never made up.">
+              {F("domain", "Domain of the site", { hint: "Such as www.harbour-pottery.co.uk. Without it there is no sitemap" })}
+              {F("language", "Language of the site", { hint: "A language code, such as en, en-GB, de or fr" })}
+              {F("location", "Address or area", { hint: "Only if customers visit you or you serve an area", wide: true })}
+            </Group>
             <Group title="Direction" about="What to look at and how it should feel. References are studied for principles, not copied.">
               {F("visualDirection", "Preferred look", { rows: 3, wide: true })}
               {F("referenceUrls", "Reference sites", { rows: 3, hint: "Full addresses, one per line, up to 8" })}

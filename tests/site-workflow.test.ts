@@ -26,7 +26,7 @@ describe("content, search and build runs", () => {
       return designAnswer(p);
     };
     const built = await at.go(seed, BUILD_RUN, planBuild(brief, { ...from, seoRunId: seo.runId, medium: "tool" }));
-    expect(built.log).toEqual(["pictures:succeeded", "structure:succeeded", "opening:succeeded", "review-opening:succeeded", "fix-opening:succeeded", "motion:succeeded", "build:succeeded", "review:succeeded", "improve:succeeded", "review-r2:succeeded", "improve-r2:succeeded", "review-r3:succeeded", "gate:succeeded"]);
+    expect(built.log).toEqual(["pictures:succeeded", "structure:succeeded", "opening:succeeded", "review-opening:succeeded", "fix-opening:succeeded", "motion:succeeded", "build:succeeded", "review:succeeded", "improve:succeeded", "review-r2:succeeded", "improve-r2:succeeded", "review-r3:succeeded", "finish:succeeded", "gate:succeeded"]);
     // The second look passed and nothing changed after it, so the third review had nothing to do.
     expect([builds, looks]).toEqual([1, 2]);
     // The opening went to the master of the chosen kind of design, and no other genre was called in.
@@ -40,6 +40,13 @@ describe("content, search and build runs", () => {
     expect(at.model.prompts.findLast((p) => p.startsWith("Correct the site"))).not.toMatch(/<craft_example|<page_plan/);
     const [a] = await at.db.service<{ content: BuiltSite }[]>`select content from artifacts where kind = 'site' order by created_at desc`;
     expect(a!.content.defects).toEqual([]);
+    // The site carries its own search files, made from the brief, and the gate has read them back.
+    const text = async (key: string) => new TextDecoder().decode(await at.services.storage.get(key)), file = (path: string) => text(a!.content.files!.find((f) => f.path === path)!.key);
+    expect(await file("robots.txt")).toContain("Sitemap: https://harbour-pottery.co.uk/sitemap.xml");
+    expect(await file("sitemap.xml")).toContain("<loc>https://harbour-pottery.co.uk/classes/tuesday-throwing/</loc>");
+    const first = await text(a!.content.pages[0]!.key);
+    expect([/<html lang="en-GB">/, /<link rel="canonical" href="https:\/\/harbour-pottery\.co\.uk\/">/, /"address": "The Quay, Whitby"/].map((p) => p.test(first))).toEqual([true, true, true]);
+    expect(first).not.toMatch(/your-domain|\[address\]/);
     expect(new TextDecoder().decode(await at.services.storage.get(a!.content.pages[1]!.key))).toContain("<h1>Find a class</h1>");
     expect(new TextDecoder().decode(await at.services.storage.get(a!.content.pages[0]!.key))).toContain("#ffd84a");
   }, 120_000);

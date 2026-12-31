@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { DESIGN_RUN, SEO_RUN, SITE_CHECK_RUN } from "@prismiq/agent-core";
+import { placeOf } from "@prismiq/schemas";
 import Link from "next/link";
 import { Decision, StartRun, StartSiteCheck } from "@/components/run-controls";
 import { isLive, RunActivity, RunLine, RunOverview } from "@/components/run-overview";
@@ -37,7 +38,7 @@ export default async function SeoPage({ params }: { params: Promise<{ id: string
         )}
         {plan?.run.status === "succeeded" && plan.seo && <p><Link className="button" data-kind="primary" href={`/projects/${id}/build`}>Go to the site</Link></p>}
         {gate && project.can_edit && <Decision key={gate.id} taskId={gate.id} title={gate.title} />}
-        {plan?.content && <ContentSeoView content={plan.content} seo={plan.seo} ux={ux} name={project.name} />}
+        {plan?.content && <ContentSeoView content={plan.content} seo={plan.seo} ux={ux} name={project.name} place={placeOf(brief.content)} />}
       </section>
       <section className="grid grid-cols-[minmax(0,1fr)] gap-6 border-t border-line pt-8">
         <div>

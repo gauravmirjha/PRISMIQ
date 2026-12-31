@@ -1,7 +1,8 @@
-import { BUILD_RUN, planBuild, planClosing, planRepair, planRevision, planSeo, SEO_RUN } from "@prismiq/agent-core";
+import { BUILD_RUN, checkDelivery, planBuild, planClosing, planNewPlace, planRepair, planRevision, planSeo, SEO_RUN } from "@prismiq/agent-core";
+import { json } from "@prismiq/database";
 import { ModelError } from "@prismiq/model-providers";
 import { executeTask } from "@prismiq/agent-core/worker";
-import type { Delivery, SiteReview, TicketSet } from "@prismiq/schemas";
+import type { BuiltSite, Delivery, SiteReview, TicketSet } from "@prismiq/schemas";
 import { blockTask, claimTask, extendRun, reapExpired, recordUsage, resumeRun } from "@prismiq/workflow-engine";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -28,9 +29,9 @@ describe("delivery", () => {
     };
     const plan = planBuild(brief, { ...from, seoRunId: seo.runId, medium: "tool" });
     // One round is enough to show it, so the second is left out here.
-    const short = plan.filter((t) => !["improve-r2", "review-r3"].includes(t.key)).map((t) => (t.key === "gate" ? { ...t, dependsOn: ["review-r2"] } : t));
+    const short = plan.filter((t) => !["improve-r2", "review-r3"].includes(t.key)).map((t) => (t.key === "finish" ? { ...t, dependsOn: ["review-r2"] } : t));
     const { runId, log } = await at.go(seed, BUILD_RUN, short);
-    expect(log.slice(-3)).toEqual(["improve:succeeded", "review-r2:succeeded", "gate:blocked"]);
+    expect(log.slice(-4)).toEqual(["improve:succeeded", "review-r2:succeeded", "finish:succeeded", "gate:blocked"]);
     expect(await statusOf(runId)).toBe("blocked");
     const { tickets } = await latest<TicketSet>(runId, "tickets");
     expect(tickets.map((t) => [t.status, t.page, t.history.map((h) => h.status)])).toEqual([["open", "kiln", ["open", "repaired", "open"]]]);
@@ -43,11 +44,29 @@ describe("delivery", () => {
     honest = true;
     const before = (await at.db.service`select id from agent_tasks where run_id = ${runId} and status = 'succeeded'`).length;
     expect(await resumeRun(at.db.service, runId, { before: planRepair })).toBe(1);
-    expect(await at.drain()).toEqual(["improve-r2:succeeded", "review-r3:succeeded", "gate:succeeded"]);
+    expect(await at.drain()).toEqual(["improve-r2:succeeded", "review-r3:succeeded", "finish-r2:succeeded", "gate:succeeded"]);
     expect(await statusOf(runId)).toBe("succeeded");
     expect(before).toBe(short.length - 1); // Nothing that was finished was done again.
     expect((await latest<TicketSet>(runId, "tickets")).tickets[0]!.status).toBe("closed");
     expect(await latest<Delivery>(runId, "delivery")).toMatchObject({ ready: true, blocks: [] });
+
+    // The client buys another domain afterwards. The old files may not go out any more, and new ones cost no model call.
+    const asked = at.model.prompts.length, read = (key: string) => at.services.storage.get(key);
+    await at.db.service`insert into project_briefs (workspace_id, project_id, version, content, created_by)
+      values (${seed.workspaceId}, ${seed.projectId}, 2, ${json(at.db.service, { ...brief, domain: "https://whitby-pots.co.uk" })}, ${seed.userId})`;
+    expect((await checkDelivery(at.db.service, read, runId)).blocks.join()).toMatch(/The domain or the location in the brief changed/);
+    await extendRun(at.db.service, runId, (keys) => planNewPlace(plan[0]!.input!, keys));
+    expect(await at.drain()).toEqual(["finish-r3:succeeded", "gate-r3:succeeded"]);
+    expect(at.model.prompts).toHaveLength(asked);
+    const site = await latest<BuiltSite>(runId, "site");
+    expect(new TextDecoder().decode(await read(site.pages[1]!.key))).toContain('<link rel="canonical" href="https://whitby-pots.co.uk/classes/">');
+    // A file that was changed after it was made is caught, because the gate reads what is really stored.
+    await at.services.storage.put(site.files![0]!.key, new TextEncoder().encode("User-agent: *\nDisallow: /"));
+    expect((await checkDelivery(at.db.service, read, runId)).blocks.join()).toMatch(/robots.txt keeps out/);
+    // Another language in the brief does not turn English words into German ones.
+    await at.db.service`insert into project_briefs (workspace_id, project_id, version, content, created_by)
+      values (${seed.workspaceId}, ${seed.projectId}, 3, ${json(at.db.service, { ...brief, domain: "https://whitby-pots.co.uk", language: "de" })}, ${seed.userId})`;
+    expect((await checkDelivery(at.db.service, read, runId)).blocks).toEqual([expect.stringMatching(/words are in British English, but the brief now asks for German/)]);
   }, 180_000);
 });
 
@@ -59,22 +78,23 @@ describe("the order of repairs and reviews", () => {
     for (const approvalMode of ["autonomous", "milestone"] as const) {
       const tasks = planBuild({ ...brief, approvalMode }, options), keys = tasks.map((t) => t.key);
       expect(reviewed(tasks)).toBe(true);
-      expect(tasks.find((t) => t.key === "gate")!.dependsOn).toEqual([keys.filter((k) => k.startsWith("review-r")).at(-1)]);
+      expect(tasks.find((t) => t.key === "gate")!.dependsOn).toEqual(["finish"]);
+      expect(tasks.find((t) => t.key === "finish")!.dependsOn).toEqual([keys.filter((k) => k.startsWith("review-r")).at(-1)]);
     }
     const tasks = planBuild({ ...brief, approvalMode: "milestone" }, options), last = tasks.at(-1)!;
     expect([last.key, last.dependsOn]).toEqual(["approve-build", ["gate"]]);
     const keys = tasks.map((t) => t.key);
     const again = planRevision({ key: "approve-build", input: last.input } as never, "Warmer", keys);
-    expect(again.map((t) => t.key)).toEqual(["improve-r3", "review-r4", "improve-r4", "review-r5", "gate-r2", "approve-build-r2"]);
+    expect(again.map((t) => t.key)).toEqual(["improve-r3", "review-r4", "improve-r4", "review-r5", "finish-r2", "gate-r2", "approve-build-r2"]);
     expect([reviewed(again), again[0]!.input!.note, again[2]!.input!.note]).toEqual([true, "Warmer", undefined]);
     // The limit on revisions must not lock somebody in with a site they may not approve.
     const third = { key: "approve-build-r4", input: { ...last.input, revision: 4 } } as never;
     expect(() => planRevision(third, "x", keys)).toThrow(/3 times/);
-    expect(planRevision(third, "x", keys, true).length).toBe(6);
+    expect(planRevision(third, "x", keys, true).length).toBe(7);
   });
   it("adds the missing review and gate to a build that was planned before they existed", () => {
     const old = ["pictures", "build", "review", "improve", "review-r2", "improve-r2"];
-    expect(planClosing({}, old).map((t) => [t.key, t.dependsOn])).toEqual([["review-r3", ["improve-r2"]], ["gate", ["review-r3"]]]);
+    expect(planClosing({}, old).map((t) => [t.key, t.dependsOn])).toEqual([["review-r3", ["improve-r2"]], ["finish", ["review-r3"]], ["gate", ["finish"]]]);
     expect(planClosing({}, planBuild(brief, options).map((t) => t.key))).toEqual([]);
   });
 });

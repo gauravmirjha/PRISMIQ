@@ -138,7 +138,7 @@ export const REVIEW: SiteReview = {
 };
 
 export const SITE_PLAN: SitePlan = {
-  name: "Harbour pottery", ux: UX, content: CONTENT, seo: SEO, supplied: "",
+  name: "Harbour pottery", ux: UX, content: CONTENT, seo: SEO, supplied: "", place: { domain: "https://harbour-pottery.co.uk", language: "en-GB", location: "The Quay, Whitby" },
   direction: { concept: CONCEPTS.concepts[0]!, chosenBy: "person", reason: "" },
 };
 /** Every agent's prepared answer, picked by the first words of the prompt. */

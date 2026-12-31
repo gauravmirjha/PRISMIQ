@@ -3,13 +3,13 @@ import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import {
-  BUILD_RUN, checkDelivery, DESIGN_RUN, loadAgentDefinitions, loadSharedKnowledge, planBuild, planClosing, planDesign, planRepair, planResearch, planSeo, RESEARCH_RUN, SEO_RUN,
+  BUILD_RUN, checkDelivery, DESIGN_RUN, loadAgentDefinitions, loadSharedKnowledge, planBuild, planClosing, planDesign, planNewPlace, planRepair, planResearch, planSeo, RESEARCH_RUN, SEO_RUN,
   runRecord, syncAgentRegistry, syncSharedKnowledge,
 } from "@prismiq/agent-core";
 import { executeTask, type Services } from "@prismiq/agent-core/worker";
 import { connect, json, LocalStorage, migrate } from "@prismiq/database";
 import { ResearchBrowser } from "@prismiq/research-engine";
-import { briefSchema, designTasteSchema, type BuiltSite, type Direction, type TaskSpecInput } from "@prismiq/schemas";
+import { briefSchema, designTasteSchema, languageClash, placeOf, type Brief, type BuiltSite, type Direction, type TaskSpecInput } from "@prismiq/schemas";
 import { cancelRun, claimTask, createRun, extendRun, reapExpired, resumeRun } from "@prismiq/workflow-engine";
 import { ROOT } from "./env";
 import { newFolder, saveNew } from "./output";
@@ -38,6 +38,7 @@ let folder: Promise<string> | undefined;
 const out = () => (folder ??= newFolder(path.join(ROOT, "output", "sites", slug), new Date().toLocaleString("sv").slice(0, 16).replace(" ", "-").replace(":", "")));
 const asJson = (name: string, value: unknown) => ({ path: `plan/${name}.json`, bytes: JSON.stringify(value, null, 2) });
 let drafts = 0;
+if (!brief.domain) console.log("The brief has no domain. The site will have no canonical addresses and no sitemap until you add \"domain\" to the brief.");
 await mkdir(home, { recursive: true });
 const pg = await startPostgres({ dir: path.join(home, "pg"), port: 54_391, password: "local-make-password" });
 const sql = connect(pg.url(), 4);
@@ -65,9 +66,11 @@ try {
     project = { id: p!.id, workspace_id: ws!.id, created_by: user!.id, brief_id: b!.id } as never;
   }
   // A changed brief becomes a new version. Stages made from the old one must be redone on purpose.
+  // A domain or a location changes only what search engines read, so nothing has to be redone for those.
   const [current] = await sql`select content from project_briefs where id = ${project!.brief_id}`;
-  if (!isDeepStrictEqual(current!.content, JSON.parse(JSON.stringify(brief)))) {
-    if (!process.argv.includes("--redo")) throw new Error("The brief changed since the last run. Add --redo research, design, seo or build to use the new one");
+  const before = briefSchema.parse(current!.content), design = (b: Brief) => ({ ...b, domain: "", location: "" });
+  if (!isDeepStrictEqual(before, brief)) {
+    if (!process.argv.includes("--redo") && !isDeepStrictEqual(design(before), design(brief))) throw new Error("The brief changed since the last run. Add --redo research, design, seo or build to use the new one");
     const [b] = await sql`insert into project_briefs (workspace_id, project_id, version, content, created_by)
       select workspace_id, project_id, version + 1, ${json(sql, brief)}, created_by from project_briefs where id = ${project!.brief_id} returning id`;
     project = { ...project!, brief_id: b!.id } as never;
@@ -115,6 +118,14 @@ try {
     let [run] = await sql`select id, status from workflow_runs where project_id = ${at.id} and kind = ${kind} and status <> 'cancelled' order by created_at desc limit 1`;
     // A build that was planned before the gate existed still gets its last review and the gate. Its finished work is kept.
     if (run && kind === BUILD_RUN && (await extendRun(sql, run.id, (keys) => planClosing(tasks[0]!.input!, keys)))) run.status = await statusOf(run.id);
+    if (run?.status === "succeeded" && kind === BUILD_RUN) {
+      const site = await newestSite(run.id);
+      if (site?.files && !isDeepStrictEqual(site.place, placeOf(brief))) {
+        await extendRun(sql, run.id, (keys) => planNewPlace(tasks[0]!.input!, keys));
+        run.status = await statusOf(run.id);
+        log("The domain or the location changed: writing new page heads and search files");
+      }
+    }
     if (run?.status === "succeeded") return log(`${kind}: already done`), run.id;
     if (run && ["blocked", "failed"].includes(run.status)) await resumeRun(sql, run.id, { tokenBudget, before: planRepair });
     if (!run) {
@@ -127,6 +138,7 @@ try {
     log(`${kind}: working`);
     return run!.id as string;
   };
+  const newestSite = async (id: string) => (await sql<{ content: BuiltSite }[]>`select content from artifacts where run_id = ${id} and kind = 'site' order by created_at desc limit 1`)[0]?.content;
   const statusOf = async (id: string) => (await sql`select status from workflow_runs where id = ${id}`)[0]!.status as string;
   const until = async (id: string, ready: () => Promise<boolean>) => {
     while ((await statusOf(id)) === "active" && !(await ready())) {
@@ -159,16 +171,18 @@ try {
   for (const b of both) if (b.status === "rejected") throw b.reason;
   const seoRunId = (both[1] as PromiseFulfilledResult<string>).value;
   const [chosen] = await sql<{ content: Direction }[]>`select content from artifacts where run_id = ${designRunId} and kind = 'direction' order by created_at desc limit 1`;
+  const [words] = await sql`select content ->> 'language' as language from artifacts where run_id = ${seoRunId} and kind = 'content' order by created_at desc limit 1`;
+  const clash = languageClash(words?.language ?? undefined, brief.language);
+  if (clash) throw new Error(`${clash}. To make them again, add --redo seo`);
   const buildRunId = await begin(BUILD_RUN, planBuild(brief, { researchRunId, designRunId, seoRunId, medium: chosen!.content.concept.medium ?? "type" }));
   const stopped = await finish(BUILD_RUN, buildRunId).then(() => undefined, (e: Error) => e);
   // Asked here again: only a site that passes is saved as finished.
-  const delivery = await checkDelivery(sql, buildRunId), ready = delivery.ready && !stopped;
+  const delivery = await checkDelivery(sql, (key) => storage.get(key), buildRunId), ready = delivery.ready && !stopped;
 
   const saved = await sql`select distinct on (kind) kind, content, task_id from artifacts where project_id = ${at.id} order by kind, created_at desc`;
-  const [built] = await sql<{ content: BuiltSite }[]>`select content from artifacts where run_id = ${buildRunId} and kind = 'site' order by created_at desc limit 1`;
-  if (!built) throw stopped ?? new Error("The build left no site");
-  const site = built.content, place = ready ? "site" : "site-not-ready";
-  await saveNew(await out(), await Promise.all(site.pages.map(async (p) => ({ path: `${place}/${p.path}`, bytes: await storage.get(p.key) }))));
+  const site = await newestSite(buildRunId), place = ready ? "site" : "site-not-ready";
+  if (!site) throw stopped ?? new Error("The build left no site");
+  await saveNew(await out(), await Promise.all([...site.pages, ...(site.files ?? [])].map(async (p) => ({ path: `${place}/${p.path}`, bytes: await storage.get(p.key) }))));
   // Who did what, how long it took, what was handed on, and what became of every fault.
   const record = await runRecord(sql, [researchRunId, designRunId, seoRunId, buildRunId]);
   await saveNew(await out(), [...saved.map((a) => asJson(a.kind, a.content)), asJson("run", record)]);

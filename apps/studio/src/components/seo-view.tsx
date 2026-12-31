@@ -1,5 +1,5 @@
 import {
-  CRAWLERS, pageHead, robotsTxt, siteFindings, sitemapXml, type ContentPlan, type Finding, type SeoPlan, type SiteCheck, type Ux,
+  CRAWLERS, pageHead, seoFiles, seoGaps, siteFindings, type ContentPlan, type Finding, type Place, type SeoPlan, type SiteCheck, type Ux,
 } from "@prismiq/schemas";
 
 const LEVEL: Record<Finding["level"], string> = { fix: "Fix first", improve: "Improve", know: "Good to know" };
@@ -85,7 +85,7 @@ function File({ name, children }: { name: string; children: string }) {
   );
 }
 
-export function ContentSeoView({ content, seo, ux, name }: { content: ContentPlan; seo?: SeoPlan; ux?: Ux; name: string }) {
+export function ContentSeoView({ content, seo, ux, name, place }: { content: ContentPlan; seo?: SeoPlan; ux?: Ux; name: string; place: Place }) {
   const title = (id: string) => ux?.sitemap.find((p) => p.id === id)?.name ?? id;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
@@ -107,7 +107,7 @@ export function ContentSeoView({ content, seo, ux, name }: { content: ContentPla
                 <h3 className="text-[21px]">{title(p.pageId)}</h3>
                 {s && (
                   <div aria-label="How it may look in search results" role="group" className="bg-white p-4 outline-1 outline-line">
-                    <p className="text-[13px] text-graphite">your-domain.example{s.slug === "/" ? "" : s.slug}</p>
+                    <p className="text-[13px] text-graphite">{place.domain ? new URL(place.domain).host : "No domain yet"}{s.slug === "/" ? "" : s.slug}</p>
                     <p className="text-[18px] leading-snug text-research">{s.title}</p>
                     <p className="mt-1 text-[14px]">{s.description}</p>
                   </div>
@@ -144,9 +144,9 @@ export function ContentSeoView({ content, seo, ux, name }: { content: ContentPla
           </div>
           <div className="grid gap-3">
             <h3>Files for the build</h3>
-            <File name="robots.txt">{robotsTxt(seo.training.allow)}</File>
-            <File name="sitemap.xml">{sitemapXml(seo)}</File>
-            {seo.pages.map((p) => <File key={p.pageId} name={`Head of ${title(p.pageId)}`}>{pageHead(seo, p.pageId, name)}</File>)}
+            {seoGaps(seo, name, place, title).map((g) => <p key={g} className="max-w-[72ch] text-graphite">{g}.</p>)}
+            {seoFiles(seo, place).map((f) => <File key={f.path} name={f.path}>{f.text}</File>)}
+            {seo.pages.map((p) => <File key={p.pageId} name={`Head of ${title(p.pageId)}`}>{pageHead(seo, p.pageId, name, place)}</File>)}
           </div>
         </section>
       )}

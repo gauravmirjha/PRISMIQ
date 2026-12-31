@@ -1,13 +1,13 @@
 "use server";
 
 import {
-  BUILD_RUN, checkDelivery, deliversSite, DESIGN_RUN, planBuild, planDesign, planRepair, planResearch, planRevision, planSeo, planSiteCheck, PlanError, RESEARCH_RUN, SEO_RUN, SITE_CHECK_RUN,
+  BUILD_RUN, checkDelivery, deliversSite, DESIGN_RUN, loadPlace, planBuild, planDesign, planNewPlace, planRepair, planResearch, planRevision, planSeo, planSiteCheck, PlanError, RESEARCH_RUN, SEO_RUN, SITE_CHECK_RUN,
 } from "@prismiq/agent-core";
-import { json, serviceSql, type Tx } from "@prismiq/database";
+import { json, serviceSql, storageFromEnv, type Tx } from "@prismiq/database";
 import {
-  approvalDecisionSchema, briefSchema, designTasteSchema, httpUrlSchema, STYLE_IDS, missingEssentials, type ConceptSet, type Direction, type TaskSpecInput,
+  approvalDecisionSchema, briefSchema, designTasteSchema, httpUrlSchema, languageClash, STYLE_IDS, missingEssentials, type ConceptSet, type Direction, type TaskSpecInput,
 } from "@prismiq/schemas";
-import { cancelRun, ConflictError, createRun, decideApproval, resumeRun, type TaskRow } from "@prismiq/workflow-engine";
+import { cancelRun, ConflictError, createRun, decideApproval, extendRun, resumeRun, type TaskRow } from "@prismiq/workflow-engine";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -194,16 +194,18 @@ export async function startSeoAction(projectId: string, _: FormState, form: Form
 export async function startBuildAction(projectId: string, _: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const key = z.uuid().parse(form.get("key"));
-  const { project, seo, direction } = await query(async (tx) => {
+  const { project, seo, direction, clash } = await query(async (tx) => {
     const project = await getProject(tx, projectId);
     const seo = await finishedRun(tx, project.id, SEO_RUN, "seo");
     const [row] = await tx<{ content: Direction }[]>`select content from artifacts
       where project_id = ${project.id} and run_id = ${seo?.input.designRunId ?? null} and kind = 'direction' order by created_at desc limit 1`;
-    return { project, seo, direction: row?.content };
+    const [words] = await tx`select content ->> 'language' as language from artifacts where run_id = ${seo?.id ?? null} and kind = 'content' order by created_at desc limit 1`;
+    return { project, seo, direction: row?.content, clash: languageClash(words?.language ?? undefined, (await loadPlace(tx, project.id)).language) };
   });
   if (!project.can_edit) return { error: "You can view this project but not build its site." };
   if (!seo?.input.researchRunId || !seo.input.designRunId) return { error: "Approve the content and search plan first. The site is built from it." };
   if (!direction) return { error: "Choose a direction first. It decides which master makes the opening." };
+  if (clash) return { error: `${clash}.` };
   try {
     const tasks = planBuild(seo.brief, { researchRunId: seo.input.researchRunId, designRunId: seo.input.designRunId, seoRunId: seo.id, medium: direction.concept.medium ?? "type" });
     await startRun(project, { userId: user.id, briefId: seo.briefId, kind: BUILD_RUN, key, tasks });
@@ -242,6 +244,26 @@ export async function controlRunAction(_: FormState, form: FormData): Promise<Fo
   return {};
 }
 
+/** The domain or the location changed after the site was finished: new page heads and search files, without asking a model. */
+export async function newPlaceAction(_: FormState, form: FormData): Promise<FormState> {
+  const runId = z.uuid().parse(form.get("runId"));
+  const found = await query(async (tx) => {
+    const run = await editableRun(tx, { runId });
+    const [first] = await tx`select input from agent_tasks where run_id = ${runId} order by position limit 1`;
+    return run?.kind === BUILD_RUN && first ? { run, input: first.input as Record<string, unknown> } : null;
+  });
+  if (!found) return { error: "You can view this site but not change it." };
+  try {
+    await extendRun(serviceSql(), runId, (keys) => planNewPlace(found.input, keys));
+  } catch (e) {
+    return known(e);
+  }
+  revalidatePath(`/projects/${found.run.project_id}`, "layout");
+  return {};
+}
+
+const readStored = (key: string) => storageFromEnv().get(key);
+
 export async function decideAction(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const input = z
@@ -251,7 +273,7 @@ export async function decideAction(_: FormState, form: FormData): Promise<FormSt
   const run = await query((tx) => editableRun(tx, { taskId: input.taskId }));
   if (!run) return { error: "You can view this run but not approve it." };
   try {
-    const mayGoOn = deliversSite(run) && !(await checkDelivery(serviceSql(), run.run_id)).ready;
+    const mayGoOn = deliversSite(run) && !(await checkDelivery(serviceSql(), readStored, run.run_id)).ready;
     await decideApproval(serviceSql(), { ...input, userId: user.id }, (task, keys) => planRevision(task, input.note, keys, mayGoOn), async (tx, task) => {
       await guardDelivery(tx, task);
       await saveChoice(input.choice, input.note)(tx, task);
@@ -266,7 +288,7 @@ export async function decideAction(_: FormState, form: FormData): Promise<FormSt
 /** Approving a site delivers it. The gate decides here again, so no button can get past it. */
 async function guardDelivery(tx: Tx, task: TaskRow): Promise<void> {
   if (!deliversSite(task)) return;
-  const { ready, blocks } = await checkDelivery(tx, task.run_id);
+  const { ready, blocks } = await checkDelivery(tx, readStored, task.run_id);
   if (!ready) throw new ConflictError(`This site cannot be approved yet. ${blocks.slice(0, 5).join(". ")}. Request changes to have it repaired and reviewed again.`);
 }
 

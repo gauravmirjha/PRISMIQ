@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { controlRunAction, decideAction, startBuildAction, startResearchAction, startSeoAction, startSiteCheckAction } from "@/lib/actions";
+import { controlRunAction, decideAction, newPlaceAction, startBuildAction, startResearchAction, startSeoAction, startSiteCheckAction } from "@/lib/actions";
 import { ActionForm, Field } from "./form";
 
 const START = {
@@ -36,6 +36,16 @@ export function StartSiteCheck({ projectId, requestKey, url }: { projectId: stri
     >
       <Field name="url" label="Site address" defaultValue={url} placeholder="https://example.com" />
       <input type="hidden" name="key" value={requestKey} />
+    </ActionForm>
+  );
+}
+
+export function UseNewPlace({ runId }: { runId: string }) {
+  return (
+    <ActionForm action={newPlaceAction} className="sheet grid gap-3 border-l-4 border-ink p-5" foot={(pending) => <button className="button justify-self-start" disabled={pending}>{pending ? "Starting" : "Use the new details"}</button>}>
+      <h2>The domain or the location in the brief changed</h2>
+      <p className="max-w-[64ch]">This site still names the old one in its page heads, robots.txt and sitemap. Bringing them up to date changes nothing people see and uses no AI model.</p>
+      <input type="hidden" name="runId" value={runId} />
     </ActionForm>
   );
 }

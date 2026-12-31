@@ -10,7 +10,7 @@ import { seedProject, seedResearch, testDatabase, type TestDb } from "./database
 import { designAnswer, REQUIREMENTS, SITE_PLAN, SYNTHESIS } from "./design-fixtures";
 import { standInModel } from "./model";
 
-export const brief = briefSchema.parse({ industry: "Ceramics", primaryGoal: "Fill classes", approvalMode: "autonomous" });
+export const brief = briefSchema.parse({ industry: "Ceramics", primaryGoal: "Fill classes", approvalMode: "autonomous", domain: "harbour-pottery.co.uk", language: "en-gb", location: "The Quay, Whitby" });
 
 /** A database, a stand-in model and an approved design, for tests of everything after the design. */
 export function buildRuns() {
